@@ -1,0 +1,28 @@
+table,column,meaning,type,missing_pct,distinct,most_common
+customers,customer_id,customer key (hashed),VARCHAR,0.0,80013,
+customers,FN,"1 = gets Fashion News, else missing",DOUBLE,0.0,1,1.0 (100%)
+customers,Active,"1 = account active for communication, else missing",DOUBLE,0.0,1,1.0 (100%)
+customers,club_member_status,ACTIVE / PRE-CREATE / LEFT CLUB,VARCHAR,0.0,1,ACTIVE (100%)
+customers,fashion_news_frequency,how often Fashion News is sent: NONE / Regularly / Monthly,VARCHAR,0.0,3,Regularly (100%) | Monthly (0%) | NONE (0%)
+customers,age,age in years,BIGINT,0.3,76,21 (5%) | 20 (4%) | 23 (4%)
+customers,postal_code,postal code (hashed),VARCHAR,0.0,66820,
+transactions,t_dat,purchase date,DATE,0.0,734,2018-09-29 (1%) | 2018-11-23 (1%) | 2019-07-24 (1%)
+transactions,customer_id,customer key (hashed),VARCHAR,0.0,80013,
+transactions,article_id,article key: one style in one colour/pattern,VARCHAR,0.0,71248,
+transactions,price,"price paid, scaled (not in currency)",DOUBLE,0.0,4812,
+transactions,sales_channel_id,"1 = store, 2 = online",BIGINT,0.0,2,2 (67%) | 1 (33%)
+articles,article_id,article key: one style in one colour/pattern,VARCHAR,0.0,71248,
+articles,product_code,style key: one product in all its colours,VARCHAR,0.0,33990,
+articles,prod_name,product name,VARCHAR,0.0,33398,
+articles,product_type_name,"e.g. Trousers, Sweater, Bra",VARCHAR,0.0,122,Dress (11%) | Trousers (11%) | Sweater (9%)
+articles,product_group_name,"e.g. Garment Upper body, Underwear, Shoes",VARCHAR,0.0,18,Garment Upper body (41%) | Garment Lower body (19%) | Garment Full body (13%)
+articles,graphical_appearance_name,"e.g. Solid, Stripe, All over pattern",VARCHAR,0.0,30,Solid (49%) | All over pattern (15%) | Melange (6%)
+articles,colour_group_name,"colour, e.g. Black, Light Pink",VARCHAR,0.0,50,Black (24%) | Dark Blue (10%) | White (9%)
+articles,perceived_colour_value_name,Dark / Light / Medium Dusty ...,VARCHAR,0.0,8,Dark (42%) | Dusty Light (20%) | Light (15%)
+articles,perceived_colour_master_name,main colour family,VARCHAR,0.0,20,Black (24%) | Blue (16%) | White (12%)
+articles,department_name,buying department,VARCHAR,0.0,245,Jersey (5%) | Knitwear (4%) | Trouser (3%)
+articles,index_name,"e.g. Ladieswear, Divided, Lingeries/Tights",VARCHAR,0.0,10,Ladieswear (30%) | Divided (18%) | Menswear (12%)
+articles,index_group_name,"top level: Ladieswear, Divided, Menswear, Sport, Baby/Children",VARCHAR,0.0,5,Ladieswear (46%) | Baby/Children (21%) | Divided (18%)
+articles,section_name,store section,VARCHAR,0.0,56,Womens Everyday Collection (9%) | Divided Collection (9%) | Womens Lingerie (4%)
+articles,garment_group_name,"e.g. Jersey Basic, Knitwear, Trousers Denim",VARCHAR,0.0,21,"Jersey Fancy (20%) | Accessories (10%) | Under-, Nightwear (8%)"
+articles,detail_desc,free-text product description,VARCHAR,0.4,31487,

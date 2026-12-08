@@ -1,0 +1,54 @@
+"""Run the whole segmentation, step by step, and build the report.
+
+    python run_all.py              # everything (about 45 minutes; Step 0 ~10 min, Step 8 ~12 min, check ~5 min)
+    python run_all.py --from 4     # start from a later step (earlier outputs must exist)
+    python run_all.py --only 10    # run a single step
+
+Needs the three Kaggle files in data/ (see data/README.md). Results go to outputs/, the report to
+segmentation_report.html.
+"""
+import runpy
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+STEPS = [
+    (0, "step00_merge.py", "Join transactions, customers and articles"),
+    (1, "step01_decide.py", "Decide what you want: the pool of active club members who rarely shop"),
+    (2, "step02_understand.py", "Understand the data"),
+    (3, "step03_clean.py", "Clean the data"),
+    (4, "step04a_build_columns.py", "Build one row per customer with every candidate column"),
+    (4, "step04b_choose_columns.py", "Choose the columns (form / describe / filter / leave out)"),
+    (5, "step05_prepare.py", "Prepare the columns (logs, 0-to-1 scale)"),
+    (6, "step06_kmeans.py", "Find the groups (k-means, 2 to 10 groups, 50 starts)"),
+    (7, "step07_options.py", "List the options (silhouette, smallest group)"),
+    (8, "step08a_stability.py", "Check the groups are real (100 bootstrap samples)"),
+    (8, "step08b_centres.py", "Centres back in original units"),
+    (9, "step09_describe.py", "Describe and name the groups"),
+    (10, "step10a_baseline_2019.py", "Baseline: what rare shoppers did by themselves a year earlier"),
+    (10, "step10b_targets.py", "Choose targets and design the test"),
+    (11, "check_synthetic.py", "Check with synthetic data"),
+    (11, "report_figures.py", "Figures"),
+    (11, "build_report.py", "Build segmentation_report.html (also runs the unit tests)"),
+]
+
+
+def main():
+    args = sys.argv[1:]
+    start = int(args[args.index("--from") + 1]) if "--from" in args else 0
+    only = int(args[args.index("--only") + 1]) if "--only" in args else None
+    t0 = time.time()
+    for num, script, title in STEPS:
+        if (only is not None and num != only) or num < start:
+            continue
+        print(f"\n{'=' * 90}\nSTEP {num}: {title}  [src/{script}]\n{'=' * 90}", flush=True)
+        t = time.time()
+        sys.argv = [script]
+        runpy.run_path(str(ROOT / "src" / script), run_name="__main__")
+        print(f"--> done in {time.time() - t:.0f}s", flush=True)
+    print(f"\nFinished in {(time.time() - t0) / 60:.1f} minutes. Report: {ROOT / 'segmentation_report.html'}")
+
+
+if __name__ == "__main__":
+    main()

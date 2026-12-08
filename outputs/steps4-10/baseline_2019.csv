@@ -1,0 +1,10 @@
+channel,warm,price,customers,bought_8w
+all,all,all,147253,0.15641786584993175
+online,cold (> 26 wk),mostly sale,4535,0.10981256890848952
+online,cold (> 26 wk),usual price,32799,0.11332662581176256
+online,warm (<= 26 wk),mostly sale,6217,0.21087341161331832
+online,warm (<= 26 wk),usual price,42115,0.19931140923661403
+store,cold (> 26 wk),mostly sale,6204,0.07720825274016764
+store,cold (> 26 wk),usual price,27960,0.08415593705293276
+store,warm (<= 26 wk),mostly sale,5311,0.23065336094897382
+store,warm (<= 26 wk),usual price,22112,0.22865412445730826

@@ -1,0 +1,10 @@
+groups,silhouette,spread,band,negative_silhouette_pct,smallest_group,smallest_group_pct,kept
+2,0.307,0.002,weak,0.2,30132,37.7,True
+3,0.3,0.001,weak,4.9,19462,24.4,True
+4,0.297,0.001,weak,3.0,9726,12.2,True
+5,0.275,0.001,weak,4.7,7887,9.9,True
+6,0.257,0.001,weak,5.8,7138,8.9,True
+7,0.245,0.001,no real structure,6.2,7014,8.8,True
+8,0.254,0.001,weak,7.3,3980,5.0,False
+9,0.237,0.002,no real structure,8.7,4061,5.1,True
+10,0.243,0.002,no real structure,8.1,3619,4.5,False

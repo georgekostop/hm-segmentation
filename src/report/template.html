@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H&amp;M segmentation, idea 6: the ten-step guide</title>
+<style>
+{{STYLE}}
+  img.fig { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 4px; }
+  table.small td:first-child { min-width: 190px; }
+  .cap { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .box.ex-a .label::before { content: ""; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav>
+  <a href="#top"><strong>Contents</strong></a>
+  <div class="group">Start here</div>
+  <a href="#what">What this report is</a>
+  <a href="#changed">What changed from the first version</a>
+  <a href="#overview">The ten steps at a glance</a>
+  <div class="group">The steps</div>
+  <a href="#s1">1. Decide what you want</a>
+  <a href="#s2">2. Understand the data</a>
+  <a href="#s3">3. Clean the data</a>
+  <a href="#s4">4. Choose the columns</a>
+  <a href="#s5">5. Prepare the columns</a>
+  <a href="#s6">6. Find the groups</a>
+  <a href="#s7">7. List the options</a>
+  <a href="#s8">8. Check and choose</a>
+  <a href="#s9">9. Describe the groups</a>
+  <a href="#s10">10. Choose targets and test</a>
+  <div class="group">End</div>
+  <a href="#check">Check with synthetic data</a>
+  <a href="#limits">Limits</a>
+  <a href="#code">Code and files</a>
+</nav>
+
+<main id="top">
+
+<h1>Getting rare shoppers to come back sooner</h1>
+<p class="subtitle">H&amp;M customer segmentation, idea 6: “I want active club members who rarely shop to buy more often.” Done step by step with the ten-step guide (Dolnicar, Grün and Leisch 2018).</p>
+
+<h2 id="what">What this report is</h2>
+<p>H&amp;M's club has many members who are still signed up and still read the newsletter, but buy only once or twice a year. The goal is to get them to buy <strong>more often</strong>. This report splits them into groups of people who shop alike, names each group, and says which groups to target and how to test whether the campaign works.</p>
+<p>Every step has three boxes. <strong>Decision</strong> says what was done. <strong>Why</strong> gives the reason. <strong>Evidence</strong> shows the numbers from the data that support it.</p>
+
+<h2 id="changed">What changed from the first version of idea 6</h2>
+<p>The first version followed the mall tutorial. It kept the same customers (Steps 1–3 here are unchanged), but its groups had a problem: four of its six groups were simply "1 or 2 purchase days" × "online or store".</p>
+<table>
+<tr><th>Point</th><th>First version</th><th>This version</th></tr>
+<tr><td>Columns that form groups</td><td>Chosen by a statistical test (Raftery and Dean). It picked columns that take only a few exact values: purchase days (1 or 2), Menswear and Kidswear shares (mostly exactly 0).</td><td>Chosen by the guide's five rules. Purchase days defines the pool, so it is a <strong>filter</strong>. Menswear and Kidswear barely vary (rule 4), so they only <strong>describe</strong>.</td></tr>
+<tr><td>Are the groups real?</td><td>A "second opinion" from two other methods</td><td><strong>Bootstrap stability</strong>: 100 redraws of the data, overlap per group</td></tr>
+<tr><td>How many groups</td><td>Highest silhouette</td><td>The fewest stable groups that put the target customers in groups of their own</td></tr>
+<tr><td>Test</td><td>Ideas for actions only</td><td>Control group, a baseline from one year earlier, and the smallest lift the test can detect</td></tr>
+<tr><td>Was grouping needed?</td><td>Not asked</td><td>Compared with a plain set of rules (Step 10)</td></tr>
+</table>
+
+<h2 id="overview">The ten steps at a glance</h2>
+<ol class="overview">
+  <li><strong>Decide what you want.</strong> The goal, and what a good target group looks like.</li>
+  <li><strong>Understand the data.</strong> Three linked tables; customer facts are built from purchases.</li>
+  <li><strong>Clean the data.</strong> 124 of 80,013 customers removed.</li>
+  <li><strong>Choose the columns.</strong> 8 columns form the groups; the rest describe or filter.</li>
+  <li><strong>Prepare the columns.</strong> Logarithms for skewed amounts, then every column on 0 to 1.</li>
+  <li><strong>Find the groups.</strong> k-means for 2 to 10 groups, 50 starts each.</li>
+  <li><strong>List the options.</strong> Silhouette and smallest group size.</li>
+  <li><strong>Check the groups are real, and choose.</strong> 100 bootstrap samples per option.</li>
+  <li><strong>Describe the groups.</strong> Medians, shares, plain names.</li>
+  <li><strong>Choose targets and test.</strong> Knock-outs, filters, control group, detectable lift.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s1"><span class="step-num">1</span>Decide what you want</h2>
+<p>The guide asks for two things before any data: the goal, and the conditions a group must meet before we act on it (knock-out criteria).</p>
+
+<div class="box ex-a"><div class="label">Decision</div>
+<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days between 24 Sep 2019 and 22 Sep 2020. They must be reachable (newsletter and active account) and have been customers for more than 12 months. This is a grouping task, not a prediction task.</p>
+<p><strong>A good target group</strong> for a "come back sooner" campaign (club points or a reminder with new items, not a discount):</p>
+<ul>
+  <li><strong>still warm:</strong> its typical member bought in the last 26 weeks. People gone longer than about 9 months are not rare shoppers but members being lost: bringing them back is a different goal with a different message, so they are outside this campaign;</li>
+  <li><strong>buys at the usual price:</strong> people who buy almost only on sale come back when the sale comes. Offering them more discounts would only teach them to wait for one;</li>
+  <li><strong>reachable through one channel:</strong> mostly online or mostly in store, so the message and the offer can fit;</li>
+  <li><strong>large enough:</strong> at least 5% of the pool (about 4,000 people), enough for a separate message and a control group.</li>
+</ul></div>
+<div class="box note"><div class="label">Why</div>
+<p>Every later choice depends on this list, especially which columns form the groups (Step 4) and how many groups to keep (Step 8). "Customer for more than 12 months" makes "rare" a habit rather than newness. The "still warm" and "usual price" conditions come from the goal: we want more visits that would not have happened anyway, not discounts on visits that would have.</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<table>
+<tr><th>Step</th><th class="num">Customers</th></tr>
+<tr><td>All customers</td><td class="num">1,371,980</td></tr>
+<tr><td><code>club_member_status</code> = ACTIVE</td><td class="num">1,272,491</td></tr>
+<tr><td>1–2 purchase days, 24 Sep 2019 – 22 Sep 2020</td><td class="num">467,286</td></tr>
+<tr><td>Reachable: FN = 1 and Active = 1</td><td class="num">150,489</td></tr>
+<tr class="pick"><td>Customer for more than 12 months</td><td class="num">80,013</td></tr>
+</table>
+<p>None of the 37 merged columns is a group label or an outcome, so there is nothing to predict. The pool is too large for one-by-one treatment and too mixed for one message: half buy only online, a third only in store, and the last purchase was 4 weeks ago for some and 46 weeks ago for others (10th and 90th percentiles).</p></div>
+<div class="box warn"><div class="label">Caution: an unusual year</div>
+<p>The 12 months end in September 2020, so they include the COVID-19 store closures. Some members are "rare" because stores were shut, not by habit. This is one more reason to require a customer history of more than 12 months, and to use a control group in Step 10 instead of comparing with last year.</p></div>
+
+<!-- ============================================================ -->
+<h2 id="s2"><span class="step-num">2</span>Understand the data</h2>
+<p>The guide's example has one row per customer. H&amp;M has <strong>three tables</strong>, linked by keys: <code>customers</code> (one row per customer), <code>transactions</code> (one row per item bought, linked by <code>customer_id</code>) and <code>articles</code> (one row per style and colour, linked by <code>article_id</code>). Facts such as how much someone buys, online or in store, and from which department are <strong>not columns yet</strong>. They are built from the transactions over the 12 months.</p>
+<div class="box ex-a"><div class="label">Decision</div><p>Build one row per customer with 13 candidate columns, all measured over the same 12 months (the year before for <code>days_before</code>).</p></div>
+<div class="box note"><div class="label">Why</div><p>k-means compares customers, so it needs one row per customer. Measuring everyone over the same window means no "per month" correction is needed in Step 5.</p></div>
+<div class="box ex-b"><div class="label">Evidence: the 13 candidate columns</div>
+<table>
+<tr><th>Column</th><th>What it means</th><th>Kind</th></tr>
+<tr><td><code>purchase_days</code></td><td>Days with a purchase in the 12 months (1 or 2)</td><td>Behaviour (count), defines the pool</td></tr>
+<tr><td><code>items</code></td><td>Pieces bought in the 12 months</td><td>Behaviour (count)</td></tr>
+<tr><td><code>avg_item_price</code></td><td>Average price paid per piece (scaled, not in currency)</td><td>Behaviour (money)</td></tr>
+<tr><td><code>markdown_share</code></td><td>Share of pieces bought at least 20% below the article's usual price</td><td>Behaviour (0 to 1)</td></tr>
+<tr><td><code>online_share</code></td><td>Share of pieces bought online</td><td>Behaviour (0 to 1)</td></tr>
+<tr><td><code>ladieswear_share</code>, <code>divided_share</code>, <code>menswear_share</code>, <code>children_share</code></td><td>Share of pieces from each department (Divided = young, low-price line). Sport is the fifth; the five add up to 1</td><td>Behaviour (0 to 1)</td></tr>
+<tr><td><code>n_product_groups</code></td><td>Kinds of product bought (tops, trousers, underwear …), 1 to 9</td><td>Behaviour (count)</td></tr>
+<tr><td><code>weeks_since_last</code></td><td>Weeks from the last purchase to 22 Sep 2020</td><td>Behaviour (time)</td></tr>
+<tr><td><code>days_before</code></td><td>Purchase days in the 12 months before (Sep 2018 – Sep 2019)</td><td>Behaviour (count, history)</td></tr>
+<tr><td><code>age</code></td><td>Age in years</td><td>Fact about the person</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s3"><span class="step-num">3</span>Clean the data</h2>
+<div class="box ex-a"><div class="label">Decision</div><p>Remove 124 customers: 88 whose newsletter columns contradict each other and 36 who bought more than 50 pieces on 1–2 days. Turn identical transaction rows into a quantity. Keep and flag the rest.</p></div>
+<div class="box note"><div class="label">Why</div><p>Step 1 needs reachable people, and the 88 may not get the newsletter. Fifty pieces on one or two days looks like buying for a shop or a group, and would pull group centres. Identical rows are several pieces of the same item, since there is no quantity column, so they are counted, not deleted.</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<table>
+<tr><th>Rule</th><th class="num">Affected</th><th>Decision</th></tr>
+<tr><td>FN = 1 but <code>fashion_news_frequency</code> = NONE</td><td class="num">88</td><td>Remove</td></tr>
+<tr><td>More than 50 pieces in 12 months (median 3, 99th percentile 23)</td><td class="num">36</td><td>Remove</td></tr>
+<tr><td>Identical transaction rows (same day, customer, article, price, channel)</td><td class="num">116,972 rows (9.0%)</td><td>Collapse into quantity</td></tr>
+<tr><td>Age missing</td><td class="num">212</td><td>Keep; age only describes</td></tr>
+<tr><td>Price below 20% or above 3× the article's usual price</td><td class="num">4,131 rows</td><td>Keep, flagged</td></tr>
+<tr><td>Keys with no match, impossible dates or prices</td><td class="num">0</td><td>Nothing to do</td></tr>
+<tr><th>Customers left</th><th class="num">79,889</th><th>99.85% kept</th></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s4"><span class="step-num">4</span>Choose the columns</h2>
+<p>Every column gets one of four roles: <span class="role r-form">Form groups</span> <span class="role r-desc">Describe</span> <span class="role r-filter">Filter</span> <span class="role r-out">Leave out</span>. The guide's five rules decide which.</p>
+<div class="box ex-a"><div class="label">Decision</div>
+<table>
+<tr><th>Column</th><th>Role</th><th>Reason</th></tr>
+{{ROLES}}
+</table>
+<p><strong>8 columns form the groups:</strong> how much they buy, price level, sale buying, channel, two taste shares, how long since the last purchase, and how often they came the year before.</p></div>
+<div class="box note"><div class="label">Why</div>
+<p><strong>Rule 1:</strong> the goal is "more often", and the campaign must decide <em>what</em> to show (taste, price level), <em>how</em> (channel, sale or full price) and <em>when</em> (how warm they are, how often they used to come). Each forming column answers one of these.</p>
+<p><strong>Purchase days</strong> is the rule that made the pool. If it forms the groups, the pool is split by its own definition. This is what happened in the first version. Here it is a filter, already applied in Step 1.</p>
+<p><strong>Rule 4</strong> is the guide's test for a column that barely varies, and it removes Menswear and Kidswear. In the first version they formed two small groups of their own. Here they still describe the groups (Step 9).</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<table>
+<tr><th>Column</th><th class="num">Most common value</th><th class="num">Share</th><th class="num">× next value</th><th class="num">Distinct values</th><th class="num">Strongest |Spearman|</th></tr>
+{{EVIDENCE}}
+</table>
+<ul>
+<li><strong>Rule 3:</strong> the strongest pairs are Ladieswear ~ Divided (−0.71) and items ~ product groups (0.70). Both are below 0.9, so neither pair is a copy. Product groups still only describe, because it measures basket size again with 9 values. Spend = items × price is left out, and so is Sport, since the five department shares add up to 1.</li>
+<li><strong>Rule 4:</strong> a column fails if its most common value is more than 19 times as common as the next and it has few distinct values. Menswear (0 for 89%, 38.7×) and Kidswear (0 for 96%, 137×) fail. Sale share (8.9×) and Divided (6.8×) pass.</li>
+<li><strong>Rule 5:</strong> 79,889 customers ÷ 8 columns = 9,986 per column, far above 100.</li>
+</ul></div>
+
+<!-- ============================================================ -->
+<h2 id="s5"><span class="step-num">5</span>Prepare the columns</h2>
+<div class="box ex-a"><div class="label">Decision</div><p>(a) No per-month correction. (b) <code>log(1 + x)</code> for items and the year-before purchase days, and <code>log(x)</code> for the price. (c) Rescale every forming column to 0–1 (min–max).</p></div>
+<div class="box note"><div class="label">Why</div><p>(a) Every customer is measured over the same 12 months. (b) Counts and prices are skewed: a few customers bought 23+ pieces or came on 13+ days the year before, and they would dominate distances. The price is never 0 and its values are tiny (0.001–0.4), so <code>log(1 + x)</code> would change almost nothing; <code>log(x)</code> is used instead. (c) After this, every column runs from 0 to 1 and counts about equally (Milligan and Cooper 1988).</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<table>
+<tr><th>Column</th><th>Transform</th><th class="num">Raw median</th><th class="num">Raw 99th pct</th><th class="num">Raw max</th><th class="num">Median after 0–1</th></tr>
+{{PREPARE}}
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s6"><span class="step-num">6</span>Find the groups</h2>
+<div class="box ex-a"><div class="label">Decision</div><p>k-means for 2 to 10 groups, 50 random starts each, keeping the start with the smallest total distance. Groups are numbered by size (1 = largest).</p></div>
+<div class="box note"><div class="label">Why</div><p>k-means gives each group a centre, a "typical customer", which makes groups easy to describe and new customers easy to place. Many starts protect against a start that gets stuck in a poor solution. Trying every number of groups leaves the choice to Steps 7 and 8.</p></div>
+<div class="box ex-b"><div class="label">Evidence: group sizes</div>
+<table>
+<tr><th class="num">Groups</th><th>Customers per group</th></tr>
+{{SIZES}}
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="s7"><span class="step-num">7</span>List the options</h2>
+<div class="box ex-a"><div class="label">Decision</div><p>Score each option with the average silhouette and cross off any option whose smallest group has less than 5% of the pool. {{CROSSED}}</p></div>
+<div class="box note"><div class="label">Why</div><p>The silhouette asks of every customer: am I much closer to my own group than to the next one? From 0.25 to 0.5 means weak structure. The 5% rule is the "large enough" condition from Step 1. The silhouette is computed on 5 random samples of 10,000 customers; the samples differ by less than 0.005.</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<img class="fig" src="{{img:fig_options}}" alt="Average silhouette and smallest group size for 2 to 10 groups">
+<table>
+<tr><th class="num">Groups</th><th class="num">Silhouette</th><th>Structure</th><th class="num">Customers with negative silhouette</th><th class="num">Smallest group</th><th>Kept?</th></tr>
+{{OPTIONS}}
+</table></div>
+<div class="box warn"><div class="label">What a weak silhouette means here</div>
+<p>All silhouettes are between 0.24 and 0.31. The first version scored 0.80, but only because its columns took a few exact values (1 or 2 days, shares of exactly 0), so customers sat on top of each other. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
+
+{{STEP8_10}}
+
+<h2 id="check">Check with synthetic data and unit tests</h2>
+<p>Steps 7 and 8 show the groups are <em>repeatable</em>. They do not show what the groups are made of. Two further checks answer that. <strong>Unit tests</strong> check that each step's code does what this report says. A <strong>simulation</strong> makes up customers with the four methods of the IBM telco synthetic-data tutorial and runs Steps 5–6 on them.</p>
+
+<h3>Unit tests</h3>
+<div class="box ex-b"><div class="label">Evidence</div>
+<p><code>tests/test_pipeline.py</code>: {{UNIT}}. Among them:</p>
+<ul>
+<li>the 0-to-1 scale is reproduced exactly;</li>
+<li>every customer sits with their nearest centre;</li>
+<li>the Step 8 Jaccard formula gives the right numbers on small hand-worked cases;</li>
+<li>three clearly separated clouds are recovered perfectly;</li>
+<li>every customer on the campaign list passes every Step 10 filter;</li>
+<li>each group's control group is 20%;</li>
+<li>the detectable-lift formula is recomputed and matches.</li>
+</ul>
+<p>One test is a finding in itself: on <strong>pure random noise</strong>, k-means with 9 groups also scores a silhouette below 0.25. A silhouette of 0.24 alone does not prove there are groups.</p></div>
+
+<h3>How the synthetic customers were made</h3>
+<p>As in the tutorial:</p>
+<ul>
+<li>each of the 8 forming columns is put into 4 bands;</li>
+<li>every method learns from the same random 80% of customers (63,911), and the other 20% are held out;</li>
+<li>each method makes 63,911 synthetic customers, for 3 seeds.</li>
+</ul>
+<p>The four methods:</p>
+<ol>
+<li><strong>One field at a time.</strong> Every field is drawn from all training customers.</li>
+<li><strong>Cross-tabs.</strong> Each field looks back at the one earlier field it is most linked to (Cramér's V ≥ 0.1).</li>
+<li><strong>CART.</strong> Gini questions about earlier fields: at most 3, at least 20 customers per branch, at least 80 to ask, gain ≥ 0.005.</li>
+<li><strong>TVAE.</strong> A variational autoencoder with 8 summary numbers and 64 hidden units, trained for 80 passes.</li>
+</ol>
+<p>An <strong>impossible customer</strong> has a pair of answers that no training customer has, such as 100% Ladieswear and some Divided.</p>
+<table class="small">
+<tr><th>Data</th><th class="num">Single-field error</th><th class="num">Link error (Cramér's V)</th><th class="num">Ladieswear–Divided link</th><th class="num">Impossible customers</th></tr>
+{{SYN_FID}}
+</table>
+<p>The result matches the tutorial's. One field at a time gets each column right and every link wrong: a third of its customers are impossible. CART keeps the links best and makes no impossible customers. TVAE comes close but still makes about 3% impossible ones.</p>
+
+<h3>Do the same 9 groups come back from synthetic customers?</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>Each synthetic set goes through Steps 5–6 with K = 9 and 50 starts. Its 9 centres are then used to place the <strong>real</strong> 79,889 customers. Two numbers measure agreement with the real groups: the adjusted Rand index (ARI, 1 = identical) and, for each real group, the best Jaccard overlap. A group counts as found at ≥ 0.75, the Step 8 threshold. One field at a time is the <strong>null</strong>: it keeps every column but no links between columns.</p></div>
+<table class="small">
+<tr><th>Groups learned from</th><th class="num">ARI with real groups</th><th class="num">Real groups found (of 9)</th><th class="num">Target groups 1–3 (Jaccard)</th><th class="num">Silhouette</th></tr>
+{{SYN_SEG}}
+</table>
+<table class="small">
+<tr><th>Best Jaccard per real group</th>{{SYN_GH}}</tr>
+{{SYN_GROUPS}}
+</table>
+<div class="box ex-b"><div class="label">Evidence</div><p><strong>The groups are made of how customers combine their habits, not of single columns.</strong> When the links are kept (CART, cross-tabs), all 9 groups come back. When the links are removed (one field at a time), only groups 1 and 4 survive reliably: they are close to single-column slices (online-only, all Ladieswear, recent or lapsing). Target group 2 (online mixed-wardrobe) disappears entirely.</p></div>
+<div class="box warn"><div class="label">What this says about the silhouette</div><p>The null scores almost the same silhouette as the real data. The silhouette cannot tell real structure from slices of single columns here. That is why Step 8 chose by stability and by the goal, not by silhouette.</p></div>
+
+<h3>A test with a known answer</h3>
+<p>Here the group is drawn <em>first</em>. The 8 fields are then drawn either independently within the group or with CART, which may also ask about the group. So every synthetic customer's true group is known.</p>
+<p>The <strong>ceiling</strong> is a classifier that knows the exact recipe and picks each customer's most likely group. It is the best any method could do.</p>
+<table class="small">
+<tr><th>Generator</th><th class="num">k-means ARI with true group</th><th class="num">Ceiling ARI</th><th class="num">Ceiling: correct customers</th><th class="num">True groups found: k-means / ceiling</th></tr>
+{{SYN_PLANT}}
+</table>
+<div class="box warn"><div class="label">What this means</div><p><strong>Even the ceiling misplaces about 1 customer in 9.</strong> The groups overlap: they are not separate types waiting to be discovered. k-means gets most of the way to the ceiling, but recovers only 3–4 of the 9 recipe groups exactly.</p>
+<p>This is what Dolnicar and colleagues (2018) call <strong>constructive segmentation</strong>: useful, repeatable divisions of a smooth spread. It supports the recommendation in Step 10: <strong>rules pick the list, groups shape the message</strong>. It does not support treating the 9 groups as "the true customer types".</p></div>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>COVID-19:</strong> the year includes store closures, so some "rare" store shoppers may come back by themselves once stores are fully open. The control group in Step 10 handles this, because it is affected in the same way.</li>
+<li><strong>No past campaigns in the data:</strong> the actions are reasonable ideas, not proven effects. Only the test can show whether they work.</li>
+<li><strong>Price is scaled</strong> and not in currency, so price levels are shown as "× the pool's median".</li>
+<li><strong>Weak structure:</strong> the groups are divisions of a spread. Re-run the analysis every six months and check the groups still hold.</li>
+</ul>
+
+<h2 id="code">Code and files</h2>
+<p>Everything runs with one command, <code>python run_all.py</code>, from the three Kaggle files in <code>data/</code>. Each script writes its results to <code>outputs/</code>; the README explains the setup.</p>
+<table>
+<tr><th>Step</th><th>Script (in <code>src/</code>)</th><th>Main output</th></tr>
+<tr><td>0</td><td><code>step00_merge.py</code></td><td><code>data/merged.parquet</code> (transactions + customers + articles)</td></tr>
+<tr><td>1</td><td><code>step01_decide.py</code></td><td><code>outputs/steps1-3/pool.csv</code>, <code>funnel.csv</code></td></tr>
+<tr><td>2</td><td><code>step02_understand.py</code></td><td><code>outputs/steps1-3/data_dictionary.csv</code></td></tr>
+<tr><td>3</td><td><code>step03_clean.py</code></td><td><code>outputs/steps1-3/pool_clean.csv</code>, <code>cleaning_log.csv</code></td></tr>
+<tr><td>4</td><td><code>step04a_build_columns.py</code>, <code>step04b_choose_columns.py</code></td><td><code>candidates.parquet</code>, <code>outputs/steps4-10/column_roles.csv</code>, <code>rule_evidence.csv</code></td></tr>
+<tr><td>5</td><td><code>step05_prepare.py</code></td><td><code>features_prepared.parquet</code>, <code>prepare_report.csv</code></td></tr>
+<tr><td>6</td><td><code>step06_kmeans.py</code></td><td><code>kmeans_labels.parquet</code>, <code>kmeans_centres.csv</code></td></tr>
+<tr><td>7</td><td><code>step07_options.py</code></td><td><code>options.csv</code></td></tr>
+<tr><td>8</td><td><code>step08a_stability.py</code>, <code>step08b_centres.py</code></td><td><code>stability_groups.csv</code>, <code>centres_original_units.csv</code></td></tr>
+<tr><td>9</td><td><code>step09_describe.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code></td></tr>
+<tr><td>10</td><td><code>step10a_baseline_2019.py</code>, <code>step10b_targets.py</code></td><td><code>baseline_2019.csv</code>, <code>campaign_list.csv</code>, <code>detectable_lift.csv</code></td></tr>
+<tr><td>Check</td><td><code>check_synthetic.py</code>, <code>tests/test_pipeline.py</code></td><td><code>synth_fidelity.csv</code>, <code>synth_segmentation.csv</code>, <code>synth_groups.csv</code>, <code>synth_planted.csv</code></td></tr>
+<tr><td>Report</td><td><code>report_figures.py</code>, <code>build_report.py</code></td><td><code>segmentation_report.html</code></td></tr>
+</table>
+<p class="muted">The analyst's decisions are kept as small files next to the results they depend on: <code>k_chosen.txt</code> (Step 8), <code>names.csv</code> (Step 9) and <code>decisions.csv</code> (Step 10), in <code>outputs/steps4-10/</code>.</p>
+<p class="muted">References: Dolnicar, Grün and Leisch (2018) <em>Market Segmentation Analysis</em>; Hennig (2007) cluster-wise stability; Kaufman and Rousseeuw (1990), Rousseeuw (1987) silhouette; MacQueen (1967) k-means; Milligan and Cooper (1988) standardization; Wedel and Kamakura (2000); Xu, Skoularidou, Cuesta-Infante and Veeramachaneni (2019) TVAE; Breiman and colleagues (1984) CART; Hubert and Arabie (1985) adjusted Rand index.</p>
+
+</main>
+</div>
+</body></html>

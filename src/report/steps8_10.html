@@ -1,0 +1,96 @@
+<!-- ============================================================ -->
+<h2 id="s8"><span class="step-num">8</span>Check the groups are real, and choose</h2>
+<p>A computer always finds groups, even in random data. A group is real if it comes back when the data changes a little.</p>
+
+<h3>Stability</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>For each option kept in Step 7, draw 50,000 customers with replacement (a bootstrap sample), run k-means again (same number of groups, 50 starts), and measure each original group's overlap with its best match: customers in both ÷ customers in either (Jaccard). Repeat 100 times and average. Cross off options with any group below 0.75.</p></div>
+<div class="box note"><div class="label">Why</div><p>A bootstrap sample mimics collecting the data again. A group that dissolves after a small change was an accident of this data, and a campaign aimed at it would miss (Hennig 2007). Each group is checked separately, because one unstable group can hide inside an option that looks fine overall. The sample has 50,000 customers instead of all 79,889 only to keep the run time down. Overlap is measured on every distinct customer drawn.</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<img class="fig" src="{{img:fig_stability}}" alt="Average Jaccard overlap of every group, for every kept option">
+<table>
+<tr><th class="num">Groups</th><th class="num">Weakest group's overlap</th><th>All groups</th><th>Stable?</th></tr>
+{{STAB}}
+</table>
+<p><strong>Every option is stable.</strong> The weakest group of any option still comes back with an overlap of 0.92. So stability does not decide, and the choice comes from the goal.</p></div>
+
+<h3>Choose</h3>
+<div class="box ex-a"><div class="label">Decision</div><p><strong>9 groups.</strong></p></div>
+<div class="box note"><div class="label">Why</div><p>The guide's question: <strong>are the customers the goal is about (Step 1) in groups of their own?</strong> The target is rare shoppers who are <strong>still warm</strong> (bought in the last 26 weeks) and buy at the <strong>usual price</strong>, in one channel. They must not be mixed with lapsing members (members being lost, outside this goal) or with sale hunters. Choose the fewest groups where the answer is yes. Every option is a fresh division, so every group of every option is described from its centre.</p></div>
+<div class="box ex-b"><div class="label">Evidence: every option, described from its centres</div>
+<p class="muted">Weeks = time since the last purchase, from the centre. Sale = share of pieces bought on sale. Customers in brackets.</p>
+<table>
+<tr><th class="num">Groups</th><th>The groups</th><th>Warm, usual-price shoppers in groups of their own?</th></tr>
+<tr><td class="num">2</td><td>• Online (49,757)<br>• Store (30,132)</td><td>No. Every centre is at 24–25 weeks and about 20% sale, so warm, lapsing and sale shoppers are all mixed.</td></tr>
+<tr><td class="num">3</td><td>• Online Ladieswear (34,154)<br>• Store Ladieswear (26,273)<br>• Divided, mostly online (19,462)</td><td>No. Split by channel and taste only.</td></tr>
+<tr><td class="num">4</td><td>• Online Ladieswear (32,689) • Store Ladieswear (20,380)<br>• Online Divided (17,094) • Store Divided (9,726)</td><td>No. All centres at 23–26 weeks, 17–21% sale.</td></tr>
+<tr><td class="num">5</td><td>As 4, plus <strong>online sale hunters</strong>: 70% sale (7,887)</td><td>Partly. Online sale hunters have a group, but warm and lapsing are still mixed.</td></tr>
+<tr><td class="num">6</td><td>• Online Ladieswear, 4% sale (20,793) • Store Ladieswear (20,056)<br>• Online mixed wardrobe (15,065) • Store Divided (9,247)<br>• Online sale hunters (7,590) • Online Divided (7,138)</td><td>Partly. Same problem: every centre is at 20–29 weeks.</td></tr>
+<tr><td class="num">7</td><td>As 6, but store Ladieswear is redrawn into <strong>recent, 9 weeks</strong> (11,028) and <strong>lapsing, 40 weeks</strong> (10,452)</td><td>Partly. Store shoppers yes; online Ladieswear (20,710, 23 weeks) still mixes warm and lapsing.</td></tr>
+<tr><td class="num">8</td><td colspan="2" class="muted">Crossed off in Step 7 (smallest group 4.98%).</td></tr>
+<tr class="pick"><td class="num">9</td><td>• Online Ladieswear: <strong>recent, 13 weeks</strong> (15,359) and <strong>lapsing, 41 weeks</strong> (8,986)<br>• Store Ladieswear: <strong>recent, 9 weeks</strong> (9,824) and <strong>lapsing, 40 weeks</strong> (8,215)<br>• Online mixed wardrobe, 20 weeks (12,860)<br>• Store Divided (7,864) • Online Divided (6,530)<br>• Online sale hunters, 77% sale (6,190) • Store sale hunters, 83% sale (4,061)</td><td><strong>Yes.</strong> In both channels the warm, usual-price shoppers have groups of their own, apart from the lapsing ones and from the sale hunters.</td></tr>
+<tr><td class="num">10</td><td colspan="2" class="muted">Crossed off in Step 7 (smallest group 4.5%).</td></tr>
+</table>
+<p>9 is the fewest groups where the answer is yes, and 10 is not allowed. So <strong>9 groups</strong>.</p></div>
+<div class="box warn"><div class="label">Caution</div><p>With 9 groups the silhouette is 0.24, just inside the guide's "no real structure" band. The groups are stable (every overlap ≥ 0.97) but they are <strong>divisions of a smooth spread</strong>, not separate kinds of customer. A customer a few weeks either side of a border could fall in the next group. That is why Step 10 still applies customer-level filters.</p></div>
+
+<!-- ============================================================ -->
+<h2 id="s9"><span class="step-num">9</span>Describe the groups</h2>
+<div class="box ex-a"><div class="label">Decision</div><p>Profile each group with <strong>medians</strong> for amounts and <strong>shares of customers</strong> for yes/no facts, including the describe-only columns from Step 4. Name each group by what its members do.</p></div>
+<div class="box note"><div class="label">Why</div><p>Medians, because a few big buyers would pull averages up. Plain names ("Recent store Ladieswear shoppers") rather than personas, which suggest more than the data shows.</p></div>
+<div class="box ex-b"><div class="label">Evidence: the 9 groups</div>
+<p class="muted">Pieces, price and weeks are medians. Price is shown as × the pool's median price. Other columns are % of pieces or % of customers. Shaded rows are the likely targets (Step 10). Columns marked * only describe; they did not form the groups.</p>
+<div style="overflow-x:auto">
+<table class="small">
+<tr><th>Group</th><th class="num">Customers</th><th class="num">Pieces</th><th class="num">Price ×</th><th class="num">On sale</th><th class="num">Online</th><th class="num">Ladies­wear</th><th class="num">Divided</th><th class="num">Weeks since last</th><th class="num">Bought ≤ 26 wk</th><th class="num">Days year before</th><th class="num">Age*</th><th class="num">Mens­wear*</th><th class="num">Kids*</th><th class="num">2 days*</th><th class="num">Overlap</th></tr>
+{{PROFILE}}
+</table></div>
+<p>Three things stand out. <strong>Lapsing groups</strong> (4, 5) bought fewer pieces, almost all over 36 weeks ago, and this was their only visit for most (only 29–31% have 2 purchase days). The <strong>mixed-wardrobe</strong> group (2) buys for more than one person: 13% Menswear and 4% Kids, far above the pool. Menswear and Kids show up here even though they did not form groups. The <strong>Divided</strong> groups (6, 7) are the youngest (median age 29–30) and sit right on the 26-week line: half warm, half lapsing.</p>
+<p class="muted">Top product types: group 1 dresses, trousers, bikini tops and swimwear (summer buyers); groups 4 and 5 sweaters (last bought in autumn/winter); group 7 trousers 27%.</p></div>
+
+<!-- ============================================================ -->
+<h2 id="s10"><span class="step-num">10</span>Choose targets and test</h2>
+
+<h3>Choose</h3>
+<div class="box ex-a"><div class="label">Decision</div>
+<table>
+<tr><th>Group</th><th>Decision</th><th>Reason (from Step 1)</th></tr>
+{{DECISIONS}}
+</table>
+<p><strong>Filters</strong> on the three kept groups, customer by customer: last purchase within 26 weeks, less than half the pieces on sale, and the channel of the group's message.</p></div>
+<div class="box note"><div class="label">Why</div><p>Groups are judged by their typical member. Filters then remove the individuals who do not fit even though their group does. Lapsing groups are left out: their members are not shopping rarely but stopping, which needs a different goal and message. Sale hunters get only the ordinary sale-start email, so the club offer is not spent on visits that would have happened anyway.</p></div>
+<div class="box ex-b"><div class="label">Evidence: the filters, one at a time</div>
+<table>
+<tr><th>Step</th><th class="num">1 Recent online Ladieswear</th><th class="num">2 Recent online mixed wardrobe</th><th class="num">3 Recent store Ladieswear</th></tr>
+{{FILTERS}}
+</table>
+<p><strong>Campaign target: 31,485 customers</strong>, 39% of the pool. Suggested messages (ideas to be tested, not proven):</p>
+<ul>
+<li><strong>1, online Ladieswear:</strong> new-season Ladieswear by email/app plus club points for a purchase within 6 weeks. They bought dresses and swimwear in the summer, so show autumn dresses and knitwear.</li>
+<li><strong>2, online mixed wardrobe:</strong> "something for everyone" (women, men, kids) with free delivery on the next order. They already buy for a household.</li>
+<li><strong>3, store Ladieswear:</strong> club points to redeem in their store, or early access to the new collection in store.</li>
+</ul></div>
+
+<h3>Test</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>Hold back a random <strong>20% of each kept group</strong> as a control group that gets nothing. In the largest group (1), split the contacted customers in half: message with the club offer vs message without it, to see whether the offer itself adds anything. Measure <strong>"bought again within 8 weeks"</strong>.</p></div>
+<div class="box note"><div class="label">Why</div><p>Without a control group you cannot separate the campaign's effect from what would have happened anyway. This matters more in 2020, because stores reopening after COVID-19 could bring people back by themselves. The test size decides the smallest effect it can see, so that is computed before running it.</p></div>
+<div class="box ex-b"><div class="label">Evidence</div>
+<p><strong>What happens without a campaign:</strong> one year earlier (24 Sep 2019), reachable ACTIVE members with 1–2 purchase days bought again within 8 weeks at these rates:</p>
+<table>
+<tr><th>Rare shoppers in 2019</th><th class="num">Customers</th><th class="num">Bought within 8 weeks</th></tr>
+{{BASELINE}}
+</table>
+<p>Warm, usual-price shoppers come back by themselves about twice as often as cold ones (20–23% vs 8–11%). The campaign must beat <strong>this</strong> rate, not zero.</p>
+<p><strong>Smallest lift the test can detect</strong> (5% significance, 80% power):</p>
+<table>
+<tr><th>Group</th><th>Arm</th><th class="num">Contacted</th><th class="num">Control</th><th class="num">Baseline</th><th class="num">Detectable lift</th></tr>
+{{MDE}}
+</table>
+<p>Each group alone can detect a lift of about 2.5–3.2 percentage points (for example 20% → 23%). All groups together can detect 1.6 points. Fewer than about 1,000 customers per group (800 contacted, 200 control) could only detect lifts above about 9 points, which is why Step 7 used a size limit.</p></div>
+
+<h3>Was grouping needed here?</h3>
+<div class="box note"><div class="label">Plain rules vs groups</div>
+<p>The guide recommends always comparing with a rule-based list. Applying the same Step 1 conditions as plain rules (last purchase within 26 weeks, less than half on sale) picks <strong>37,467</strong> customers. <strong>All 31,485</strong> on the grouping's list are among them. The rules add 5,982 more. Most are warm members of the two Divided groups, which were knocked out because only half of each is warm (Store Divided and Menswear 2,752, Online Divided 2,527). Of the other 703, most (485) are store Ladieswear shoppers who bought mostly online; the rest are a few warm members of other groups.</p>
+<p><strong>For deciding who to contact, rules do as well, and they reach more people.</strong> The grouping adds three things the rules do not: <em>what to say</em> (three different messages by taste and channel), the finding that Divided shoppers sit right on the warm/lapsing line, and the size of the sale-hunting and lapsing groups. Recommendation: <strong>use the rules to build the list and the groups to choose the message.</strong> Warm Divided shoppers (about 5,300) can be added as a fourth test arm with a young-fashion message.</p></div>
+
+<h3>Repeat</h3>
+<p>Customers change, especially after an unusual year. Re-run Steps 4–10 every six months and check that the groups still hold.</p>

@@ -1,0 +1,13 @@
+group,name,step,customers
+1,Recent online Ladieswear shoppers,in group,15359
+1,Recent online Ladieswear shoppers,last bought <= 26 weeks ago,15122
+1,Recent online Ladieswear shoppers,and < half the pieces on sale,14610
+1,Recent online Ladieswear shoppers,and mostly online,14610
+2,Recent online mixed-wardrobe shoppers,in group,12860
+2,Recent online mixed-wardrobe shoppers,last bought <= 26 weeks ago,9112
+2,Recent online mixed-wardrobe shoppers,and < half the pieces on sale,8483
+2,Recent online mixed-wardrobe shoppers,and mostly online,8431
+3,Recent store Ladieswear shoppers,in group,9824
+3,Recent store Ladieswear shoppers,last bought <= 26 weeks ago,9778
+3,Recent store Ladieswear shoppers,and < half the pieces on sale,8929
+3,Recent store Ladieswear shoppers,and mostly store,8444

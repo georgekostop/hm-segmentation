@@ -1,0 +1,84 @@
+# H&M customer segmentation: getting rare shoppers to buy more often
+
+**Objective:** *"I want active club members who rarely shop to buy more often."*
+
+This repo follows the course's ten-step segmentation guide (Dolnicar, Grün and Leisch 2018) on the
+H&M Kaggle data.
+
+- **Deliverable 1:** [`segmentation_report.html`](segmentation_report.html). It documents the ten steps. Each step
+  has a *Decision* box, a *Why* box and an *Evidence* box. Download the file and open it in a browser.
+- **Deliverable 2:** the Python code for every step is in [`src/`](src). One command runs all of it.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+# put articles.csv, customers.csv, transactions_train.csv in data/   (see data/README.md)
+python run_all.py
+```
+
+A full run takes about 45 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions) takes about 10
+minutes and the Step 8 bootstrap about 12. Useful options:
+
+```bash
+python run_all.py --from 4     # start from a later step (earlier outputs must exist)
+python run_all.py --only 10    # one step only
+python tests/test_pipeline.py  # unit tests (need the outputs)
+```
+
+The row order is fixed (sorted by `customer_id`) and every random step has a seed, so a run gives the same
+results as the ones committed in `outputs/`.
+
+## The ten steps and where they are
+
+| Step | Script in `src/` | What it does |
+|---|---|---|
+| 0 | `step00_merge.py` | Joins transactions, customers and articles into `data/merged.parquet` |
+| 1 | `step01_decide.py` | Goal and target conditions. Selects ACTIVE club members who are reachable (newsletter), have been customers for more than 12 months, and had 1–2 purchase days in the last year |
+| 2 | `step02_understand.py` | Data dictionary: what every column means, its type and missing values |
+| 3 | `step03_clean.py` | Cleaning rules (contradictory newsletter fields, bulk buyers, duplicate rows), with a log of what each rule removed |
+| 4 | `step04a_build_columns.py`, `step04b_choose_columns.py` | One row per customer. Each column gets a role (form groups / describe / filter / leave out) by the guide's five rules |
+| 5 | `step05_prepare.py` | Logarithms for skewed amounts, then every column on a 0-to-1 scale |
+| 6 | `step06_kmeans.py` | k-means for 2 to 10 groups, 50 random starts each |
+| 7 | `step07_options.py` | Silhouette and smallest-group size per option |
+| 8 | `step08a_stability.py`, `step08b_centres.py` | Bootstrap stability (Jaccard, 100 samples), and centres back in original units to choose the number of groups |
+| 9 | `step09_describe.py` | Group profiles (medians), top products, names |
+| 10 | `step10a_baseline_2019.py`, `step10b_targets.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift, and a comparison with plain rules |
+| check | `check_synthetic.py`, `tests/test_pipeline.py` | Synthetic data (one field at a time, cross-tabs, CART, TVAE) and unit tests |
+| report | `report_figures.py`, `build_report.py` | Figures and the HTML report, filled from the CSVs in `outputs/` |
+
+## Folder layout
+
+```
+run_all.py                 runs every step in order
+segmentation_report.html   Deliverable 1
+src/                       one script per step, plus src/report/ (report template and the guide's CSS)
+tests/test_pipeline.py     unit tests
+data/                      the three Kaggle files go here (not in git)
+outputs/steps1-3/          the pool of customers: Steps 1-3 and the per-customer columns
+outputs/steps4-10/         everything from Step 4 on: roles, groups, stability, profiles, campaign list
+```
+
+### Decisions made by hand
+
+Three choices are the analyst's, not a script's. Each is a small file in `outputs/steps4-10/`, and the report
+explains it:
+
+- `k_chosen.txt`: **9 groups** (Step 8). This is the fewest stable groups that put the target customers in
+  groups of their own.
+- `names.csv`: the plain-language name of each group (Step 9).
+- `decisions.csv`: keep or knock out each group against the Step 1 conditions (Step 10).
+
+If you change the data or the columns, look at the Step 8 and Step 9 outputs again before reusing these files.
+
+## Main results
+
+- **79,889** active club members who rarely shop, after cleaning.
+- **9 groups**, all stable: the weakest group's bootstrap overlap is 0.97. The silhouette is weak (0.24), so
+  the groups divide a smooth spread rather than separate types of people.
+- **3 target groups:** recent online Ladieswear, recent online mixed wardrobe, and recent store Ladieswear.
+  That is **31,485 customers**, with a 20% control group.
+- **Plain rules would find the same customers:** all 31,485 are among the 37,467 the rules pick. The groups'
+  added value is the message for each group, not the list itself. The report discusses this.
+
+The full reasoning is in the report.

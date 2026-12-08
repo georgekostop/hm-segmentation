@@ -1,0 +1,14 @@
+column,distinct,pct_unique,most_common,most_common_pct,ratio_1st_2nd,fails_rule4,max_abs_spearman,with
+age,76,0.1,21.0,5.4,1.2,False,0.14,divided_share
+purchase_days,2,0.0,1.0,55.8,1.3,False,0.48,items
+items,50,0.06,2.0,19.2,1.2,False,0.7,n_product_groups
+avg_item_price,8997,11.26,0.033881,5.1,1.2,False,0.33,markdown_share
+markdown_share,336,0.42,0.0,60.7,8.9,False,0.33,avg_item_price
+online_share,185,0.23,1.0,55.4,1.7,False,0.2,avg_item_price
+ladieswear_share,363,0.45,1.0,42.1,2.8,False,0.71,divided_share
+divided_share,345,0.43,0.0,56.2,6.8,False,0.71,ladieswear_share
+menswear_share,207,0.26,0.0,89.3,38.7,True,0.34,ladieswear_share
+children_share,124,0.16,0.0,95.9,137.3,True,0.17,ladieswear_share
+n_product_groups,9,0.01,1.0,38.9,1.2,False,0.7,items
+weeks_since_last,364,0.46,42.571429,1.3,1.5,False,0.27,purchase_days
+days_before,43,0.05,1.0,30.5,1.5,False,0.15,purchase_days

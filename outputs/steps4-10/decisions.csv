@@ -1,0 +1,10 @@
+group,decision,channel,reason
+1,keep,online,"Typical member bought 13 weeks ago, 7% of pieces on sale, 89% online only"
+2,keep,online,"Typical member bought 18 weeks ago (71% within 26 weeks), 10% on sale, 84% online only; buys for more than one person (Menswear 13%, Kids 4%)"
+3,keep,store,"Typical member bought 9 weeks ago, 12% on sale, 80% store only"
+4,knock out,online,"Typical member last bought 42 weeks ago (72% over 36 weeks): a member being lost, not a rare shopper; outside this goal"
+5,knock out,store,"Typical member last bought 41 weeks ago (68% over 36 weeks): a member being lost, not a rare shopper; outside this goal"
+6,knock out,store,"Typical member last bought 30 weeks ago; only 43% within 26 weeks"
+7,knock out,online,"Typical member last bought 28 weeks ago; only 47% within 26 weeks"
+8,knock out,online,"77% of pieces on sale, 37% buy only on sale"
+9,knock out,store,"83% of pieces on sale, 54% buy only on sale"

@@ -1,0 +1,6 @@
+step,customers
+All customers,1371980
+club_member_status == ACTIVE,1272491
+1-2 purchase days in last 12 months,467286
+reachable: FN == 1 and Active == 1,150489
+customer for > 12 months,80013

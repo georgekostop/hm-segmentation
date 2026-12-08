@@ -1,0 +1,15 @@
+table,problem,affected,pct,decision,why
+customers,same customer_id twice,0,0.0,keep,"key is unique, nothing to fix"
+customers,FN = 1 (gets Fashion News) but fashion_news_frequency = NONE,88,0.11,drop,"the two columns disagree, so it is not certain the newsletter reaches them; Step 1 needs reachable people"
+customers,age missing,212,0.26,keep,"too few to matter; if age is used as a column, Step 5 fills it with the median and says so"
+customers,age outside 16-90,2,0.0,keep,2 people (ages 95 and 98) are possible; Step 5 handles extreme values for every column the same way
+customers,"one postal_code shared by 2,162 people (next largest: 26)",2162,2.7,keep,"looks like a placeholder value, not a real place; postal_code is hashed and not used as a column anyway"
+transactions,"identical rows (same day, customer, article, price, channel)",116972,8.98,fix,"they are several pieces of the same item - there is no quantity column; collapse them into quantity, do not delete"
+transactions,price zero or negative,0,0.0,keep,none found
+transactions,price below 20% of the article's usual price,2824,0.22,keep,"can be real (deep sale, staff price); too few to move a customer's totals; flagged in price_flag"
+transactions,price above 3x the article's usual price,1307,0.1,keep,same reason; flagged in price_flag
+transactions,date outside 2018-09-20 .. 2020-09-22,0,0.0,keep,none found
+transactions,store and online on the same day,2317,0.61,keep,"a normal thing to do; still one purchase day, channel share is counted per item"
+transactions,"more than 50 items in the last 12 months (median 3, 99% 23, 99.9% 44, max 118)",36,0.04,drop,"1-2 visits with this many items looks like buying for a shop or a group, not one person; they would pull the group centres"
+transactions,customer_id or article_id with no match,0,0.0,keep,none found; all keys match
+result,customers kept,79889,99.85,,dropped 124

@@ -1,0 +1,7 @@
+# Kaggle data: too large for GitHub, download it (see data/README.md)
+data/*.csv
+data/merged.parquet
+__pycache__/
+*.pyc
+.venv/
+run_log.txt

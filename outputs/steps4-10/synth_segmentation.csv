@@ -1,0 +1,19 @@
+method,seed,silhouette,ari_on_real,target_groups_1to3_jaccard,worst_group_jaccard,real_groups_found,centre_distance
+Real training customers,7,0.24,0.993,0.993,0.988,9,0.004
+"Real, values redrawn in bands",7,0.234,0.925,0.927,0.893,9,0.039
+1. One field at a time,7,0.227,0.607,0.522,0.342,3,0.35
+2. Cross-tabs,7,0.227,0.861,0.888,0.767,9,0.089
+3. CART,7,0.23,0.91,0.919,0.854,9,0.052
+4. TVAE,7,0.226,0.854,0.842,0.685,8,0.074
+Real training customers,11,0.24,0.991,0.992,0.986,9,0.004
+"Real, values redrawn in bands",11,0.235,0.91,0.912,0.867,9,0.041
+1. One field at a time,11,0.224,0.601,0.52,0.34,2,0.349
+2. Cross-tabs,11,0.228,0.866,0.892,0.767,9,0.087
+3. CART,11,0.233,0.9,0.908,0.841,9,0.057
+4. TVAE,11,0.228,0.746,0.698,0.385,6,0.109
+Real training customers,23,0.235,0.991,0.991,0.986,9,0.004
+"Real, values redrawn in bands",23,0.235,0.918,0.92,0.881,9,0.04
+1. One field at a time,23,0.226,0.598,0.519,0.341,2,0.343
+2. Cross-tabs,23,0.231,0.867,0.891,0.764,9,0.089
+3. CART,23,0.232,0.898,0.907,0.833,9,0.056
+4. TVAE,23,0.23,0.743,0.696,0.385,6,0.109

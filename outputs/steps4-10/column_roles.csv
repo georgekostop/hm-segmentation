@@ -1,0 +1,18 @@
+column,role,reason
+items,form,Rule 1: how much they buy per year - basket size decides how big a nudge must be
+avg_item_price,form,"Rule 1: price level - premium pieces vs cheap basics, decides the offer size"
+markdown_share,form,Rule 1: buys on sale or at the usual price - sale hunters need a different message
+online_share,form,Rule 1: channel - online message vs a reason to come to the store
+ladieswear_share,form,Rule 1: taste - which products the message shows
+divided_share,form,"Rule 1: taste (Divided = young, low-price line)"
+weeks_since_last,form,Rule 1: timing - last bought weeks ago or almost a year ago
+days_before,form,Rule 1: habit - purchase days in the year before; used to come more (lapsing) or always rare
+purchase_days,filter,Defines the pool (Step 1: 1 or 2 days). Grouping on it would split the pool by the rule that made it
+age,describe,"Rule 2: a fact about the person, not a behaviour; 0.26% missing"
+n_product_groups,describe,"Rule 3: same behaviour as items (basket size), measured more coarsely (9 values)"
+menswear_share,describe,"Rule 4: 89% exactly 0, 0 is 38.7x the next value, 0.26% distinct values"
+children_share,describe,"Rule 4: 96% exactly 0, 0 is 137x the next value, 0.16% distinct values"
+sport_share,leave out,The five department shares add up to 1 (copy of the others); smallest (4%)
+spend,leave out,= items x avg_item_price (Rule 3: a product of two forming columns)
+"club_member_status, FN, Active",filter,Same for everyone in the pool (Step 1)
+"fashion_news_frequency, postal_code",leave out,Almost constant / one value per person (Step 3)

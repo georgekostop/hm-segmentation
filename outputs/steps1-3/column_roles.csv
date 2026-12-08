@@ -1,0 +1,22 @@
+column,candidate,why
+age,True,"life stage: what to show (young fashion vs. classic), which tone"
+purchase_days,True,1 vs 2 visits: how far each person is from 'often'
+items,True,basket size: a person who buys many pieces per visit needs a different nudge than one who buys one
+avg_item_price,True,"price level: premium pieces vs. cheap basics, size of an offer"
+markdown_share,True,"share of items bought below the usual price: sale hunters respond to discounts, others don't"
+online_share,True,channel: email/app push vs. in-store reason to come
+ladieswear_share,True,department taste: which products the message shows
+divided_share,True,"department taste (Divided = young, low-price line)"
+menswear_share,True,department taste
+children_share,True,"buys for children -> family/kids offers, back-to-school timing"
+n_product_groups,True,breadth: one kind of product (e.g. only swimwear) vs. a wide wardrobe
+weeks_since_last,True,timing: last bought last month vs. almost a year ago
+days_before,True,purchase days in the year before: always rare vs. used to come more (lapsing)
+sport_share,False,the five department shares add up to 1: one must go; Sport is the smallest (4%)
+spend,False,= items x avg_item_price: repeats two candidates
+club_member_status,False,the same for everyone in the pool (Step 1)
+FN,False,the same for everyone in the pool (Step 1)
+Active,False,the same for everyone in the pool (Step 1)
+fashion_news_frequency,False,'Regularly' for 99.7% after Step 3
+postal_code,False,"hashed, almost one value per person, one placeholder value (Step 3)"
+tenure,False,data starts 2018-09-20 and Step 1 kept only customers from before 2019-09-24: little left to tell apart

@@ -1,0 +1,217 @@
+method,seed,group,best_jaccard
+Real training customers,7,1,0.993
+Real training customers,7,2,0.988
+Real training customers,7,3,0.997
+Real training customers,7,4,0.995
+Real training customers,7,5,0.998
+Real training customers,7,6,0.997
+Real training customers,7,7,0.994
+Real training customers,7,8,0.995
+Real training customers,7,9,0.997
+"Real, values redrawn in bands",7,1,0.935
+"Real, values redrawn in bands",7,2,0.893
+"Real, values redrawn in bands",7,3,0.954
+"Real, values redrawn in bands",7,4,0.91
+"Real, values redrawn in bands",7,5,0.985
+"Real, values redrawn in bands",7,6,0.963
+"Real, values redrawn in bands",7,7,0.963
+"Real, values redrawn in bands",7,8,0.943
+"Real, values redrawn in bands",7,9,0.965
+1. One field at a time,7,1,0.801
+1. One field at a time,7,2,0.342
+1. One field at a time,7,3,0.424
+1. One field at a time,7,4,0.807
+1. One field at a time,7,5,0.481
+1. One field at a time,7,6,0.555
+1. One field at a time,7,7,0.51
+1. One field at a time,7,8,0.704
+1. One field at a time,7,9,0.756
+2. Cross-tabs,7,1,0.887
+2. Cross-tabs,7,2,0.828
+2. Cross-tabs,7,3,0.949
+2. Cross-tabs,7,4,0.822
+2. Cross-tabs,7,5,0.946
+2. Cross-tabs,7,6,0.934
+2. Cross-tabs,7,7,0.922
+2. Cross-tabs,7,8,0.767
+2. Cross-tabs,7,9,0.895
+3. CART,7,1,0.91
+3. CART,7,2,0.887
+3. CART,7,3,0.958
+3. CART,7,4,0.912
+3. CART,7,5,0.986
+3. CART,7,6,0.964
+3. CART,7,7,0.953
+3. CART,7,8,0.854
+3. CART,7,9,0.958
+4. TVAE,7,1,0.874
+4. TVAE,7,2,0.685
+4. TVAE,7,3,0.967
+4. TVAE,7,4,0.921
+4. TVAE,7,5,0.981
+4. TVAE,7,6,0.954
+4. TVAE,7,7,0.816
+4. TVAE,7,8,0.896
+4. TVAE,7,9,0.969
+"planted: Group first, fields independent within group",7,1,0.691
+"planted: Group first, fields independent within group",7,2,0.443
+"planted: Group first, fields independent within group",7,3,0.785
+"planted: Group first, fields independent within group",7,4,0.736
+"planted: Group first, fields independent within group",7,5,0.884
+"planted: Group first, fields independent within group",7,6,0.767
+"planted: Group first, fields independent within group",7,7,0.707
+"planted: Group first, fields independent within group",7,8,0.669
+"planted: Group first, fields independent within group",7,9,0.683
+"planted: Group first, then CART (may ask about the group)",7,1,0.661
+"planted: Group first, then CART (may ask about the group)",7,2,0.505
+"planted: Group first, then CART (may ask about the group)",7,3,0.757
+"planted: Group first, then CART (may ask about the group)",7,4,0.757
+"planted: Group first, then CART (may ask about the group)",7,5,0.866
+"planted: Group first, then CART (may ask about the group)",7,6,0.777
+"planted: Group first, then CART (may ask about the group)",7,7,0.704
+"planted: Group first, then CART (may ask about the group)",7,8,0.668
+"planted: Group first, then CART (may ask about the group)",7,9,0.694
+Real training customers,11,1,0.991
+Real training customers,11,2,0.986
+Real training customers,11,3,0.998
+Real training customers,11,4,0.992
+Real training customers,11,5,0.998
+Real training customers,11,6,0.998
+Real training customers,11,7,0.994
+Real training customers,11,8,0.993
+Real training customers,11,9,0.998
+"Real, values redrawn in bands",11,1,0.918
+"Real, values redrawn in bands",11,2,0.867
+"Real, values redrawn in bands",11,3,0.951
+"Real, values redrawn in bands",11,4,0.9
+"Real, values redrawn in bands",11,5,0.984
+"Real, values redrawn in bands",11,6,0.963
+"Real, values redrawn in bands",11,7,0.947
+"Real, values redrawn in bands",11,8,0.934
+"Real, values redrawn in bands",11,9,0.962
+1. One field at a time,11,1,0.794
+1. One field at a time,11,2,0.34
+1. One field at a time,11,3,0.425
+1. One field at a time,11,4,0.811
+1. One field at a time,11,5,0.48
+1. One field at a time,11,6,0.511
+1. One field at a time,11,7,0.518
+1. One field at a time,11,8,0.695
+1. One field at a time,11,9,0.72
+2. Cross-tabs,11,1,0.893
+2. Cross-tabs,11,2,0.844
+2. Cross-tabs,11,3,0.938
+2. Cross-tabs,11,4,0.819
+2. Cross-tabs,11,5,0.956
+2. Cross-tabs,11,6,0.938
+2. Cross-tabs,11,7,0.928
+2. Cross-tabs,11,8,0.767
+2. Cross-tabs,11,9,0.896
+3. CART,11,1,0.912
+3. CART,11,2,0.884
+3. CART,11,3,0.929
+3. CART,11,4,0.902
+3. CART,11,5,0.978
+3. CART,11,6,0.939
+3. CART,11,7,0.948
+3. CART,11,8,0.841
+3. CART,11,9,0.945
+4. TVAE,11,1,0.744
+4. TVAE,11,2,0.385
+4. TVAE,11,3,0.964
+4. TVAE,11,4,0.838
+4. TVAE,11,5,0.98
+4. TVAE,11,6,0.946
+4. TVAE,11,7,0.632
+4. TVAE,11,8,0.883
+4. TVAE,11,9,0.96
+"planted: Group first, fields independent within group",11,1,0.701
+"planted: Group first, fields independent within group",11,2,0.447
+"planted: Group first, fields independent within group",11,3,0.788
+"planted: Group first, fields independent within group",11,4,0.751
+"planted: Group first, fields independent within group",11,5,0.875
+"planted: Group first, fields independent within group",11,6,0.762
+"planted: Group first, fields independent within group",11,7,0.702
+"planted: Group first, fields independent within group",11,8,0.662
+"planted: Group first, fields independent within group",11,9,0.697
+"planted: Group first, then CART (may ask about the group)",11,1,0.663
+"planted: Group first, then CART (may ask about the group)",11,2,0.505
+"planted: Group first, then CART (may ask about the group)",11,3,0.752
+"planted: Group first, then CART (may ask about the group)",11,4,0.761
+"planted: Group first, then CART (may ask about the group)",11,5,0.864
+"planted: Group first, then CART (may ask about the group)",11,6,0.774
+"planted: Group first, then CART (may ask about the group)",11,7,0.723
+"planted: Group first, then CART (may ask about the group)",11,8,0.661
+"planted: Group first, then CART (may ask about the group)",11,9,0.692
+Real training customers,23,1,0.989
+Real training customers,23,2,0.986
+Real training customers,23,3,0.998
+Real training customers,23,4,0.989
+Real training customers,23,5,0.998
+Real training customers,23,6,0.998
+Real training customers,23,7,0.994
+Real training customers,23,8,0.996
+Real training customers,23,9,0.997
+"Real, values redrawn in bands",23,1,0.931
+"Real, values redrawn in bands",23,2,0.881
+"Real, values redrawn in bands",23,3,0.95
+"Real, values redrawn in bands",23,4,0.907
+"Real, values redrawn in bands",23,5,0.984
+"Real, values redrawn in bands",23,6,0.953
+"Real, values redrawn in bands",23,7,0.949
+"Real, values redrawn in bands",23,8,0.938
+"Real, values redrawn in bands",23,9,0.963
+1. One field at a time,23,1,0.795
+1. One field at a time,23,2,0.341
+1. One field at a time,23,3,0.422
+1. One field at a time,23,4,0.816
+1. One field at a time,23,5,0.482
+1. One field at a time,23,6,0.45
+1. One field at a time,23,7,0.524
+1. One field at a time,23,8,0.713
+1. One field at a time,23,9,0.653
+2. Cross-tabs,23,1,0.895
+2. Cross-tabs,23,2,0.84
+2. Cross-tabs,23,3,0.937
+2. Cross-tabs,23,4,0.842
+2. Cross-tabs,23,5,0.95
+2. Cross-tabs,23,6,0.924
+2. Cross-tabs,23,7,0.921
+2. Cross-tabs,23,8,0.764
+2. Cross-tabs,23,9,0.902
+3. CART,23,1,0.904
+3. CART,23,2,0.88
+3. CART,23,3,0.938
+3. CART,23,4,0.903
+3. CART,23,5,0.981
+3. CART,23,6,0.944
+3. CART,23,7,0.947
+3. CART,23,8,0.833
+3. CART,23,9,0.948
+4. TVAE,23,1,0.737
+4. TVAE,23,2,0.385
+4. TVAE,23,3,0.966
+4. TVAE,23,4,0.836
+4. TVAE,23,5,0.977
+4. TVAE,23,6,0.941
+4. TVAE,23,7,0.64
+4. TVAE,23,8,0.883
+4. TVAE,23,9,0.97
+"planted: Group first, fields independent within group",23,1,0.697
+"planted: Group first, fields independent within group",23,2,0.442
+"planted: Group first, fields independent within group",23,3,0.778
+"planted: Group first, fields independent within group",23,4,0.757
+"planted: Group first, fields independent within group",23,5,0.874
+"planted: Group first, fields independent within group",23,6,0.769
+"planted: Group first, fields independent within group",23,7,0.69
+"planted: Group first, fields independent within group",23,8,0.669
+"planted: Group first, fields independent within group",23,9,0.696
+"planted: Group first, then CART (may ask about the group)",23,1,0.655
+"planted: Group first, then CART (may ask about the group)",23,2,0.503
+"planted: Group first, then CART (may ask about the group)",23,3,0.766
+"planted: Group first, then CART (may ask about the group)",23,4,0.748
+"planted: Group first, then CART (may ask about the group)",23,5,0.875
+"planted: Group first, then CART (may ask about the group)",23,6,0.788
+"planted: Group first, then CART (may ask about the group)",23,7,0.711
+"planted: Group first, then CART (may ask about the group)",23,8,0.673
+"planted: Group first, then CART (may ask about the group)",23,9,0.714

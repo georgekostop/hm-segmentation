@@ -1,0 +1,15 @@
+evidence,what,value
+E1,columns that already give a customer's group or a target,none
+E2,customers in scope,"80,013"
+E2,share of active club members,6.3%
+E2,active members with only 1-2 purchase days (before reach/tenure rules),"467,286 (37%)"
+E3,channel: online only,55%
+E3,channel: store only,33%
+E3,channel: both,11%
+E3,main department: Ladieswear,70%
+E3,main department: Divided,19%
+E3,main department: Menswear,5%
+E3,main department: Sport,4%
+E3,main department: Baby/Children,1%
+E3,age 10% / median / 90%,21 / 33 / 58  (missing 0.3%)
+E3,weeks since last purchase 10% / median / 90%,4 / 22 / 46
