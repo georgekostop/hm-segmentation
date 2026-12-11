@@ -120,6 +120,17 @@ tpl = tpl.replace("{{SYN_PLANT}}", "\n".join(
     f'<td class="num">{x.ceiling_correct_pct:.0f}%</td><td class="num">{x.true_groups_found:.1f} / {x.ceiling_groups_found:.0f}</td></tr>' for i, x in pl.iterrows()))
 
 
+cp = pd.read_csv(D / "synth_copies.csv")
+tpl = tpl.replace("{{SYN_COPIES}}", "\n".join(
+    f'<tr><td>{e(x.data)}</td><td class="num">{x.exact_copy_of_training_pct:.1f}%</td><td class="num">{x.median_distance_to_closest:.3f}</td></tr>'
+    for x in cp.itertuples()))
+pm = pd.read_csv(D / "synth_planted_methods.csv").drop(columns="seed").groupby(["generator", "method"], sort=False).mean().reset_index()
+tpl = tpl.replace("{{SYN_PLANT_METHODS}}", "\n".join(
+    f'<tr{" class=\"pick\"" if x.method.startswith("k-means") else ""}><td>{e(x.generator)}</td><td>{e(x.method)}</td>'
+    f'<td class="num">{x.ari_vs_true_group:.2f}</td><td class="num">{x.ceiling_ari_knowing_recipe:.2f}</td><td class="num">{x.true_groups_found:.1f}</td></tr>'
+    for x in pm.itertuples()))
+
+
 # ---- Step 4: descriptive statistics of the 13 candidate columns (step04b_describe_columns.py)
 def num(v):
     if pd.isna(v):

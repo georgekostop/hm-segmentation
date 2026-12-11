@@ -123,5 +123,20 @@
 <p>The guide recommends always comparing with a rule-based list. Applying the same Step 1 conditions as plain rules (last purchase within 26 weeks, less than half on sale) picks <strong>37,467</strong> customers. <strong>All 31,485</strong> on the grouping's list are among them. The rules add 5,982 more. Most are warm members of the two Divided groups, which were knocked out because only half of each is warm (Store Divided and Menswear 2,752, Online Divided 2,527). Of the other 703, most (485) are store Ladieswear shoppers who bought mostly online; the rest are a few warm members of other groups.</p>
 <p><strong>For deciding who to contact, rules do as well, and they reach more people.</strong> The grouping adds three things the rules do not: <em>what to say</em> (three different messages by taste and channel), the finding that Divided shoppers sit right on the warm/lapsing line, and the size of the sale-hunting and lapsing groups. Recommendation: <strong>use the rules to build the list and the groups to choose the message.</strong> Warm Divided shoppers (about 5,300) can be added as a fourth test arm with a young-fashion message.</p></div>
 
+<h3>An alternative design: two stages</h3>
+<div class="box note"><div class="label">Rules first, groups second</div>
+<p>The comparison above points to a second design, which this project also built and checked in full (a separate copy of the code). It applies the goal's conditions to <strong>each customer first</strong>: still warm (last purchase within 26 weeks) and buying at the usual price (less than half on sale). That keeps 37,467 customers. k-means then splits only them, on the 5 columns that shape the message: items, price, channel and the two tastes. In the guide's terms this combines a <strong>common-sense (a priori)</strong> step with a <strong>data-driven</strong> one (Dolnicar, Grün and Leisch 2018).</p></div>
+<table class="small">
+<tr><th>Point</th><th>One stage (this report)</th><th>Two stages</th></tr>
+<tr><td>Who is grouped</td><td>All 79,889 rare shoppers</td><td>The 37,467 who are still warm and buy at the usual price</td></tr>
+<tr><td>Columns that form groups</td><td>8</td><td>5 (sale share and weeks since last become filters)</td></tr>
+<tr><td>Groups</td><td>9, of which 3 are targets</td><td>5, all targets: online Ladieswear, online mixed wardrobe, store Ladieswear, store Divided and mixed, online Divided</td></tr>
+<tr><td>Silhouette / weakest stability</td><td>0.24 / 0.97</td><td>0.40 / 0.99</td></tr>
+<tr><td>Sale hunters or lapsing members inside the target groups</td><td>16%, removed later by filters</td><td>0% by construction</td></tr>
+<tr><td>Campaign</td><td>31,485 customers, 3 messages</td><td>36,801 customers, 5 messages (warm Divided shoppers included)</td></tr>
+</table>
+<div class="box ex-b"><div class="label">Checked the same way</div><p>The two-stage groups pass the same checks: bootstrap stability, synthetic data (all 5 groups come back from generators that keep the links; the null loses the two groups that exist only through how channel and taste combine) and the unit tests. Moving the two filter lines (20, 26 or 32 weeks; 40, 50 or 60% on sale) changes only how many customers are kept, from about 31,000 to 46,000; the same 5 groups come back every time (adjusted Rand ≥ 0.99).</p></div>
+<div class="box warn"><div class="label">Why it is not the main design here</div><p>It departs from the order taught in class, where the Step 1 conditions judge <em>groups</em> in Step 10. And with the knock-outs done by rules, its 5 groups are essentially <strong>channel × taste</strong>: k-means adds less than in the one-stage version. It is the natural next round if the rule-based list is adopted.</p></div>
+
 <h3>Repeat</h3>
 <p>Customers change, especially after an unusual year. Re-run Steps 4–10 every six months and check that the groups still hold.</p>

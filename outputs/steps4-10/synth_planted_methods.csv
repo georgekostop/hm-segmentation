@@ -1,0 +1,19 @@
+generator,seed,method,ari_vs_true_group,ceiling_ari_knowing_recipe,true_groups_found,worst_group_jaccard
+"Group first, fields independent within group",7,k-means (today),0.635,0.76,3,0.443
+"Group first, fields independent within group",7,"Gaussian mixture, started from k-means",0.278,0.76,0,0.221
+"Group first, fields independent within group",7,"latent class analysis, started from k-means",0.758,0.76,8,0.653
+"Group first, then CART (may ask about the group)",7,k-means (today),0.619,0.766,4,0.505
+"Group first, then CART (may ask about the group)",7,"Gaussian mixture, started from k-means",0.28,0.766,0,0.191
+"Group first, then CART (may ask about the group)",7,"latent class analysis, started from k-means",0.18,0.766,0,0.204
+"Group first, fields independent within group",11,k-means (today),0.639,0.76,4,0.447
+"Group first, fields independent within group",11,"Gaussian mixture, started from k-means",0.263,0.76,0,0.18
+"Group first, fields independent within group",11,"latent class analysis, started from k-means",0.756,0.76,8,0.662
+"Group first, then CART (may ask about the group)",11,k-means (today),0.619,0.769,4,0.505
+"Group first, then CART (may ask about the group)",11,"Gaussian mixture, started from k-means",0.294,0.769,0,0.236
+"Group first, then CART (may ask about the group)",11,"latent class analysis, started from k-means",0.177,0.769,0,0.199
+"Group first, fields independent within group",23,k-means (today),0.637,0.758,4,0.442
+"Group first, fields independent within group",23,"Gaussian mixture, started from k-means",0.255,0.758,0,0.201
+"Group first, fields independent within group",23,"latent class analysis, started from k-means",0.758,0.758,8,0.661
+"Group first, then CART (may ask about the group)",23,k-means (today),0.619,0.762,3,0.503
+"Group first, then CART (may ask about the group)",23,"Gaussian mixture, started from k-means",0.319,0.762,0,0.233
+"Group first, then CART (may ask about the group)",23,"latent class analysis, started from k-means",0.17,0.762,0,0.21

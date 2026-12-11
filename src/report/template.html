@@ -290,12 +290,25 @@
 <li><strong>CART.</strong> Gini questions about earlier fields: at most 3, at least 20 customers per branch, at least 80 to ask, gain ≥ 0.005.</li>
 <li><strong>TVAE.</strong> A variational autoencoder with 8 summary numbers and 64 hidden units, trained for 80 passes.</li>
 </ol>
+<p>Then three better generators, tuned fairly. The null (method 1) stays exactly as it is, because it is the yardstick.</p>
+<ol start="5">
+<li><strong>CART on finer bands.</strong> Shares get 6 bands (0, four quarters, 100%) and amounts up to 8 equal-count bands, so less detail is lost before the method even starts.</li>
+<li><strong>TVAE, tuned, on finer bands.</strong> Two hidden layers of 256, 16 summary numbers, 300 passes, batches of 512, and a KL warm-up (it first learns to rebuild customers, then tidies its summary numbers).</li>
+<li><strong>Sequential CART, synthpop style</strong> (Nowok, Raab and Dibben 2016), on the real values with no bands. Each column is a regression tree on the earlier columns, with at least 20 customers per leaf. The new value is a real value of a training customer in the same leaf.</li>
+</ol>
 <p>An <strong>impossible customer</strong> has a pair of answers that no training customer has, such as 100% Ladieswear and some Divided.</p>
 <table class="small">
 <tr><th>Data</th><th class="num">Single-field error</th><th class="num">Link error (Cramér's V)</th><th class="num">Ladieswear–Divided link</th><th class="num">Impossible customers</th></tr>
 {{SYN_FID}}
 </table>
-<p>The result matches the tutorial's. One field at a time gets each column right and every link wrong: a third of its customers are impossible. CART keeps the links best and makes no impossible customers. TVAE comes close but still makes about 3% impossible ones.</p>
+<p>The result matches the tutorial's. One field at a time gets each column right and every link wrong: a third of its customers are impossible. CART keeps the links best and makes no impossible customers. TVAE comes close but still makes about 3% impossible ones; tuning halves that. Sequential CART works on real values, so when its customers are put back into the 4 bands, 5.5% of them have a pair of bands no training customer has. Their values are real; only the combination is new.</p>
+<h3>Are the synthetic customers copies?</h3>
+<p>A generator that copied training customers would bring the groups back for the wrong reason. So each synthetic set is compared with what <strong>new real customers</strong> look like: the 20% held out, which no method saw.</p>
+<table class="small">
+<tr><th>Customers</th><th class="num">Exact copy of a training customer</th><th class="num">Median distance to the closest training customer</th></tr>
+{{SYN_COPIES}}
+</table>
+<p>With at least 20 customers per leaf, sequential CART makes about as many exact copies as new real customers would (4.4% vs 2.6%) and keeps a similar distance. With 5 per leaf it copies three times as often, so 20 is the setting used.</p>
 
 <h3>Do the same 9 groups come back from synthetic customers?</h3>
 <div class="box ex-a"><div class="label">Decision</div><p>Each synthetic set goes through Steps 5–6 with K = 9 and 50 starts. Its 9 centres are then used to place the <strong>real</strong> 79,889 customers. Two numbers measure agreement with the real groups: the adjusted Rand index (ARI, 1 = identical) and, for each real group, the best Jaccard overlap. A group counts as found at ≥ 0.75, the Step 8 threshold. One field at a time is the <strong>null</strong>: it keeps every column but no links between columns.</p></div>
@@ -307,17 +320,23 @@
 <tr><th>Best Jaccard per real group</th>{{SYN_GH}}</tr>
 {{SYN_GROUPS}}
 </table>
-<div class="box ex-b"><div class="label">Evidence</div><p><strong>The groups are made of how customers combine their habits, not of single columns.</strong> When the links are kept (CART, cross-tabs), all 9 groups come back. When the links are removed (one field at a time), only groups 1 and 4 survive reliably: they are close to single-column slices (online-only, all Ladieswear, recent or lapsing). Target group 2 (online mixed-wardrobe) disappears entirely.</p></div>
+<div class="box ex-b"><div class="label">Evidence</div><p><strong>The groups are made of how customers combine their habits, not of single columns.</strong> When the links are kept, all 9 groups come back. The better the generator keeps the links, the more clearly they come back: with sequential CART every one of the 9 groups is found at 0.96 or more, almost as well as from the real customers themselves. The tuned TVAE also finds all 9 (weakest 0.89), where the first TVAE lost two. When the links are removed (one field at a time), only groups 1 and 4 survive reliably: they are close to single-column slices (online-only, all Ladieswear, recent or lapsing). Target group 2 (online mixed-wardrobe) disappears entirely.</p></div>
 <div class="box warn"><div class="label">What this says about the silhouette</div><p>The null scores almost the same silhouette as the real data. The silhouette cannot tell real structure from slices of single columns here. That is why Step 8 chose by stability and by the goal, not by silhouette.</p></div>
 
 <h3>A test with a known answer</h3>
 <p>Here the group is drawn <em>first</em>. The 8 fields are then drawn either independently within the group or with CART, which may also ask about the group. So every synthetic customer's true group is known.</p>
-<p>The <strong>ceiling</strong> is a classifier that knows the exact recipe and picks each customer's most likely group. It is the best any method could do.</p>
+<p>The <strong>ceiling</strong> is a classifier that knows the exact recipe and picks each customer's most likely group. It is the best any method could do. Next to k-means, two other ways of finding groups are tried, both started from the k-means answer: a <strong>Gaussian mixture</strong> and <strong>latent class analysis</strong> (a mixture model for banded answers).</p>
 <table class="small">
 <tr><th>Generator</th><th class="num">k-means ARI with true group</th><th class="num">Ceiling ARI</th><th class="num">Ceiling: correct customers</th><th class="num">True groups found: k-means / ceiling</th></tr>
 {{SYN_PLANT}}
 </table>
 <div class="box warn"><div class="label">What this means</div><p><strong>Even the ceiling misplaces about 1 customer in 9.</strong> The groups overlap: they are not separate types waiting to be discovered. k-means gets most of the way to the ceiling, but recovers only 3–4 of the 9 recipe groups exactly.</p>
+</div>
+<table class="small">
+<tr><th>Recipe</th><th>Method</th><th class="num">ARI with true group</th><th class="num">Ceiling ARI</th><th class="num">True groups found (of 9)</th></tr>
+{{SYN_PLANT_METHODS}}
+</table>
+<div class="box note"><div class="label">Which method finds the groups best?</div><p>Latent class analysis reaches the ceiling only in the first recipe. It assumes exactly what that recipe does (fields independent inside a group), so the win is circular. In the second, more realistic recipe it falls to 0.18 and k-means is clearly best (0.62). The Gaussian mixture is behind k-means in both. <strong>k-means stays.</strong></p>
 <p>This is what Dolnicar and colleagues (2018) call <strong>constructive segmentation</strong>: useful, repeatable divisions of a smooth spread. It supports the recommendation in Step 10: <strong>rules pick the list, groups shape the message</strong>. It does not support treating the 9 groups as "the true customer types".</p></div>
 
 <h2 id="limits">Limits</h2>

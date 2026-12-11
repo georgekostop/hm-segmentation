@@ -152,6 +152,16 @@ def test_synthetic_results_sane():
     s = pd.read_csv(p).groupby("method").ari_on_real.mean()
     assert s["Real training customers"] > .95              # the method repeats itself on the same kind of data
     assert s["3. CART"] > s["1. One field at a time"] + .1  # links between columns matter
+    assert s["7. Sequential CART, synthpop style"] >= s["3. CART"] - .01   # real values keep more detail than 4 bands
+
+
+def test_synthetic_not_copies():
+    p = OUT / "synth_copies.csv"
+    if not p.exists():
+        return
+    c = pd.read_csv(p).set_index("data").exact_copy_of_training_pct
+    real = c["Real held-out customers (never seen)"]
+    assert c["7. Sequential CART, min leaf 20 (used)"] <= real + 5   # no more copies than new real customers would give
 
 
 # ---------------------------------------------------------------- descriptive statistics and the Step 8 check

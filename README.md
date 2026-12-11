@@ -17,9 +17,9 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-A full run takes about 80 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions) takes about 10
+A full run takes about 100 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions) takes about 10
 minutes, the Step 8 bootstrap about 15, and the Step 8 check of 255 column combinations and dimension reduction
-about 30. Useful options:
+about 30, and the synthetic-data check about 25. Useful options:
 
 ```bash
 python run_all.py --from 4     # start from a later step (earlier outputs must exist)
@@ -45,7 +45,7 @@ results as the ones committed in `outputs/`.
 | 8 | `step08a_stability.py`, `step08b_centres.py`, `step08c_alternatives.py` | Bootstrap stability (Jaccard, 100 samples), centres back in original units to choose the number of groups, and a check: could fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) do better? |
 | 9 | `step09_describe.py`, `step09b_maps.py` | Group profiles (medians), top products, names; maps of the groups with PCA, UMAP and t-SNE |
 | 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift, a comparison with plain rules, and a Bayesian reading of the test (simulated) |
-| check | `check_preparation.py`, `check_synthetic.py`, `tests/test_pipeline.py` | Other scalings and multivariate outliers (Isolation Forest, robust Mahalanobis); synthetic data (one field at a time, cross-tabs, CART, TVAE); unit tests |
+| check | `check_preparation.py`, `check_synthetic.py`, `tests/test_pipeline.py` | Other scalings and multivariate outliers (Isolation Forest, robust Mahalanobis); synthetic data (one field at a time, cross-tabs, CART, TVAE, plus CART and a tuned TVAE on finer bands and synthpop-style sequential CART; a copy check; Gaussian mixture and latent class analysis on the known-answer test); unit tests |
 | report | `report_figures.py`, `build_report.py` | Figures and the HTML report, filled from the CSVs in `outputs/` |
 
 ## Folder layout

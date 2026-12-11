@@ -1,6 +1,6 @@
 """Run the whole segmentation, step by step, and build the report.
 
-    python run_all.py              # everything (about 80 minutes; Step 0 ~10 min, Step 8 ~45 min, check ~6 min)
+    python run_all.py              # everything (about 100 minutes; Step 0 ~10 min, Step 8 ~45 min, checks ~30 min)
     python run_all.py --from 4     # start from a later step (earlier outputs must exist)
     python run_all.py --only 10    # run a single step
 

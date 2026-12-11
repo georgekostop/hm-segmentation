@@ -215,3 +215,84 @@ Real training customers,23,9,0.997
 "planted: Group first, then CART (may ask about the group)",23,7,0.711
 "planted: Group first, then CART (may ask about the group)",23,8,0.673
 "planted: Group first, then CART (may ask about the group)",23,9,0.714
+"5. CART, finer bands",7,1,0.92
+"5. CART, finer bands",7,2,0.916
+"5. CART, finer bands",7,3,0.934
+"5. CART, finer bands",7,4,0.916
+"5. CART, finer bands",7,5,0.968
+"5. CART, finer bands",7,6,0.937
+"5. CART, finer bands",7,7,0.954
+"5. CART, finer bands",7,8,0.836
+"5. CART, finer bands",7,9,0.936
+"6. TVAE tuned, finer bands",7,1,0.951
+"6. TVAE tuned, finer bands",7,2,0.881
+"6. TVAE tuned, finer bands",7,3,0.979
+"6. TVAE tuned, finer bands",7,4,0.922
+"6. TVAE tuned, finer bands",7,5,0.971
+"6. TVAE tuned, finer bands",7,6,0.983
+"6. TVAE tuned, finer bands",7,7,0.932
+"6. TVAE tuned, finer bands",7,8,0.917
+"6. TVAE tuned, finer bands",7,9,0.951
+"7. Sequential CART, synthpop style",7,1,0.98
+"7. Sequential CART, synthpop style",7,2,0.972
+"7. Sequential CART, synthpop style",7,3,0.986
+"7. Sequential CART, synthpop style",7,4,0.982
+"7. Sequential CART, synthpop style",7,5,0.993
+"7. Sequential CART, synthpop style",7,6,0.99
+"7. Sequential CART, synthpop style",7,7,0.98
+"7. Sequential CART, synthpop style",7,8,0.987
+"7. Sequential CART, synthpop style",7,9,0.981
+"5. CART, finer bands",11,1,0.927
+"5. CART, finer bands",11,2,0.914
+"5. CART, finer bands",11,3,0.953
+"5. CART, finer bands",11,4,0.902
+"5. CART, finer bands",11,5,0.965
+"5. CART, finer bands",11,6,0.948
+"5. CART, finer bands",11,7,0.955
+"5. CART, finer bands",11,8,0.861
+"5. CART, finer bands",11,9,0.933
+"6. TVAE tuned, finer bands",11,1,0.952
+"6. TVAE tuned, finer bands",11,2,0.889
+"6. TVAE tuned, finer bands",11,3,0.98
+"6. TVAE tuned, finer bands",11,4,0.938
+"6. TVAE tuned, finer bands",11,5,0.974
+"6. TVAE tuned, finer bands",11,6,0.985
+"6. TVAE tuned, finer bands",11,7,0.947
+"6. TVAE tuned, finer bands",11,8,0.941
+"6. TVAE tuned, finer bands",11,9,0.949
+"7. Sequential CART, synthpop style",11,1,0.987
+"7. Sequential CART, synthpop style",11,2,0.984
+"7. Sequential CART, synthpop style",11,3,0.988
+"7. Sequential CART, synthpop style",11,4,0.984
+"7. Sequential CART, synthpop style",11,5,0.976
+"7. Sequential CART, synthpop style",11,6,0.99
+"7. Sequential CART, synthpop style",11,7,0.991
+"7. Sequential CART, synthpop style",11,8,0.977
+"7. Sequential CART, synthpop style",11,9,0.933
+"5. CART, finer bands",23,1,0.923
+"5. CART, finer bands",23,2,0.921
+"5. CART, finer bands",23,3,0.942
+"5. CART, finer bands",23,4,0.902
+"5. CART, finer bands",23,5,0.972
+"5. CART, finer bands",23,6,0.949
+"5. CART, finer bands",23,7,0.964
+"5. CART, finer bands",23,8,0.861
+"5. CART, finer bands",23,9,0.946
+"6. TVAE tuned, finer bands",23,1,0.945
+"6. TVAE tuned, finer bands",23,2,0.887
+"6. TVAE tuned, finer bands",23,3,0.98
+"6. TVAE tuned, finer bands",23,4,0.918
+"6. TVAE tuned, finer bands",23,5,0.966
+"6. TVAE tuned, finer bands",23,6,0.987
+"6. TVAE tuned, finer bands",23,7,0.932
+"6. TVAE tuned, finer bands",23,8,0.899
+"6. TVAE tuned, finer bands",23,9,0.936
+"7. Sequential CART, synthpop style",23,1,0.985
+"7. Sequential CART, synthpop style",23,2,0.967
+"7. Sequential CART, synthpop style",23,3,0.993
+"7. Sequential CART, synthpop style",23,4,0.979
+"7. Sequential CART, synthpop style",23,5,0.982
+"7. Sequential CART, synthpop style",23,6,0.993
+"7. Sequential CART, synthpop style",23,7,0.977
+"7. Sequential CART, synthpop style",23,8,0.987
+"7. Sequential CART, synthpop style",23,9,0.957

@@ -1,0 +1,5 @@
+data,exact_copy_of_training_pct,median_distance_to_closest
+Real held-out customers (never seen),2.6,0.0434
+3. CART (4 bands),0.7,0.086
+"7. Sequential CART, min leaf 20 (used)",4.4,0.0631
+"7. Sequential CART, min leaf 5 (not used)",14.8,0.05
