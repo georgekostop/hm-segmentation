@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Check with synthetic data (methods of the IBM telco tutorial, index.html).
+"""Check with synthetic data (methods of the IBM telco tutorial, index.html).
 
 Question: are the groups real patterns of how customers combine their habits, or just slices of single columns?
 And does the method (Steps 5-6: log, 0-1 scale, k-means with the chosen K) find groups when we know they are there?

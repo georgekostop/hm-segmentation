@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - centres of every option in original units (undo Step 5 scaling and logs)."""
+"""centres of every option in original units (undo Step 5 scaling and logs)."""
 import sys
 from pathlib import Path
 

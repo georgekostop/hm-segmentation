@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Step 9: Describe the groups.
+"""Step 9: Describe the groups.
 Profile per group: size, medians for amounts (the manual: medians, a few big buyers pull averages up), shares
 of customers for yes/no facts, the describe-only columns from Step 4, and the Step 8 overlap. Names are plain
 descriptions of what members do (NAMES below, written after reading the printed profile).

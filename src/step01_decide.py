@@ -1,4 +1,4 @@
-"""Idea 6 - Step 1: Decide what you want.
+"""Step 1: Decide what you want.
 
 H&M wants a short list of customer types among active club members who rarely shop, a plain description
 of each type, and one idea for how to get each type to buy more often.

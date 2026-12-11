@@ -1,4 +1,4 @@
-"""Idea 6 - Step 5a: Choose which columns form the groups - Question 1: does the column matter for the purpose?
+"""Step 4a: Build the candidate columns - Question 1: does the column matter for the purpose?
 
 Purpose: get active club members who rarely shop to buy more often. A column is a candidate if knowing it
 would change WHAT we offer, HOW we reach the person, or WHEN.

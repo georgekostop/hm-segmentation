@@ -1,6 +1,6 @@
-"""Idea 6 - Step 2: Get to know the data.
+"""Step 2: Get to know the data.
 
-In the mall example the data is one table, one row per customer. H&M is three tables:
+A textbook example has one table, one row per customer. H&M is three tables:
   customers     one row per customer        (customer_id is the key)
   transactions  one row per item bought     (customer_id -> customers, article_id -> articles)
   articles      one row per article         (article_id is the key; product_code = style, many colours)

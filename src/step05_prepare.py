@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Step 5: Prepare the columns.
+"""Step 5: Prepare the columns.
  a. per month: not needed - every column covers the same 12 months for every customer (days_before: the 12 before)
  b. logarithm for the skewed amounts: items, days_before -> log(1 + x); avg_item_price -> log(x) (never 0;
     log(1 + x) would do nothing on prices of 0.001-0.4)

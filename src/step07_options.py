@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Step 7: List the options. Silhouette (Rousseeuw 1987) on 5 random samples of 10,000
+"""Step 7: List the options. Silhouette (Rousseeuw 1987) on 5 random samples of 10,000
 customers (full silhouette needs all 80k x 80k distances), smallest group >= 5% of the pool.
 Bands (Kaufman & Rousseeuw): > 0.7 strong, 0.5-0.7 reasonable, 0.25-0.5 weak, < 0.25 no real structure.
 Output: outputs/steps4-10/options.csv

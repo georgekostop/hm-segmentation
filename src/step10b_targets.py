@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Step 10: Choose targets and test.
+"""Step 10: Choose targets and test.
 1. Each group against the Step 1 knock-out conditions (outputs/steps4-10/decisions.csv, written after Step 9).
 2. Customer filters on kept groups: still warm (last purchase <= 26 weeks), usual price (< half the pieces on
    sale), channel matches the group's message.

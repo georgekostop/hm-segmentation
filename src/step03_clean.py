@@ -1,4 +1,4 @@
-"""Idea 6 - Step 3: Check the table for problems, before grouping anyone.
+"""Step 3: Check the table for problems, before grouping anyone.
 
 Every check prints how many rows / customers it touches and the decision taken.
 Three kinds of decision:

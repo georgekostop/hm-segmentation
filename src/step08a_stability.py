@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Step 8a: Check the groups are real (bootstrap stability, Hennig 2007 / fpc::clusterboot).
+"""Step 8a: Check the groups are real (bootstrap stability, Hennig 2007 / fpc::clusterboot).
 For every option kept in Step 7: 100 times, draw 50,000 customers with replacement, run k-means (same k,
 50 starts), and for each ORIGINAL group take the Jaccard overlap with its best-matching new group, measured on
 the distinct customers drawn. Average per group. (50,000 instead of 79,889 per draw only to keep run time sane.)

@@ -1,4 +1,4 @@
-"""Idea 6 (manual) - Step 6: Find the groups. k-means for k = 2..10, 50 random starts each, best kept.
+"""Step 6: Find the groups. k-means for k = 2..10, 50 random starts each, best kept.
 Groups numbered by size (1 = largest). Output: outputs/steps4-10/kmeans_labels.parquet, kmeans_centres.csv, kmeans_runs.csv
 """
 import os

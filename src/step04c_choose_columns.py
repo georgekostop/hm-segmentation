@@ -1,6 +1,6 @@
-"""Idea 6 (manual version) - Step 4: Choose the columns.
+"""Step 4: Choose the columns.
 
-Same pool as idea 6 (Steps 1-3: outputs/steps1-3/pool_clean.csv, 79,889 ACTIVE, reachable members with 1-2 purchase
+Same pool as Steps 1-3 (outputs/steps1-3/pool_clean.csv, 79,889 ACTIVE, reachable members with 1-2 purchase
 days in the last 12 months, customers for more than 12 months). Same 13 candidate columns
 (outputs/steps1-3/candidates.parquet). Here every column gets one of the manual's four roles, by its five rules:
   1 does it measure the behaviour the goal is about?   2 account setting / customer fact rather than behaviour?

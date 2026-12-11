@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>H&amp;M segmentation, idea 6: the ten-step guide</title>
+<title>H&amp;M segmentation: active club members who rarely shop</title>
 <style>
 {{STYLE}}
   img.fig { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 4px; }
@@ -21,7 +21,6 @@
   <a href="#top"><strong>Contents</strong></a>
   <div class="group">Start here</div>
   <a href="#what">What this report is</a>
-  <a href="#changed">What changed from the first version</a>
   <a href="#overview">The ten steps at a glance</a>
   <div class="group">The steps</div>
   <a href="#s1">1. Decide what you want</a>
@@ -43,22 +42,11 @@
 <main id="top">
 
 <h1>Getting rare shoppers to come back sooner</h1>
-<p class="subtitle">H&amp;M customer segmentation, idea 6: “I want active club members who rarely shop to buy more often.” Done step by step with the ten-step guide (Dolnicar, Grün and Leisch 2018).</p>
+<p class="subtitle">H&amp;M customer segmentation. Goal: “I want active club members who rarely shop to buy more often.” Done step by step with the ten-step guide (Dolnicar, Grün and Leisch 2018).</p>
 
 <h2 id="what">What this report is</h2>
 <p>H&amp;M's club has many members who are still signed up and still read the newsletter, but buy only once or twice a year. The goal is to get them to buy <strong>more often</strong>. This report splits them into groups of people who shop alike, names each group, and says which groups to target and how to test whether the campaign works.</p>
 <p>Every step has three boxes. <strong>Decision</strong> says what was done. <strong>Why</strong> gives the reason. <strong>Evidence</strong> shows the numbers from the data that support it.</p>
-
-<h2 id="changed">What changed from the first version of idea 6</h2>
-<p>The first version followed the mall tutorial. It kept the same customers (Steps 1–3 here are unchanged), but its groups had a problem: four of its six groups were simply "1 or 2 purchase days" × "online or store".</p>
-<table>
-<tr><th>Point</th><th>First version</th><th>This version</th></tr>
-<tr><td>Columns that form groups</td><td>Chosen by a statistical test (Raftery and Dean). It picked columns that take only a few exact values: purchase days (1 or 2), Menswear and Kidswear shares (mostly exactly 0).</td><td>Chosen by the guide's five rules. Purchase days defines the pool, so it is a <strong>filter</strong>. Menswear and Kidswear barely vary (rule 4), so they only <strong>describe</strong>.</td></tr>
-<tr><td>Are the groups real?</td><td>A "second opinion" from two other methods</td><td><strong>Bootstrap stability</strong>: 100 redraws of the data, overlap per group</td></tr>
-<tr><td>How many groups</td><td>Highest silhouette</td><td>The fewest stable groups that put the target customers in groups of their own</td></tr>
-<tr><td>Test</td><td>Ideas for actions only</td><td>Control group, a baseline from one year earlier, and the smallest lift the test can detect</td></tr>
-<tr><td>Was grouping needed?</td><td>Not asked</td><td>Compared with a plain set of rules (Step 10)</td></tr>
-</table>
 
 <h2 id="overview">The ten steps at a glance</h2>
 <ol class="overview">
@@ -172,8 +160,8 @@
 <p><strong>8 columns form the groups:</strong> how much they buy, price level, sale buying, channel, two taste shares, how long since the last purchase, and how often they came the year before.</p></div>
 <div class="box note"><div class="label">Why</div>
 <p><strong>Rule 1:</strong> the goal is "more often", and the campaign must decide <em>what</em> to show (taste, price level), <em>how</em> (channel, sale or full price) and <em>when</em> (how warm they are, how often they used to come). Each forming column answers one of these.</p>
-<p><strong>Purchase days</strong> is the rule that made the pool. If it forms the groups, the pool is split by its own definition. This is what happened in the first version. Here it is a filter, already applied in Step 1.</p>
-<p><strong>Rule 4</strong> is the guide's test for a column that barely varies, and it removes Menswear and Kidswear. In the first version they formed two small groups of their own. Here they still describe the groups (Step 9).</p></div>
+<p><strong>Purchase days</strong> is the rule that made the pool. If it forms the groups, the pool is split by its own definition. Letting it form groups would simply split the pool into 1-day and 2-day customers. Here it is a filter, already applied in Step 1.</p>
+<p><strong>Rule 4</strong> is the guide's test for a column that barely varies, and it removes Menswear and Kidswear. As forming columns they would only make small groups of the few who buy them. Here they still describe the groups (Step 9).</p></div>
 <div class="box ex-b"><div class="label">Evidence</div>
 <table>
 <tr><th>Column</th><th class="num">Most common value</th><th class="num">Share</th><th class="num">× next value</th><th class="num">Distinct values</th><th class="num">Strongest |Spearman|</th></tr>
@@ -244,7 +232,7 @@
 {{OPTIONS}}
 </table></div>
 <div class="box warn"><div class="label">What a weak silhouette means here</div>
-<p>All silhouettes are between 0.24 and 0.31. The first version scored 0.80, but only because its columns took a few exact values (1 or 2 days, shares of exactly 0), so customers sat on top of each other. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
+<p>All silhouettes are between 0.24 and 0.31. Grouping on purchase days and the Menswear and Kids shares would score about 0.80, but only because those columns take a few exact values (1 or 2 days, shares of exactly 0), so customers sit on top of each other. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
 
 <h3>Do other scores agree on a number of groups?</h3>
 <img class="fig" src="{{img:fig_indices}}" alt="Elbow, silhouette, Calinski-Harabasz and Davies-Bouldin for 2 to 10 groups">
