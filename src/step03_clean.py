@@ -11,6 +11,7 @@ Output: outputs/steps1-3/pool_clean.csv               customers kept, with flags
         outputs/steps1-3/transactions_clean.parquet   pool transactions, identical rows collapsed into quantity
         outputs/steps1-3/cleaning_log.csv             one row per check
 """
+import os
 import sys
 from pathlib import Path
 
@@ -19,10 +20,10 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs" / "steps1-3"
-MERGED = (ROOT / "data" / "merged.parquet").as_posix()
+OUT = Path(os.environ.get("HM_OUTPUTS", ROOT / "outputs")) / "steps1-3"
+MERGED = os.environ.get("HM_MERGED", (ROOT / "data" / "merged.parquet").as_posix())
 CUST = (ROOT / "data" / "customers.csv").as_posix()
-END = pd.Timestamp("2020-09-22")
+END = pd.Timestamp(os.environ.get("HM_END", "2020-09-22"))   # reference date; step10d_backtest.py sets an earlier one
 START = END - pd.Timedelta(weeks=52)
 MAX_ITEMS_12M = 50          # bulk buyers: above the 99.9th percentile of items in 12 months (44)
 LOW_PRICE, HIGH_PRICE = 0.2, 3.0   # price vs the article's usual (median) price, whole data

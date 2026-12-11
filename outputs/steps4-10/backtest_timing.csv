@@ -1,0 +1,16 @@
+kind,label,decision,customers,bought_again_pct,ci_low,ci_high,two_plus_days_pct
+same_season_last_year,bought in the same 8 weeks a year earlier: no,,58833.0,22.0,21.6,22.3,5.9
+same_season_last_year,bought in the same 8 weeks a year earlier: yes,,17023.0,21.1,20.5,21.7,5.4
+closure,bought during the spring 2020 closures: no,,59414.0,21.2,20.9,21.5,5.6
+closure,bought during the spring 2020 closures: yes,,16442.0,23.7,23.0,24.3,6.5
+sale_months_share,"purchase days in sale months: (-0.01, 0.0]",,48555.0,19.4,19.0,19.7,4.8
+sale_months_share,"purchase days in sale months: (0.0, 0.5]",,12181.0,28.8,28.1,29.7,8.5
+sale_months_share,"purchase days in sale months: (0.5, 1.0]",,15120.0,23.7,23.1,24.4,6.8
+weekend_share,"purchase days at weekends: (-0.01, 0.0]",,47236.0,21.2,20.8,21.5,5.6
+weekend_share,"purchase days at weekends: (0.0, 0.5]",,13036.0,26.6,25.8,27.3,7.5
+weekend_share,"purchase days at weekends: (0.5, 1.0]",,15584.0,19.5,18.9,20.1,5.0
+gap_weeks,"weeks between the two days: (-1, 4]",,8800.0,23.8,22.9,24.7,7.1
+gap_weeks,"weeks between the two days: (4, 13]",,9261.0,25.3,24.4,26.2,7.4
+gap_weeks,"weeks between the two days: (13, 26]",,8301.0,27.0,26.1,28.0,6.9
+gap_weeks,"weeks between the two days: (26, 53]",,7344.0,29.1,28.1,30.1,8.7
+auc,same season last year,,,0.495,,,

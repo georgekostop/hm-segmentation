@@ -1,0 +1,11 @@
+group,name,jaccard_refit_vs_today
+1,Recent online Ladieswear shoppers,0.892
+2,Recent online mixed-wardrobe shoppers,0.92
+3,Recent store Ladieswear shoppers,0.807
+4,Lapsing online Ladieswear shoppers,0.888
+5,Lapsing store Ladieswear shoppers,0.864
+6,Store Divided and Menswear shoppers,0.93
+7,Online Divided shoppers,0.977
+8,Online sale hunters,0.9
+9,Store sale hunters,0.909
+0,ARI refit vs today's model; customers 75856; also in today's pool 59596,0.88

@@ -54,6 +54,15 @@
 <img class="fig" src="{{img:fig_profiles}}" alt="Heatmap of the 9 groups' profiles">
 <p class="cap">The same profiles at a glance. The targets (★) share recent purchases (9–18 weeks), usual prices (7–12% on sale) and one channel. The groups around them differ in one clear way each: lapsing (4, 5), Divided (6, 7) or sale hunting (8, 9).</p>
 
+<h3>When did they last come?</h3>
+<p>Not a column, only a description of the purchase days in the last 12 months. It helps with <em>when</em> to send the message. <em>Last month</em>: the usual month of the last purchase. <em>Sale months</em> and <em>Weekends</em>: share of purchase days. <em>In closures</em>: bought during the spring 2020 store closures. <em>Gap</em>: median weeks between the two days, for 2-day customers.</p>
+<div style="overflow-x:auto">
+<table class="small tight">
+<tr><th>Group</th><th class="num">Last month</th><th class="num">Sale months</th><th class="num">Weekends</th><th class="num">In closures</th><th class="num">Same weeks a year earlier</th><th class="num">Gap (weeks)</th></tr>
+{{TIMING}}
+</table></div>
+<p>The three targets last came in <strong>June–July</strong>, around the summer sale, and the store target did 42% of its shopping in sale months. The two online targets kept buying during the <strong>spring 2020 store closures</strong> (35–45%), the store target much less (18%). The lapsing groups last came in October–November 2019. The backtest in Step 10 shows that these timing habits do not predict who buys again beyond how recently they bought, so they stay out of the grouping: they only guide the timing of the message (soon after the summer, not in the next sale).</p>
+
 <h3>Seeing the groups: three maps</h3>
 <p>The groups live in 8 dimensions, one per prepared column, so they cannot be drawn as they are. <strong>Dimension reduction</strong> squeezes the 8 columns into 2 so the groups can be looked at. It is used here only to <em>look</em>: Step 8 showed that forming the groups on reduced data is not better. The three methods squeeze in different ways, so the same groups look different on each map:</p>
 <img class="fig" src="{{img:fig_maps}}" alt="The 9 groups on PCA, UMAP and t-SNE maps, target groups coloured">
@@ -117,6 +126,19 @@
 {{BAYES}}
 </table>
 <p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 85–96% of tests, at +2 points in about 55–70%. This matches the detectable lift above: the test is built for effects of about 3 points.</p></div>
+
+<h3>Did the groups really buy differently? A backtest</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>The data ends on the reference date, so what customers did next is unknown. So go back 8 weeks: pretend "today" is <strong>28 July 2020</strong>, cut the data there, and run Steps 1–6 unchanged on it. That gives 75,856 rare shoppers as they looked that day. Place them in <strong>today's</strong> 9 groups, apply the Step 10 filters, and then open the 8 hidden weeks (29 July – 22 September 2020): who really bought again?</p></div>
+<div class="box note"><div class="label">Why</div><p>It is the only way in this data to check the groups against the goal itself, buying more often. No campaign ran in those weeks, so this shows what each group does <strong>by itself</strong> (its baseline), not what a campaign would add. Only the test can show that.</p></div>
+<div class="box ex-b"><div class="label">Evidence: bought again within 8 weeks</div>
+<div style="overflow-x:auto">
+<table class="small tight">
+<tr><th>Customers on 28 July 2020</th><th>Step 10 decision</th><th class="num">Customers</th><th class="num">Bought again</th><th class="num">95% interval</th><th class="num">2+ purchase days</th></tr>
+{{BT_OUTCOME}}
+</table></div>
+<p>{{BT_STAB}}</p></div>
+<div class="box warn"><div class="label">What this means</div><p><strong>The groups match what customers did next.</strong> The lapsing groups (4, 5) really bought less by themselves (16–18%); the three targets bought more (22–29%), the store target most. The names and the Step 10 decisions hold up against later behaviour.</p>
+<p>Two limits. The groups explain little about <em>which</em> customer buys (an AUC of 0.55, about as much as weeks since last purchase alone, 0.57): they are for the message, not for prediction. And plain rules reach 5,900 more customers at the same rate (24.5%), which supports the recommendation below. The per-group rates (22–29%) are higher than the 2019 rates used above (20–23%), so in a real test group 3 would need slightly more customers for the same detectable lift.</p></div>
 
 <h3>Was grouping needed here?</h3>
 <div class="box note"><div class="label">Plain rules vs groups</div>

@@ -155,6 +155,27 @@ def test_synthetic_results_sane():
     assert s["7. Sequential CART, synthpop style"] >= s["3. CART"] - .01   # real values keep more detail than 4 bands
 
 
+def test_backtest_groups_match_later_buying():
+    p = OUT / "backtest_outcome.csv"
+    if not p.exists():
+        return
+    b = pd.read_csv(p)
+    g = b[b.kind == "group"].set_index(b[b.kind == "group"].label.str.split(".").str[0].astype(int))
+    targets = g[g.decision == "keep"].bought_again_pct
+    lapsing = g.loc[[4, 5]].bought_again_pct            # the two lapsing groups
+    assert targets.min() > lapsing.max()                # members being lost really bought less by themselves
+    lists = b[b.kind == "list"].set_index("label").bought_again_pct
+    assert lists["Campaign list (kept groups + filters)"] > lists["Knocked-out groups"]
+    assert (b[b.kind.isin(["group", "list"])].ci_low <= b[b.kind.isin(["group", "list"])].bought_again_pct).all()
+
+
+def test_steps_default_to_the_real_reference_date():
+    import os
+    assert "HM_END" not in os.environ        # the backtest sets it only for its own runs
+    src = (OUT.parents[1] / "src" / "step01_decide.py").read_text(encoding="utf-8")
+    assert 'os.environ.get("HM_END", "2020-09-22")' in src
+
+
 def test_synthetic_not_copies():
     p = OUT / "synth_copies.csv"
     if not p.exists():

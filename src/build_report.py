@@ -131,6 +131,26 @@ tpl = tpl.replace("{{SYN_PLANT_METHODS}}", "\n".join(
     for x in pm.itertuples()))
 
 
+bo = pd.read_csv(D / "backtest_outcome.csv")
+tpl = tpl.replace("{{BT_OUTCOME}}", "\n".join(
+    f'<tr{" class=\"pick\"" if x.decision == "keep" else ""}><td>{"<strong>" if x.kind == "list" else ""}{e(x.label)}{"</strong>" if x.kind == "list" else ""}</td>'
+    f'<td>{e(x.decision) if isinstance(x.decision, str) else ""}</td><td class="num">{x.customers:,.0f}</td><td class="num">{x.bought_again_pct:.1f}%</td>'
+    f'<td class="num">{x.ci_low:.1f}–{x.ci_high:.1f}%</td><td class="num">{x.two_plus_days_pct:.1f}%</td></tr>'
+    for x in bo[bo.kind.isin(["group", "list"])].itertuples()))
+bs = pd.read_csv(D / "backtest_stability.csv")
+bj = bs[bs.group > 0].jaccard_refit_vs_today
+tpl = tpl.replace("{{BT_STAB}}", f"The same groups also come back that day: k-means refitted on the 28 July customers agrees with today's model "
+                  f"(adjusted Rand {bs[bs.group == 0].jaccard_refit_vs_today.iloc[0]:.2f}; each group {bj.min():.2f}–{bj.max():.2f} Jaccard). "
+                  f"79% of the 28 July customers are also in today's pool, so this is not a fully independent check.")
+tp = pd.read_csv(D / "timing_profile.csv")
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+tgt = set(pd.read_csv(D / "decisions.csv").query("decision == 'keep'").group)
+tpl = tpl.replace("{{TIMING}}", "\n".join(
+    f'<tr{" class=\"pick\"" if x.group in tgt else ""}><td>{x.group}. {e(x.name)}</td><td class="num">{MONTHS[int(x.usual_last_month) - 1]}</td>'
+    f'<td class="num">{x.sale_months_share_pct:.0f}%</td><td class="num">{x.weekend_share_pct:.0f}%</td><td class="num">{x.bought_in_closure_pct:.0f}%</td>'
+    f'<td class="num">{x.same_season_last_year_pct:.0f}%</td><td class="num">{x.median_gap_weeks:.0f}</td></tr>' for x in tp.itertuples()))
+
+
 # ---- Step 4: descriptive statistics of the 13 candidate columns (step04b_describe_columns.py)
 def num(v):
     if pd.isna(v):

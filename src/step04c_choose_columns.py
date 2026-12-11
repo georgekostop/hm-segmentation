@@ -9,6 +9,7 @@ days in the last 12 months, customers for more than 12 months). Same 13 candidat
   5 at least 100 customers per forming column
 Output: outputs/steps4-10/column_roles.csv, rule_evidence.csv, features_form.parquet (raw forming columns)
 """
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 ROOT = Path(__file__).resolve().parents[1]
-SRC, OUT = ROOT / "outputs" / "steps1-3", ROOT / "outputs" / "steps4-10"
+SRC, OUT = Path(os.environ.get("HM_OUTPUTS", ROOT / "outputs")) / "steps1-3", Path(os.environ.get("HM_OUTPUTS", ROOT / "outputs")) / "steps4-10"
 OUT.mkdir(exist_ok=True)
 f = pd.read_parquet(SRC / "candidates.parquet")
 

@@ -5,6 +5,7 @@
  c. 0-to-1 scale (min-max) for every forming column (Milligan & Cooper 1988)
 Output: outputs/steps4-10/features_prepared.parquet, prepare_report.csv
 """
+import os
 import sys
 from pathlib import Path
 
@@ -12,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
-OUT = Path(__file__).resolve().parents[1] / "outputs" / "steps4-10"
+OUT = Path(os.environ.get("HM_OUTPUTS", Path(__file__).resolve().parents[1] / "outputs")) / "steps4-10"
 f = pd.read_parquet(OUT / "features_form.parquet")
 LOG1P, LOG = ["items", "days_before"], ["avg_item_price"]
 x = f.copy()

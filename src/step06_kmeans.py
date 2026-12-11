@@ -1,6 +1,7 @@
 """Idea 6 (manual) - Step 6: Find the groups. k-means for k = 2..10, 50 random starts each, best kept.
 Groups numbered by size (1 = largest). Output: outputs/steps4-10/kmeans_labels.parquet, kmeans_centres.csv, kmeans_runs.csv
 """
+import os
 import sys
 import time
 from pathlib import Path
@@ -10,7 +11,7 @@ import pandas as pd
 from sklearn.cluster import KMeans
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
-OUT = Path(__file__).resolve().parents[1] / "outputs" / "steps4-10"
+OUT = Path(os.environ.get("HM_OUTPUTS", Path(__file__).resolve().parents[1] / "outputs")) / "steps4-10"
 X = pd.read_parquet(OUT / "features_prepared.parquet")
 labels, cents, runs = {}, [], []
 for k in range(2, 11):

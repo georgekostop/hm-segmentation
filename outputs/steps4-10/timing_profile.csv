@@ -1,0 +1,10 @@
+group,name,customers,same_season_last_year_pct,sale_months_share_pct,weekend_share_pct,bought_in_closure_pct,median_gap_weeks,usual_last_month
+1,Recent online Ladieswear shoppers,15359,8.9,33.7,25.6,44.9,14.6,6
+2,Recent online mixed-wardrobe shoppers,12860,21.1,27.6,27.3,34.7,14.3,6
+3,Recent store Ladieswear shoppers,9824,13.3,42.2,28.3,17.6,21.7,7
+4,Lapsing online Ladieswear shoppers,8986,46.6,16.1,28.0,2.5,4.1,11
+5,Lapsing store Ladieswear shoppers,8215,48.7,14.3,33.2,0.5,6.0,10
+6,Store Divided and Menswear shoppers,7864,30.0,29.6,31.7,8.1,11.0,12
+7,Online Divided shoppers,6530,26.2,22.9,28.5,23.5,8.0,11
+8,Online sale hunters,6190,25.3,27.1,39.5,21.8,10.1,11
+9,Store sale hunters,4061,19.1,36.9,28.3,8.2,9.3,12

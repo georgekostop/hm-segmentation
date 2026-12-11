@@ -9,6 +9,7 @@ Reads:  outputs/steps1-3/pool_clean.csv, outputs/steps1-3/transactions_clean.par
 Output: outputs/steps1-3/candidates.parquet        one row per customer, raw candidate columns
         outputs/steps1-3/column_roles.csv          every column considered: candidate or not, and why
 """
+import os
 import sys
 from pathlib import Path
 
@@ -18,8 +19,9 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs" / "steps1-3"
-END = pd.Timestamp("2020-09-22")
+OUT = Path(os.environ.get("HM_OUTPUTS", ROOT / "outputs")) / "steps1-3"
+MERGED = os.environ.get("HM_MERGED", (ROOT / "data" / "merged.parquet").as_posix())
+END = pd.Timestamp(os.environ.get("HM_END", "2020-09-22"))   # reference date; step10d_backtest.py sets an earlier one
 START = END - pd.Timedelta(weeks=52)
 
 # ---- Question 1: the reasoning, one row per column --------------------------------------------------
@@ -59,12 +61,12 @@ con = duckdb.connect()
 con.execute("PRAGMA threads=8")
 con.execute(f"CREATE TABLE pool AS SELECT customer_id FROM read_csv('{(OUT / 'pool_clean.csv').as_posix()}')")
 con.execute(f"""CREATE TABLE art AS SELECT DISTINCT article_id, index_group_name, product_group_name
-                FROM '{(ROOT / 'data' / 'merged.parquet').as_posix()}'""")
+                FROM '{MERGED}'""")
 con.execute(f"""CREATE TABLE t AS SELECT t.*, a.index_group_name ig, a.product_group_name pg,
                        (t.price_flag = 'low' OR t.price < 0.8 * m.mp) AS markdown
                 FROM '{(OUT / 'transactions_clean.parquet').as_posix()}' t
                 JOIN pool USING (customer_id) JOIN art a USING (article_id)
-                JOIN (SELECT article_id, median(price) mp FROM '{(ROOT / 'data' / 'merged.parquet').as_posix()}' GROUP BY 1) m
+                JOIN (SELECT article_id, median(price) mp FROM '{MERGED}' GROUP BY 1) m
                 USING (article_id)""")
 share = lambda cond: f"sum(quantity * ({cond})::INT) / sum(quantity)"
 f = con.execute(f"""

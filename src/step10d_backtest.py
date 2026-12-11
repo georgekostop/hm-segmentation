@@ -1,0 +1,183 @@
+"""Step 10 check - a backtest: did the groups really buy differently afterwards?
+
+The real reference date (2020-09-22) is the last day of the data, so what customers did next is unknown. So we
+go back 8 weeks and pretend "today" is 2020-07-28:
+  1. the data is cut at 2020-07-28 (nothing after it is visible);
+  2. Steps 1, 3, 4, 5 and 6 run unchanged on the cut data (same rules, same cleaning, same columns);
+  3. those customers are placed in TODAY's 9 groups (today's logs, min/max and centres) and the Step 10 filters
+     are applied, which gives the campaign list as it would have looked that day;
+  4. the hidden 8 weeks (2020-07-29 .. 2020-09-22) are opened: who really bought again, by group?
+No campaign ran in those weeks, so this measures what customers did BY THEMSELVES (the baseline), not the effect
+of a campaign; only the test in Step 10 can measure that.
+Also: k-means refitted on the backtest customers, compared with today's model (do the same groups come back?),
+and the timing of purchases (season, weekends, spring 2020 closures, gap between the two days).
+
+Output: outputs/steps4-10/backtest_outcome.csv, backtest_stability.csv, backtest_timing.csv, timing_profile.csv
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import duckdb
+import numpy as np
+import pandas as pd
+from scipy.optimize import linear_sum_assignment
+from sklearn.metrics import adjusted_rand_score, roc_auc_score
+
+sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+ROOT = Path(__file__).resolve().parents[1]
+D = ROOT / "outputs" / "steps4-10"
+MERGED = (ROOT / "data" / "merged.parquet").as_posix()
+REF, HORIZON, END = pd.Timestamp("2020-07-28"), pd.Timestamp("2020-09-22"), pd.Timestamp("2020-09-22")
+K = int((D / "k_chosen.txt").read_text())
+names = pd.read_csv(D / "names.csv").set_index("group").name
+dec = pd.read_csv(D / "decisions.csv").set_index("group")
+WARM, SALE = 26, 0.5                                   # the Step 10 customer filters
+
+# ---------------------------------------------------------------- 1-2. Steps 1-6 on data cut at the backtest date
+tmp = Path(tempfile.mkdtemp(prefix="hm_backtest_"))
+try:
+    cut = (tmp / "merged_cut.parquet").as_posix()
+    duckdb.sql(f"COPY (SELECT * FROM '{MERGED}' WHERE t_dat <= TIMESTAMP '{REF}') TO '{cut}' (FORMAT parquet)")
+    for sub in ("steps1-3", "steps4-10"):
+        (tmp / "outputs" / sub).mkdir(parents=True)
+    env = dict(os.environ, HM_END=str(REF.date()), HM_MERGED=cut, HM_OUTPUTS=str(tmp / "outputs"), PYTHONIOENCODING="utf-8")
+    for s in ["step01_decide", "step03_clean", "step04a_build_columns", "step04c_choose_columns", "step05_prepare", "step06_kmeans"]:
+        r = subprocess.run([sys.executable, str(ROOT / "src" / f"{s}.py")], env=env, capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            sys.exit(f"{s} failed on the backtest data:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+        print(f"backtest {s}: done")
+    BD = tmp / "outputs" / "steps4-10"
+    f_bt = pd.read_parquet(BD / "features_form.parquet")
+    lab_bt = pd.read_parquet(BD / "kmeans_labels.parquet").loc[f_bt.index, f"k{K}"].to_numpy()
+    cent_bt = pd.read_csv(BD / "kmeans_centres.csv").query("k == @K").sort_values("group")
+    pool_funnel = pd.read_csv(tmp / "outputs" / "steps1-3" / "funnel.csv")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+print(pool_funnel.to_string(index=False))
+
+# ---------------------------------------------------------------- 3. today's model applied to the backtest customers
+f_now = pd.read_parquet(D / "features_form.parquet")
+cols = pd.read_parquet(D / "features_prepared.parquet").columns.tolist()
+
+
+def logs(x):
+    x = x[cols].copy()
+    x[["items", "days_before"]] = np.log1p(x[["items", "days_before"]])
+    x["avg_item_price"] = np.log(x["avg_item_price"])
+    return x
+
+
+L_now, L_bt = logs(f_now), logs(f_bt)
+mn, mx = L_now.min(), L_now.max()
+Z = ((L_bt - mn) / (mx - mn)).clip(0, 1).to_numpy()
+C = pd.read_csv(D / "kmeans_centres.csv").query("k == @K").sort_values("group")[cols].to_numpy()
+group = np.argmin(((Z[:, None] - C[None]) ** 2).sum(2), 1) + 1
+
+# do the same groups come back? backtest centres moved to today's scale, matched one-to-one
+Cb = ((cent_bt[cols].to_numpy() * (L_bt.max() - L_bt.min()).to_numpy() + L_bt.min().to_numpy()) - mn.to_numpy()) / (mx - mn).to_numpy()
+dist = np.linalg.norm(C[:, None] - Cb[None], axis=2)
+r_, c_ = linear_sum_assignment(dist)
+jac = [((group == i + 1) & (lab_bt == j + 1)).sum() / ((group == i + 1) | (lab_bt == j + 1)).sum() for i, j in zip(r_, c_)]
+ari = adjusted_rand_score(group, lab_bt)
+both = len(f_bt.index.intersection(f_now.index))
+stab = pd.DataFrame(dict(group=np.arange(1, K + 1), name=names.values, jaccard_refit_vs_today=np.round(jac, 3)))
+stab.attrs = {}
+pd.concat([stab, pd.DataFrame([dict(group=0, name=f"ARI refit vs today's model; customers {len(f_bt)}; also in today's pool {both}",
+                                    jaccard_refit_vs_today=round(ari, 3))])]).to_csv(D / "backtest_stability.csv", index=False)
+print(f"\nbacktest customers {len(f_bt):,} (today {len(f_now):,}, in both {both:,}); refit vs today's model ARI {ari:.3f}; "
+      f"matched-group Jaccard {min(jac):.2f}-{max(jac):.2f}")
+
+# ---------------------------------------------------------------- 4. the hidden 8 weeks
+con = duckdb.connect()
+con.register("ids", pd.DataFrame({"customer_id": f_bt.index}))
+o = con.execute(f"""SELECT customer_id, count(DISTINCT t_dat) days8 FROM '{MERGED}' JOIN ids USING (customer_id)
+                    WHERE t_dat > TIMESTAMP '{REF}' AND t_dat <= TIMESTAMP '{HORIZON}' GROUP BY 1""").df().set_index("customer_id")
+df = f_bt.assign(group=group, days8=o.days8.reindex(f_bt.index).fillna(0).to_numpy())
+df["bought"] = (df.days8 > 0).astype(int)
+online = dec.loc[df.group, "channel"].to_numpy() == "online"
+df["kept_group"] = dec.loc[df.group, "decision"].eq("keep").to_numpy()
+df["rules"] = (df.weeks_since_last <= WARM) & (df.markdown_share < SALE)
+df["campaign"] = df.kept_group & df.rules & np.where(online, df.online_share >= .5, df.online_share < .5)
+
+
+def wilson(k, n, z=1.96):
+    p, den = k / n, 1 + z * z / n
+    c = (p + z * z / (2 * n)) / den
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return 100 * (c - h), 100 * (c + h)
+
+
+def row(label, x, kind, decision=""):
+    lo, hi = wilson(x.bought.sum(), len(x))
+    return dict(kind=kind, label=label, decision=decision, customers=len(x), bought_again_pct=round(100 * x.bought.mean(), 1),
+                ci_low=round(lo, 1), ci_high=round(hi, 1), two_plus_days_pct=round(100 * (x.days8 >= 2).mean(), 1))
+
+
+rows = [row(f"{g}. {names[g]}", x, "group", dec.loc[g, "decision"]) for g, x in df.groupby("group")]
+rows += [row("Campaign list (kept groups + filters)", df[df.campaign], "list"),
+         row("Plain rules (warm and usual price)", df[df.rules], "list"),
+         row("Knocked-out groups", df[~df.kept_group], "list"),
+         row("All backtest customers", df, "list")]
+out = pd.DataFrame(rows)
+rate = df.groupby("group").bought.transform("mean")
+auc = dict(groups=roc_auc_score(df.bought, rate), weeks_since_last=roc_auc_score(df.bought, -df.weeks_since_last))
+out = pd.concat([out, pd.DataFrame([dict(kind="auc", label=k, bought_again_pct=round(v, 3)) for k, v in auc.items()])])
+out.to_csv(D / "backtest_outcome.csv", index=False)
+print("\nBought again within 8 weeks after 2020-07-28:")
+print(out.to_string(index=False))
+
+
+# ---------------------------------------------------------------- timing of purchases
+def timing(ref, ids):
+    c = duckdb.connect()
+    c.register("ids", pd.DataFrame({"customer_id": ids}))
+    t = c.execute(f"""SELECT DISTINCT customer_id, t_dat FROM '{MERGED}' JOIN ids USING (customer_id)
+                      WHERE t_dat > TIMESTAMP '{ref - pd.Timedelta(weeks=52)}' AND t_dat <= TIMESTAMP '{ref}'""").df()
+    t["t_dat"] = pd.to_datetime(t.t_dat)
+    m = t.t_dat.dt.month
+    t["weekend"] = t.t_dat.dt.dayofweek >= 5
+    t["sale_months"] = m.isin([1, 6, 7]) | ((m == 12) & (t.t_dat.dt.day >= 26))     # winter and summer sales
+    t["same_season_last_year"] = (t.t_dat > ref - pd.Timedelta(weeks=52)) & (t.t_dat <= ref - pd.Timedelta(weeks=44))
+    t["closure"] = (t.t_dat >= "2020-03-16") & (t.t_dat <= "2020-05-31")             # spring 2020 store closures
+    a = t.groupby("customer_id").agg(weekend_share=("weekend", "mean"), sale_months_share=("sale_months", "mean"),
+                                     same_season_last_year=("same_season_last_year", "max"), closure=("closure", "max"),
+                                     first=("t_dat", "min"), last=("t_dat", "max"), n=("t_dat", "size"))
+    a["gap_weeks"] = np.where(a.n == 2, (a["last"] - a["first"]).dt.days / 7, np.nan)
+    a["last_month"] = a["last"].dt.month
+    return a.reindex(ids)
+
+
+tb = df.join(timing(REF, f_bt.index))
+trows = []
+for col, lab in [("same_season_last_year", "bought in the same 8 weeks a year earlier"), ("closure", "bought during the spring 2020 closures")]:
+    for v, x in tb.groupby(col):
+        trows.append(row(f"{lab}: {'yes' if v else 'no'}", x, col))
+for col, bins, lab in [("sale_months_share", [-.01, 0, .5, 1], "purchase days in sale months"),
+                       ("weekend_share", [-.01, 0, .5, 1], "purchase days at weekends"),
+                       ("gap_weeks", [-1, 4, 13, 26, 53], "weeks between the two days")]:
+    for iv, x in tb.groupby(pd.cut(tb[col], bins), observed=True):
+        trows.append(row(f"{lab}: {iv}", x, col))
+tt = pd.DataFrame(trows)
+tt = pd.concat([tt, pd.DataFrame([dict(kind="auc", label="same season last year",
+                                       bought_again_pct=round(roc_auc_score(tb.bought, tb.same_season_last_year.astype(int)), 3))])])
+tt.to_csv(D / "backtest_timing.csv", index=False)
+print("\nTiming habits vs buying again:")
+print(tt.to_string(index=False))
+
+# timing profile of today's groups (for the message: when they last came)
+tn = timing(END, f_now.index).join(pd.read_parquet(D / "kmeans_labels.parquet")[f"k{K}"].rename("group"))
+prof = tn.groupby("group").agg(customers=("n", "size"), same_season_last_year_pct=("same_season_last_year", "mean"),
+                               sale_months_share_pct=("sale_months_share", "mean"), weekend_share_pct=("weekend_share", "mean"),
+                               bought_in_closure_pct=("closure", "mean"), median_gap_weeks=("gap_weeks", "median"),
+                               usual_last_month=("last_month", lambda s: s.mode().iloc[0]))
+for c in ["same_season_last_year_pct", "sale_months_share_pct", "weekend_share_pct", "bought_in_closure_pct"]:
+    prof[c] = (100 * prof[c].astype(float)).round(1)
+prof["median_gap_weeks"] = prof.median_gap_weeks.round(1)
+prof.insert(0, "name", names)
+prof.to_csv(D / "timing_profile.csv")
+print("\nTiming profile of today's groups:")
+print(prof.to_string())

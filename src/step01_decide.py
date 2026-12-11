@@ -23,6 +23,7 @@ Evidence (printed and saved):
 Reads:  customers.csv (all customers), data/merged.parquet (transactions joined to customers and articles)
 Output: outputs/steps1-3/pool.csv, outputs/steps1-3/funnel.csv, outputs/steps1-3/evidence.csv
 """
+import os
 import sys
 from pathlib import Path
 
@@ -31,11 +32,11 @@ import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs" / "steps1-3"
+OUT = Path(os.environ.get("HM_OUTPUTS", ROOT / "outputs")) / "steps1-3"
 OUT.mkdir(parents=True, exist_ok=True)
-END = pd.Timestamp("2020-09-22")
+END = pd.Timestamp(os.environ.get("HM_END", "2020-09-22"))   # reference date; step10d_backtest.py sets an earlier one
 START = END - pd.Timedelta(weeks=52)          # 2019-09-24, window is (START, END]
-MERGED = (ROOT / "data" / "merged.parquet").as_posix()
+MERGED = os.environ.get("HM_MERGED", (ROOT / "data" / "merged.parquet").as_posix())
 CUST = (ROOT / "data" / "customers.csv").as_posix()
 
 con = duckdb.connect()
