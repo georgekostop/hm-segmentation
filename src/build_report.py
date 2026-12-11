@@ -13,11 +13,14 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "outputs" / "steps4-10"
 OUT = ROOT / "segmentation_report.html"
+OUT_EXTRA = ROOT / "extra_checks.html"
 tpl = (ROOT / "src" / "report" / "template.html").read_text(encoding="utf-8")
 style = (ROOT / "src" / "report" / "guide_style.css").read_text(encoding="utf-8").rstrip()  # the course guide's look
 tpl = tpl.replace("{{STYLE}}", style)
 tpl = tpl.replace("{{STEP8_10}}", (ROOT / "src" / "report" / "steps8_10.html").read_text(encoding="utf-8"))
-tpl = tpl.replace("{{APPENDIX}}", (ROOT / "src" / "report" / "appendix.html").read_text(encoding="utf-8"))
+SPLIT = "\n<!--EXTRA-CHECKS-PAGE-->\n"     # both pages are filled together, then split
+extra = (ROOT / "src" / "report" / "extra_template.html").read_text(encoding="utf-8")
+tpl = tpl + SPLIT + extra.replace("{{STYLE}}", style).replace("{{APPENDIX}}", (ROOT / "src" / "report" / "appendix.html").read_text(encoding="utf-8"))
 e = html.escape
 ROLECLS = {"form": ("r-form", "Form groups"), "describe": ("r-desc", "Describe"), "filter": ("r-filter", "Filter"),
            "leave out": ("r-out", "Leave out")}
@@ -136,7 +139,7 @@ bo = pd.read_csv(D / "backtest_outcome.csv")
 tpl = tpl.replace("{{BT_OUTCOME}}", "\n".join(
     f'<tr{" class=\"pick\"" if x.decision == "keep" else ""}><td>{"<strong>" if x.kind == "list" else ""}{e(x.label)}{"</strong>" if x.kind == "list" else ""}</td>'
     f'<td>{e(x.decision) if isinstance(x.decision, str) else ""}</td><td class="num">{x.customers:,.0f}</td><td class="num">{x.bought_again_pct:.1f}%</td>'
-    f'<td class="num">{x.ci_low:.1f}–{x.ci_high:.1f}%</td><td class="num">{x.two_plus_days_pct:.1f}%</td></tr>'
+    f'<td class="num">{x.ci_low:.1f}–{x.ci_high:.1f}%</td><td class="num">{x.two_plus_days_pct:.1f}%</td><td class="num">{x.mean_days:.2f}</td></tr>'
     for x in bo[bo.kind.isin(["group", "list"])].itertuples()))
 bs = pd.read_csv(D / "backtest_stability.csv")
 bj = bs[bs.group > 0].jaccard_refit_vs_today
@@ -247,5 +250,8 @@ tpl = re.sub(r"\{\{img:([\w-]+)\}\}", embed, tpl)
 left = re.findall(r"\{\{[^}]+\}\}", tpl)
 if left:
     sys.exit(f"unfilled: {left}")
-OUT.write_text(tpl, encoding="utf-8")
-print(f"wrote {OUT.name}: {OUT.stat().st_size / 1e6:.2f} MB")
+main, extra = tpl.split(SPLIT)
+OUT.write_text(main, encoding="utf-8")
+OUT_EXTRA.write_text(extra, encoding="utf-8")
+for o in (OUT, OUT_EXTRA):
+    print(f"wrote {o.name}: {o.stat().st_size / 1e6:.2f} MB")

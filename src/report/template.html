@@ -36,7 +36,8 @@
   <a href="#s10">10. Choose targets and test</a>
   <div class="group">End</div>
   <a href="#limits">Limits</a>
-  <a href="#appendix">Appendix: extra checks</a>
+  <a href="#checked">How the work was checked</a>
+  <a href="extra_checks.html">Extra checks (separate page)</a>
   <a href="#code">Code and files</a>
 </nav>
 
@@ -53,9 +54,9 @@
 <div class="box ex-b"><div class="label">The answer</div>
 <ul>
 <li><strong>Who:</strong> 79,889 ACTIVE club members who get the newsletter, have been customers for over a year, and bought on only 1 or 2 days between September 2019 and September 2020.</li>
-<li><strong>Groups:</strong> k-means on 8 behaviour columns gives <strong>9 stable groups</strong> (every group comes back in 100 bootstrap samples with an overlap of 0.97 or more). They differ by how recently people bought, channel, taste (Ladieswear or Divided) and how much they buy on sale.</li>
+<li><strong>Groups:</strong> k-means on 8 behaviour columns gives <strong>9 stable groups</strong> (in 100 bootstrap samples, each group's average overlap with itself is 0.97 or more). They differ by how recently people bought, channel, taste (Ladieswear or Divided) and how much they buy on sale.</li>
 <li><strong>Targets:</strong> 3 groups are still warm, buy at the usual price and use one channel: recent online Ladieswear, recent online mixed-wardrobe and recent store Ladieswear shoppers. After customer filters, <strong>31,485 members</strong>, each group with its own message.</li>
-<li><strong>Test:</strong> 20% of each group is a control group; the outcome is "bought again within 8 weeks". Each group can detect a lift of about 2.5–3.2 points.</li>
+<li><strong>Test:</strong> 20% of each group is a control group; the outcome is "bought again within 8 weeks". Each group can detect a lift of about 3 points (2.9–3.5).</li>
 <li><strong>Checks:</strong> a backtest (data cut at 28 July 2020) shows the lapsing groups really bought less by themselves; synthetic data shows the groups are patterns of how habits combine, not slices of single columns.</li>
 <li><strong>Honest limit:</strong> the groups are divisions of a smooth spread (silhouette 0.24), and plain rules pick nearly the same customers. Recommendation: <strong>rules build the list, groups choose the message</strong>.</li>
 </ul></div>
@@ -152,11 +153,7 @@
 <h2 id="s4"><span class="step-num">4</span>Choose the columns</h2>
 <p>Every column gets one of four roles: <span class="role r-form">Form groups</span> <span class="role r-desc">Describe</span> <span class="role r-filter">Filter</span> <span class="role r-out">Leave out</span>. The guide's five rules decide which. First, a look at what each candidate column contains.</p>
 <h3>What the 13 candidate columns look like</h3>
-<p>Descriptive statistics over the 79,889 customers kept in Step 3 (so age is missing for 211 here; Step 3 counted 212 before it removed 124 customers). The rules below are read from them.</p>
-<div style="overflow-x:auto"><table class="small tight">
-<tr><th>Column</th><th class="num">Missing</th><th class="num">Zeros</th><th class="num">Mean</th><th class="num">SD</th><th class="num">Min</th><th class="num">25%</th><th class="num">Median</th><th class="num">75%</th><th class="num">99%</th><th class="num">Max</th><th class="num">Skew</th></tr>
-{{DESC}}
-</table></div>
+<p>Descriptive statistics over the 79,889 customers kept in Step 3; the full table (missing, zeros, mean, SD, percentiles, skew) is in <a href="extra_checks.html#a0">Extra checks A0</a>. The rules below are read from them.</p>
 <img class="fig" src="{{img:fig_histograms}}" alt="Histogram of each of the 13 candidate columns">
 <p class="cap">One histogram per column, in % of customers. Dashed line: the median. The axis stops at the 99th percentile.</p>
 <ul>
@@ -200,7 +197,7 @@
 {{PREPARE}}
 </table></div>
 
-<p class="muted">Other ways to scale, and removing unusual customers, do not change the groups: <a href="#a1">Appendix A1</a>.</p>
+<p class="muted">Other ways to scale, and removing unusual customers, do not change the groups: <a href="extra_checks.html#a1">Extra checks A1</a>.</p>
 
 <div class="box next"><div class="label">Leads to Step 6</div><p>8 columns, each between 0 and 1, and none dominating by accident. Step 6 lets k-means split the customers into 2 to 10 groups.</p></div>
 
@@ -229,7 +226,7 @@
 <div class="box warn"><div class="label">What a weak silhouette means here</div>
 <p>All silhouettes are between 0.24 and 0.31. Grouping on purchase days and the Menswear and Kids shares would score about 0.80, but only because those columns take a few exact values (1 or 2 days, shares of exactly 0), so customers sit on top of each other. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
 
-<p class="muted">Four other scores (elbow, Calinski-Harabasz, Davies-Bouldin, a Bayesian mixture) do not agree on a natural number of groups either: <a href="#a2">Appendix A2</a>.</p>
+<p class="muted">Four other scores (elbow, Calinski-Harabasz, Davies-Bouldin, a Bayesian mixture) do not agree on a natural number of groups either: <a href="extra_checks.html#a2">Extra checks A2</a>.</p>
 
 <div class="box next"><div class="label">Leads to Step 8</div><p><strong>Seven options</strong> remain: 2 to 7 and 9 groups. Step 8 checks that their groups come back in new samples, and chooses among them by the goal.</p></div>
 
@@ -243,10 +240,12 @@
 <li><strong>Weak structure:</strong> the groups are divisions of a spread. Re-run the analysis every six months and check the groups still hold.</li>
 </ul>
 
-{{APPENDIX}}
+<h2 id="checked">How the work was checked</h2>
+<p><strong>Unit tests</strong> (<code>tests/test_pipeline.py</code>, {{UNIT}}) check that each step's code does what this report says: the 0-to-1 scale, nearest-centre assignment, the Jaccard formula on hand-worked cases, every campaign customer passing every filter, the 20% control and the detectable-lift formula. <strong>Synthetic data</strong>: customers made up with methods that keep the links between columns bring back all 9 groups, while a null that breaks those links loses them, so the groups are patterns of how habits combine and not slices of single columns; on data with a known answer, k-means comes closest to the best possible score. <strong>Other checks</strong> (other scalings and outliers, other scores for K, all 255 column combinations and PCA/UMAP/t-SNE, maps, the Bayesian reading of the test, a two-stage design) change no decision. All of them are in <a href="extra_checks.html">extra_checks.html</a>, in the repository next to this report.</p>
+
 
 <h2 id="code">Code and files</h2>
-<p>Everything runs with one command, <code>python run_all.py</code>, from the three Kaggle files in <code>data/</code>. Each script writes its results to <code>outputs/</code>; the README explains the setup.</p>
+<p>Everything runs with one command, <code>python run_all.py</code> (or <code>--quick</code>, the ten steps only), from the three Kaggle files in <code>data/</code>. <code>python src/build_report.py</code> rebuilds this page and <code>extra_checks.html</code> from the results in about a minute. Each script writes its results to <code>outputs/</code>; the README explains the setup.</p>
 <table>
 <tr><th>Step</th><th>Script (in <code>src/</code>)</th><th>Main output</th></tr>
 <tr><td>0</td><td><code>step00_merge.py</code></td><td><code>data/merged.parquet</code> (transactions + customers + articles)</td></tr>
@@ -261,7 +260,7 @@
 <tr><td>9</td><td><code>step09_describe.py</code>, <code>step09b_maps.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code>, <code>fig_maps.png</code></td></tr>
 <tr><td>10</td><td><code>step10a_baseline_2019.py</code>, <code>step10b_targets.py</code>, <code>step10c_test_design.py</code>, <code>step10d_backtest.py</code></td><td><code>baseline_2019.csv</code>, <code>campaign_list.csv</code>, <code>detectable_lift.csv</code>, <code>bayes_test.csv</code>, <code>backtest_outcome.csv</code>, <code>timing_profile.csv</code></td></tr>
 <tr><td>Check</td><td><code>check_preparation.py</code>, <code>check_synthetic.py</code>, <code>tests/test_pipeline.py</code></td><td><code>synth_fidelity.csv</code>, <code>synth_segmentation.csv</code>, <code>synth_groups.csv</code>, <code>synth_planted.csv</code></td></tr>
-<tr><td>Report</td><td><code>report_figures.py</code>, <code>build_report.py</code></td><td><code>segmentation_report.html</code></td></tr>
+<tr><td>Report</td><td><code>report_figures.py</code>, <code>build_report.py</code></td><td><code>segmentation_report.html</code>, <code>extra_checks.html</code></td></tr>
 </table>
 <p class="muted">The analyst's decisions are kept as small files next to the results they depend on: <code>k_chosen.txt</code> (Step 8), <code>names.csv</code> (Step 9) and <code>decisions.csv</code> (Step 10), in <code>outputs/steps4-10/</code>.</p>
 <p class="muted">References: Dolnicar, Grün and Leisch (2018) <em>Market Segmentation Analysis</em>; Hennig (2007) cluster-wise stability; Kaufman and Rousseeuw (1990), Rousseeuw (1987) silhouette; MacQueen (1967) k-means; Milligan and Cooper (1988) standardization; Wedel and Kamakura (2000); Xu, Skoularidou, Cuesta-Infante and Veeramachaneni (2019) TVAE; Breiman and colleagues (1984) CART; Hubert and Arabie (1985) adjusted Rand index.</p>

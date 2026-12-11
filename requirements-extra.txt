@@ -1,0 +1,4 @@
+# only for the extra checks (python run_all.py without --quick)
+-r requirements.txt
+umap-learn>=0.5   # dimension reduction and maps (src/step08c_alternatives.py, src/step09b_maps.py)
+torch>=2.2        # the TVAE in src/check_synthetic.py

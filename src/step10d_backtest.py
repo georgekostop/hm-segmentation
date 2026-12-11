@@ -5,16 +5,19 @@ go back 8 weeks and pretend "today" is 2020-07-28:
   1. the data is cut at 2020-07-28 (nothing after it is visible);
   2. Steps 1, 3, 4, 5 and 6 run unchanged on the cut data (same rules, same cleaning, same columns);
   3. k-means (K groups, 50 starts) is fitted ONLY on those customers, as Step 6 does. Each of its groups is matched
-     one-to-one to today's group with the nearest centre, so it gets that group's name and Step 10 decision; the
-     Step 10 filters are applied, which gives the campaign list as it would have looked that day. Nothing fitted
-     after 2020-07-28 decides who is in which group;
-  4. the hidden 8 weeks (2020-07-29 .. 2020-09-22) are opened: who really bought again, by group?
+     one-to-one to today's group with the nearest centre, which only lends it a name. Its Step 10 decision is made
+     again from its OWN members with the written rule (keep if at least half bought within 26 weeks and under half
+     the pieces were on sale; channel = the one most members use); the rule gives today's decisions on today's
+     groups. The Step 10 filters are applied, which gives the campaign list as it would have looked that day.
+     Nothing fitted or decided after 2020-07-28 decides who is in which group or which groups are kept;
+  4. the hidden 8 weeks (2020-07-29 .. 2020-09-22) are opened: who really bought again, and on how many days, by group?
 No campaign ran in those weeks, so this measures what customers did BY THEMSELVES (the baseline), not the effect
 of a campaign; only the test in Step 10 can measure that.
 Also: today's model placed on the same customers, compared with the refit (do the same groups come back?), and the
 timing of purchases (season, weekends, spring 2020 closures, gap between the two days).
 
-Output: outputs/steps4-10/backtest_outcome.csv, backtest_stability.csv, backtest_timing.csv, timing_profile.csv
+Output: outputs/steps4-10/backtest_outcome.csv, backtest_stability.csv, backtest_decisions.csv, backtest_timing.csv,
+        timing_profile.csv
 """
 import os
 import shutil
@@ -96,6 +99,30 @@ pd.concat([stab, pd.DataFrame([dict(group=0, name=f"ARI refit vs today's model; 
 print(f"\nbacktest customers {len(f_bt):,} (today {len(f_now):,}, in both {both:,}); refit vs today's model ARI {ari:.3f}; "
       f"matched-group Jaccard {min(jac):.2f}-{max(jac):.2f}")
 
+# ---------------------------------------------------------------- 3b. Step 10 group decisions, by a written rule
+def decide(x, lab):
+    """keep a group if at least half its members bought within WARM weeks and its average sale share is under SALE"""
+    g = x.assign(g=lab).groupby("g")
+    d = pd.DataFrame(dict(warm_share=g.weeks_since_last.apply(lambda w: (w <= WARM).mean()),
+                          sale_share=g.markdown_share.mean(), online=g.online_share.mean()))
+    d["decision"] = np.where((d.warm_share >= .5) & (d.sale_share < SALE), "keep", "knock out")
+    d["channel"] = np.where(d.online >= .5, "online", "store")
+    return d
+
+
+lab_now = pd.read_parquet(D / "kmeans_labels.parquet").loc[f_now.index, f"k{K}"].to_numpy()
+rule_now = decide(f_now, lab_now)
+same = (rule_now.decision == dec.decision.reindex(rule_now.index)).all() and (rule_now.channel == dec.channel.reindex(rule_now.index)).all()
+dec_bt = decide(f_bt, group_bt)
+dd = pd.DataFrame(dict(group=dec_bt.index, name=names.reindex(dec_bt.index).values,
+                       today_decision=dec.decision.reindex(dec_bt.index).values, today_channel=dec.channel.reindex(dec_bt.index).values,
+                       rule_on_today=rule_now.decision.reindex(dec_bt.index).values,
+                       cutoff_warm_pct=(100 * dec_bt.warm_share).round(1).values, cutoff_sale_pct=(100 * dec_bt.sale_share).round(1).values,
+                       cutoff_decision=dec_bt.decision.values, cutoff_channel=dec_bt.channel.values))
+dd.to_csv(D / "backtest_decisions.csv", index=False)
+print(f"\nrule reproduces today's decisions on today's groups: {same}")
+print(dd.to_string(index=False))
+
 # ---------------------------------------------------------------- 4. the hidden 8 weeks
 con = duckdb.connect()
 con.register("ids", pd.DataFrame({"customer_id": f_bt.index}))
@@ -103,8 +130,8 @@ o = con.execute(f"""SELECT customer_id, count(DISTINCT t_dat) days8 FROM '{MERGE
                     WHERE t_dat > TIMESTAMP '{REF}' AND t_dat <= TIMESTAMP '{HORIZON}' GROUP BY 1""").df().set_index("customer_id")
 df = f_bt.assign(group=group_bt, days8=o.days8.reindex(f_bt.index).fillna(0).to_numpy())
 df["bought"] = (df.days8 > 0).astype(int)
-online = dec.loc[df.group, "channel"].to_numpy() == "online"
-df["kept_group"] = dec.loc[df.group, "decision"].eq("keep").to_numpy()
+online = dec_bt.loc[df.group, "channel"].to_numpy() == "online"
+df["kept_group"] = dec_bt.loc[df.group, "decision"].eq("keep").to_numpy()
 df["rules"] = (df.weeks_since_last <= WARM) & (df.markdown_share < SALE)
 df["campaign"] = df.kept_group & df.rules & np.where(online, df.online_share >= .5, df.online_share < .5)
 
@@ -119,12 +146,14 @@ def wilson(k, n, z=1.96):
 def row(label, x, kind, decision=""):
     lo, hi = wilson(x.bought.sum(), len(x))
     return dict(kind=kind, label=label, decision=decision, customers=len(x), bought_again_pct=round(100 * x.bought.mean(), 1),
-                ci_low=round(lo, 1), ci_high=round(hi, 1), two_plus_days_pct=round(100 * (x.days8 >= 2).mean(), 1))
+                ci_low=round(lo, 1), ci_high=round(hi, 1), two_plus_days_pct=round(100 * (x.days8 >= 2).mean(), 1),
+                mean_days=round(x.days8.mean(), 3))
 
 
-rows = [row(f"{g}. {names[g]}", x, "group", dec.loc[g, "decision"]) for g, x in df.groupby("group")]
+rows = [row(f"{g}. {names[g]}", x, "group", dec_bt.loc[g, "decision"]) for g, x in df.groupby("group")]
 rows += [row("Campaign list (kept groups + filters)", df[df.campaign], "list"),
          row("Plain rules (warm and usual price)", df[df.rules], "list"),
+         *[row(f"{g}. {names[g]}: campaign customers", x, "campaign_group") for g, x in df[df.campaign].groupby("group")],
          row("Knocked-out groups", df[~df.kept_group], "list"),
          row("All backtest customers", df, "list")]
 out = pd.DataFrame(rows)

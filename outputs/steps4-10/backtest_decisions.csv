@@ -1,0 +1,10 @@
+group,name,today_decision,today_channel,rule_on_today,cutoff_warm_pct,cutoff_sale_pct,cutoff_decision,cutoff_channel
+1,Recent online Ladieswear shoppers,keep,online,keep,99.9,7.9,keep,online
+2,Recent online mixed-wardrobe shoppers,keep,online,keep,64.3,11.8,keep,online
+3,Recent store Ladieswear shoppers,keep,store,keep,99.4,16.6,keep,store
+4,Lapsing online Ladieswear shoppers,knock out,online,knock out,6.4,6.3,knock out,online
+5,Lapsing store Ladieswear shoppers,knock out,store,knock out,16.7,4.0,knock out,store
+6,Store Divided and Menswear shoppers,knock out,store,knock out,36.4,20.9,knock out,store
+7,Online Divided shoppers,knock out,online,knock out,45.7,21.6,knock out,online
+8,Online sale hunters,knock out,online,knock out,46.8,77.1,knock out,online
+9,Store sale hunters,knock out,store,knock out,32.1,82.2,knock out,store

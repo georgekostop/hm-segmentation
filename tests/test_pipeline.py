@@ -133,7 +133,7 @@ def test_control_is_20pct_per_group():
 def test_detectable_lift_formula():
     for r in pd.read_csv(OUT / "detectable_lift.csv").itertuples():
         p = r.baseline
-        mde = (1.96 + .84) * np.sqrt(p * (1 - p) * (1 / r.n + 1 / r.control)) * 100
+        mde = (r.z_alpha + .8416) * np.sqrt(p * (1 - p) * (1 / r.n + 1 / r.control)) * 100
         assert abs(mde - r.detectable_pp) < .01, r
 
 
@@ -167,6 +167,24 @@ def test_backtest_groups_match_later_buying():
     lists = b[b.kind == "list"].set_index("label").bought_again_pct
     assert lists["Campaign list (kept groups + filters)"] > lists["Knocked-out groups"]
     assert (b[b.kind.isin(["group", "list"])].ci_low <= b[b.kind.isin(["group", "list"])].bought_again_pct).all()
+
+
+def test_backtest_decisions_follow_the_rule():
+    p = OUT / "backtest_decisions.csv"
+    if not p.exists():
+        return
+    d = pd.read_csv(p)
+    assert (d.rule_on_today == d.today_decision).all()          # the written rule gives today's decisions
+    keep = (d.cutoff_warm_pct >= 50) & (d.cutoff_sale_pct < 50)
+    assert ((d.cutoff_decision == "keep") == keep).all()
+
+
+def test_two_arms_sharing_a_control_use_bonferroni():
+    m = pd.read_csv(OUT / "detectable_lift.csv")
+    m = m[m.group != "all"]
+    arms = m.groupby("group").arm.transform("size")
+    assert np.allclose(m.z_alpha[arms > 1], 2.2414, atol=1e-3)
+    assert np.allclose(m.z_alpha[arms == 1], 1.96, atol=1e-3)
 
 
 def test_steps_default_to_the_real_reference_date():

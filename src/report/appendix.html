@@ -1,5 +1,13 @@
-<h2 id="appendix">Appendix: extra checks</h2>
-<p>These checks back up decisions in the ten steps. None of them changes a decision; each is linked from the step it belongs to.</p>
+<h1>Extra checks</h1>
+<p class="subtitle">A companion to <a href="segmentation_report.html">the ten-step report</a> (H&amp;M segmentation, goal: “I want active club members who rarely shop to buy more often”).</p>
+<p>These checks back up decisions in the ten steps. None of them changes a decision; each is linked from the step it belongs to. The code is in <code>src/</code> (see the report's “Code and files”).</p>
+
+<h2 id="a0">A0. Step 4: descriptive statistics of the 13 candidate columns</h2>
+<p>Over the 79,889 customers kept in Step 3 (so age is missing for 211 here; Step 3 counted 212 before it removed 124 customers). The report's Step 4 reads its rules from these numbers.</p>
+<div style="overflow-x:auto"><table class="small tight">
+<tr><th>Column</th><th class="num">Missing</th><th class="num">Zeros</th><th class="num">Mean</th><th class="num">SD</th><th class="num">Min</th><th class="num">25%</th><th class="num">Median</th><th class="num">75%</th><th class="num">99%</th><th class="num">Max</th><th class="num">Skew</th></tr>
+{{DESC}}
+</table></div>
 
 <h2 id="a1">A1. Step 5: other preparations and unusual customers</h2>
 <div class="box ex-a"><div class="label">Decision</div><p>Keep logs + 0-to-1 scaling, and keep every customer. Two checks, each judged like Step 8's: are the target groups kept, is every group stable, and how many sale hunters or lapsing members are mixed into the targets?</p></div>
@@ -42,19 +50,19 @@
 </ul>
 
 <h2 id="a5">A5. Step 10: reading the test the Bayesian way</h2>
-<div class="box ex-a"><div class="label">Decision</div><p>Besides the usual test, read the result as a <strong>probability</strong>. Each arm's chance of buying again gets a Beta distribution. The prior is centred on the group's 2019 rate and is worth 100 customers, so the test's thousands of customers decide. Report P(the arm beats control) and a 95% credible interval of the lift. Call the arm "works" if that probability is above 95%.</p></div>
-<div class="box note"><div class="label">Why</div><p>"92% likely that the offer raises repeat buying, by 0.4 to 4.0 points" is easier to act on than "p = 0.03". The 2019 baseline is real prior knowledge, so it belongs in the analysis. Its small weight keeps it from deciding the answer.</p></div>
+<div class="box ex-a"><div class="label">Decision</div><p>Besides the usual test, read the result as a <strong>probability</strong>. Each arm's chance of buying again gets a Beta distribution. The prior is centred on the group's own rate in the backtest (Step 10) and is worth 100 customers, so the test's thousands of customers decide. Report P(the arm beats control) and a 95% credible interval of the lift. Call the arm "works" if that probability is above 95%.</p></div>
+<div class="box note"><div class="label">Why</div><p>"92% likely that the offer raises repeat buying, by 0.4 to 4.0 points" is easier to act on than "p = 0.03". The backtest rate is real prior knowledge, so it belongs in the analysis. Its small weight keeps it from deciding the answer.</p></div>
 <div class="box ex-b"><div class="label">Evidence: the test simulated 400 times at the planned sizes</div>
 <img class="fig" src="{{img:fig_bayes}}" alt="An example posterior of the lift, and how often the test says 'works' for each true lift">
 <table class="small tight">
 <tr><th>Group, arm</th><th class="num">True lift 0 (false alarm)</th><th class="num">+1 point</th><th class="num">+2 points</th><th class="num">+3 points</th><th class="num">+5 points</th><th class="num">95% interval width</th></tr>
 {{BAYES}}
 </table>
-<p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 85–96% of tests, at +2 points in about 55–70%. This matches the detectable lift above: the test is built for effects of about 3 points.</p></div>
+<p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 82–95% of tests, at +2 points in about 50–71%. This matches the detectable lift in Step 10: the test is built for effects of about 3 points.</p></div>
 
 <h2 id="a6">A6. Step 10: an alternative design in two stages</h2>
 <div class="box note"><div class="label">Rules first, groups second</div>
-<p>The comparison above points to a second design, which this project also built and checked in full (a separate copy of the code). It applies the goal's conditions to <strong>each customer first</strong>: still warm (last purchase within 26 weeks) and buying at the usual price (less than half on sale). That keeps 37,467 customers. k-means then splits only them, on the 5 columns that shape the message: items, price, channel and the two tastes. In the guide's terms this combines a <strong>common-sense (a priori)</strong> step with a <strong>data-driven</strong> one (Dolnicar, Grün and Leisch 2018).</p></div>
+<p>The report's comparison of plain rules and groups points to a second design, which this project also built and checked in full (a separate copy of the code). It applies the goal's conditions to <strong>each customer first</strong>: still warm (last purchase within 26 weeks) and buying at the usual price (less than half on sale). That keeps 37,467 customers. k-means then splits only them, on the 5 columns that shape the message: items, price, channel and the two tastes. In the guide's terms this combines a <strong>common-sense (a priori)</strong> step with a <strong>data-driven</strong> one (Dolnicar, Grün and Leisch 2018).</p></div>
 <table class="small">
 <tr><th>Point</th><th>One stage (this report)</th><th>Two stages</th></tr>
 <tr><td>Who is grouped</td><td>All 79,889 rare shoppers</td><td>The 37,467 who are still warm and buy at the usual price</td></tr>
@@ -146,3 +154,11 @@
 </table>
 <div class="box note"><div class="label">Which method finds the groups best?</div><p>Latent class analysis reaches the ceiling only in the first recipe. It assumes exactly what that recipe does (fields independent inside a group), so the win is circular. In the second, more realistic recipe it falls to 0.18 and k-means is clearly best (0.62). The Gaussian mixture is behind k-means in both. <strong>k-means stays.</strong></p>
 <p>This is what Dolnicar and colleagues (2018) call <strong>constructive segmentation</strong>: useful, repeatable divisions of a smooth spread. It supports the recommendation in Step 10: <strong>rules pick the list, groups shape the message</strong>. It does not support treating the 9 groups as "the true customer types".</p></div>
+
+<h2 id="a8">A8. Step 9: when did the groups last come?</h2>
+<p>Not a column, only a description of the purchase days in the last 12 months. It helps with <em>when</em> to send the message. <em>Last month</em>: the usual month of the last purchase. <em>Sale months</em> and <em>Weekends</em>: share of purchase days. <em>In closures</em>: bought during the spring 2020 store closures. <em>Gap</em>: median weeks between the two days, for 2-day customers.</p>
+<div style="overflow-x:auto">
+<table class="small tight">
+<tr><th>Group</th><th class="num">Last month</th><th class="num">Sale months</th><th class="num">Weekends</th><th class="num">In closures</th><th class="num">Same weeks a year earlier</th><th class="num">Gap (weeks)</th></tr>
+{{TIMING}}
+</table></div>

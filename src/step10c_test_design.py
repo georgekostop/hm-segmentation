@@ -1,10 +1,10 @@
 """Step 10 (test design) - How big a lift can the test see, and how would a Bayesian reading of it look?
 
 1. Test size: the smallest lift the test can detect (5% two-sided, 80% power) against the number of customers in a
-   group, for the 80% contacted / 20% control split of Step 10, at the 2019 baseline rates. The three target groups
+   group, for the 80% contacted / 20% control split of Step 10, at the backtest baseline rates. The three target groups
    are marked.
 2. Bayesian A/B: after the test, each arm's chance of buying again is given a Beta distribution. The prior is centred on
-   the group's 2019 baseline rate and is worth 100 customers (weak: the test's thousands of customers dominate it).
+   the group's backtest baseline rate and is worth 100 customers (weak: the test's thousands of customers dominate it).
    The result is read as "probability that the arm beats control" and a 95% credible interval of the lift, instead of
    only "significant or not". Before the test, we simulate it at the planned sizes: for a true lift of 0 to 5 points,
    how often would the posterior say "works" (probability above 95%)? At a true lift of 0 that rate is the false

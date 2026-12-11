@@ -3,7 +3,9 @@
 2. Customer filters on kept groups: still warm (last purchase <= 26 weeks), usual price (< half the pieces on
    sale), channel matches the group's message.
 3. 20% random control per kept group; in the largest kept group the contacted half split: offer vs no offer.
-4. Smallest detectable lift (5% two-sided, 80% power) on "bought again within 8 weeks", baseline = 2019.
+4. Smallest detectable lift (5% two-sided, 80% power) on "bought again within 8 weeks". Baseline = the rate of the
+   group's campaign customers in the backtest (8 weeks after 2020-07-28, written by step10d_backtest.py). In the
+   largest group two arms share one control, so each is tested at 2.5% (Bonferroni) to keep the 5% overall.
 5. Was grouping needed? The same conditions as plain rules, compared with the grouping's target list.
 Output: outputs/steps4-10/target_filters.csv, campaign_list.csv, detectable_lift.csv, rules_vs_groups.csv
 """
@@ -20,9 +22,8 @@ RS, CONTROL, WARM, SALE = 42, 0.20, 26, 0.5
 dec = pd.read_csv(D / "decisions.csv").set_index("group")
 seg = pd.read_csv(D / "segments.csv", index_col=0)
 f = pd.read_parquet(ROOT / "outputs" / "steps1-3" / "candidates.parquet").join(seg)
-base = pd.read_csv(D / "baseline_2019.csv")
-p_base = {ch: base.query("channel == @ch and warm.str.startswith('warm') and price == 'usual price'", engine="python").bought_8w.iloc[0]
-          for ch in ["online", "store"]}
+bt = pd.read_csv(D / "backtest_outcome.csv").query("kind == 'campaign_group'")
+p_base = {int(l.split(".")[0]): v / 100 for l, v in zip(bt.label, bt.bought_again_pct)}
 
 rows, lists = [], []
 rng = np.random.default_rng(RS)
@@ -55,22 +56,23 @@ print(filt.to_string(index=False))
 print("campaign target:", len(camp))
 print(camp.groupby(["group", "arm"]).size().unstack(fill_value=0))
 
-z = 1.96 + 0.84
+Z_ONE, Z_TWO, Z_POWER = 1.959964, 2.241403, 0.841621      # 5% two-sided; 2.5% two-sided (Bonferroni, 2 arms); 80% power
 mde = []
-for (g, ch), d in camp.groupby(["group", "channel"]):
+for g, d in camp.groupby("group"):
     arms = d.arm.value_counts()
-    p = p_base[ch]
+    p = p_base[g]
+    za = Z_TWO if (arms.index != "control").sum() > 1 else Z_ONE
     for a, n in arms.items():
         if a != "control":
-            mde.append(dict(group=g, arm=a, n=n, control=arms["control"], baseline=p,
-                            detectable_pp=100 * z * np.sqrt(p * (1 - p) * (1 / n + 1 / arms["control"]))))
+            mde.append(dict(group=g, arm=a, n=n, control=arms["control"], baseline=p, z_alpha=za,
+                            detectable_pp=100 * (za + Z_POWER) * np.sqrt(p * (1 - p) * (1 / n + 1 / arms["control"]))))
 mde = pd.DataFrame(mde)
-pall = (camp.channel.map(p_base)).mean()
+pall = (camp.group.map(p_base)).mean()
 nc, nt = (camp.arm == "control").sum(), (camp.arm != "control").sum()
-mde.loc[len(mde)] = dict(group="all", arm="any message", n=nt, control=nc, baseline=pall,
-                         detectable_pp=100 * z * np.sqrt(pall * (1 - pall) * (1 / nt + 1 / nc)))
+mde.loc[len(mde)] = dict(group="all", arm="any message", n=nt, control=nc, baseline=pall, z_alpha=Z_ONE,
+                         detectable_pp=100 * (Z_ONE + Z_POWER) * np.sqrt(pall * (1 - pall) * (1 / nt + 1 / nc)))
 mde.to_csv(D / "detectable_lift.csv", index=False)
-print("\nbaseline (2019, warm usual-price rare shoppers):", {k: round(v, 3) for k, v in p_base.items()})
+print("\nbaseline (backtest, campaign customers of each group):", {k: round(v, 3) for k, v in p_base.items()})
 print(mde.round(3).to_string(index=False))
 
 # 5. plain rules

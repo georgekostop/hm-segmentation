@@ -7,6 +7,7 @@ H&M Kaggle data.
 
 - **Deliverable 1:** [`segmentation_report.html`](segmentation_report.html). It documents the ten steps. Each step
   has a *Decision* box, a *Why* box and an *Evidence* box. Download the file and open it in a browser.
+  The extra checks behind it are on a companion page, [`extra_checks.html`](extra_checks.html), linked from the steps.
 - **Deliverable 2:** the Python code for every step is in [`src/`](src). One command runs all of it.
 
 ## Run it
@@ -17,9 +18,16 @@ pip install -r requirements.txt
 python run_all.py --quick      # the ten steps, about 40 minutes
 ```
 
-`--quick` runs every step of the ten-step process and builds the report. It skips only the extra checks in the
-report's appendix (other scalings and outliers, other scores, 255 column combinations and dimension reduction,
-maps, synthetic data) and reuses their results, which are already in `outputs/`.
+`--quick` runs every step of the ten-step process and builds both pages. It skips only the extra checks
+(other scalings and outliers, other scores, 255 column combinations and dimension reduction, maps, synthetic data)
+and reuses their results, which are already in `outputs/`. For the full run also install
+`pip install -r requirements-extra.txt` (UMAP and PyTorch, used only by those extra checks).
+
+To only rebuild the two HTML pages from the results already in `outputs/` (about a minute):
+
+```bash
+python src/build_report.py
+```
 
 A full run (`python run_all.py`) takes about 105 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions)
 takes about 10 minutes, the Step 8 bootstrap about 15, the check of 255 column combinations and dimension reduction
@@ -48,15 +56,16 @@ results as the ones committed in `outputs/`.
 | 7 | `step07_options.py`, `step07b_indices.py` | Silhouette and smallest-group size per option; elbow, Calinski-Harabasz, Davies-Bouldin and a Bayesian Gaussian mixture |
 | 8 | `step08a_stability.py`, `step08b_centres.py`, `step08c_alternatives.py` | Bootstrap stability (Jaccard, 100 samples), centres back in original units to choose the number of groups, and a check: could fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) do better? |
 | 9 | `step09_describe.py`, `step09b_maps.py` | Group profiles (medians), top products, names; maps of the groups with PCA, UMAP and t-SNE |
-| 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py`, `step10d_backtest.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift, a comparison with plain rules, a Bayesian reading of the test (simulated), and a backtest (Steps 1-6 rerun at 2020-07-28, then who really bought again in the next 8 weeks; plus the timing of purchases) |
+| 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py`, `step10d_backtest.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift (baselines from the backtest; Bonferroni for the two arms of group 1), a comparison with plain rules, a Bayesian reading of the test (simulated), and a backtest (Steps 1-6 rerun at 2020-07-28, with the group decisions remade by a written rule, then who really bought again, and on how many days, in the next 8 weeks; plus the timing of purchases). `step10d` runs before `step10b`, which uses its rates |
 | check | `check_preparation.py`, `check_synthetic.py`, `tests/test_pipeline.py` | Other scalings and multivariate outliers (Isolation Forest, robust Mahalanobis); synthetic data (one field at a time, cross-tabs, CART, TVAE, plus CART and a tuned TVAE on finer bands and synthpop-style sequential CART; a copy check; Gaussian mixture and latent class analysis on the known-answer test); unit tests |
-| report | `report_figures.py`, `build_report.py` | Figures and the HTML report, filled from the CSVs in `outputs/` |
+| report | `report_figures.py`, `build_report.py` | Figures and the two HTML pages (`segmentation_report.html`, `extra_checks.html`), filled from the CSVs in `outputs/` |
 
 ## Folder layout
 
 ```
 run_all.py                 runs every step in order
-segmentation_report.html   Deliverable 1
+segmentation_report.html   Deliverable 1: the ten steps
+extra_checks.html          companion page: the extra checks behind the steps
 src/                       one script per step, plus src/report/ (report template and the guide's CSS)
 tests/test_pipeline.py     unit tests
 data/                      the three Kaggle files go here (not in git)
