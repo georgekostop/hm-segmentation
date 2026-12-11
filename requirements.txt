@@ -5,4 +5,5 @@ pyarrow>=15
 scikit-learn>=1.4
 scipy>=1.12
 matplotlib>=3.8
+umap-learn>=0.5   # dimension reduction (Steps 8 and 9)
 torch>=2.2        # only for the TVAE in src/check_synthetic.py

@@ -1,0 +1,4 @@
+variant,customers,silhouette,smallest_pct,kept_groups,campaign,mixing_pct,same_targets_as_today,stability,same_groups_ARI
+"today: all 79,889 customers",79889,0.234,5.1,3,31485,15.8,1.0,0.908,
+without the Isolation Forest 1%,79090,0.239,5.1,3,31343,15.3,0.97,0.926,0.967
+without the Mahalanobis 1%,79090,0.236,5.0,3,31346,15.2,0.98,0.822,0.979

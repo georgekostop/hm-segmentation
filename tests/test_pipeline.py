@@ -154,6 +154,48 @@ def test_synthetic_results_sane():
     assert s["3. CART"] > s["1. One field at a time"] + .1  # links between columns matter
 
 
+# ---------------------------------------------------------------- descriptive statistics and the Step 8 check
+def test_describe_columns():
+    d = pd.read_csv(OUT / "describe_columns.csv").set_index("column")
+    assert len(d) == 13
+    assert (d["min"] <= d["median"]).all() and (d["median"] <= d["max"]).all()
+    assert abs(d.loc["items", "mean"] - F["items"].mean()) < 1e-9
+
+
+def test_alternatives_cover_every_combination():
+    a = pd.read_csv(OUT / "alternatives_columns.csv")
+    assert len(a) == 2 ** F.shape[1] - 1                       # 255 non-empty combinations of 8 columns
+    today = a[a.n_columns == F.shape[1]].iloc[0]
+    assert today.passes_all and today.kept_groups == 3        # the chosen columns pass every check
+
+
+def test_alternatives_dr_has_today_and_methods():
+    d = pd.read_csv(OUT / "alternatives_dr.csv")
+    assert d.method.str.startswith("none").sum() == 1
+    for m in ["PCA", "UMAP", "t-SNE"]:
+        assert d.method.str.startswith(m).any(), m
+
+
+def test_indices_and_bayes_mixture():
+    ix = pd.read_csv(OUT / "indices.csv")
+    assert list(ix.groups) == list(range(2, 11)) and ix.elbow.sum() == 1
+    assert (pd.read_csv(OUT / "bayes_mixture.csv").groups_kept.between(1, 10)).all()
+
+
+def test_preparation_checks():
+    sc = pd.read_csv(OUT / "check_scaling.csv")
+    assert sc.iloc[0].variant.startswith("today") and sc.iloc[0].kept_groups == 3
+    oc = pd.read_csv(OUT / "check_outliers.csv")
+    assert (oc.customers.iloc[1:] < len(F)).all()               # the outliers were really left out
+
+
+def test_bayes_test_false_alarm_rate():
+    bt = pd.read_csv(OUT / "bayes_test.csv")
+    zero = bt[bt.true_lift_pp == 0].says_works_pct
+    assert (zero < 12).all()                                    # about 5% expected with 400 simulations
+    assert (bt[bt.true_lift_pp == 5].says_works_pct > 90).all()
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in list(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

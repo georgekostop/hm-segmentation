@@ -1,6 +1,6 @@
 """Run the whole segmentation, step by step, and build the report.
 
-    python run_all.py              # everything (about 45 minutes; Step 0 ~10 min, Step 8 ~12 min, check ~5 min)
+    python run_all.py              # everything (about 80 minutes; Step 0 ~10 min, Step 8 ~45 min, check ~6 min)
     python run_all.py --from 4     # start from a later step (earlier outputs must exist)
     python run_all.py --only 10    # run a single step
 
@@ -19,15 +19,21 @@ STEPS = [
     (2, "step02_understand.py", "Understand the data"),
     (3, "step03_clean.py", "Clean the data"),
     (4, "step04a_build_columns.py", "Build one row per customer with every candidate column"),
-    (4, "step04b_choose_columns.py", "Choose the columns (form / describe / filter / leave out)"),
+    (4, "step04b_describe_columns.py", "Descriptive statistics, histograms and correlations of the 13 candidates"),
+    (4, "step04c_choose_columns.py", "Choose the columns (form / describe / filter / leave out)"),
     (5, "step05_prepare.py", "Prepare the columns (logs, 0-to-1 scale)"),
     (6, "step06_kmeans.py", "Find the groups (k-means, 2 to 10 groups, 50 starts)"),
     (7, "step07_options.py", "List the options (silhouette, smallest group)"),
+    (7, "step07b_indices.py", "More scores: elbow, Calinski-Harabasz, Davies-Bouldin, Bayesian mixture"),
     (8, "step08a_stability.py", "Check the groups are real (100 bootstrap samples)"),
     (8, "step08b_centres.py", "Centres back in original units"),
+    (8, "step08c_alternatives.py", "Check: fewer columns (255 combinations) or dimension reduction (PCA, UMAP, t-SNE)"),
     (9, "step09_describe.py", "Describe and name the groups"),
+    (9, "step09b_maps.py", "Maps of the groups (PCA, UMAP, t-SNE), to look at them"),
     (10, "step10a_baseline_2019.py", "Baseline: what rare shoppers did by themselves a year earlier"),
     (10, "step10b_targets.py", "Choose targets and design the test"),
+    (10, "step10c_test_design.py", "Test size curve and the Bayesian reading of the test (simulated)"),
+    (11, "check_preparation.py", "Check Step 5: other scalings and multivariate outliers"),
     (11, "check_synthetic.py", "Check with synthetic data"),
     (11, "report_figures.py", "Figures"),
     (11, "build_report.py", "Build segmentation_report.html (also runs the unit tests)"),

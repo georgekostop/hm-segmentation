@@ -17,8 +17,9 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-A full run takes about 45 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions) takes about 10
-minutes and the Step 8 bootstrap about 12. Useful options:
+A full run takes about 80 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions) takes about 10
+minutes, the Step 8 bootstrap about 15, and the Step 8 check of 255 column combinations and dimension reduction
+about 30. Useful options:
 
 ```bash
 python run_all.py --from 4     # start from a later step (earlier outputs must exist)
@@ -37,14 +38,14 @@ results as the ones committed in `outputs/`.
 | 1 | `step01_decide.py` | Goal and target conditions. Selects ACTIVE club members who are reachable (newsletter), have been customers for more than 12 months, and had 1–2 purchase days in the last year |
 | 2 | `step02_understand.py` | Data dictionary: what every column means, its type and missing values |
 | 3 | `step03_clean.py` | Cleaning rules (contradictory newsletter fields, bulk buyers, duplicate rows), with a log of what each rule removed |
-| 4 | `step04a_build_columns.py`, `step04b_choose_columns.py` | One row per customer. Each column gets a role (form groups / describe / filter / leave out) by the guide's five rules |
+| 4 | `step04a_build_columns.py`, `step04b_describe_columns.py`, `step04c_choose_columns.py` | One row per customer; descriptive statistics, histograms and correlations of the 13 candidates; each column gets a role (form groups / describe / filter / leave out) by the guide's five rules |
 | 5 | `step05_prepare.py` | Logarithms for skewed amounts, then every column on a 0-to-1 scale |
 | 6 | `step06_kmeans.py` | k-means for 2 to 10 groups, 50 random starts each |
-| 7 | `step07_options.py` | Silhouette and smallest-group size per option |
-| 8 | `step08a_stability.py`, `step08b_centres.py` | Bootstrap stability (Jaccard, 100 samples), and centres back in original units to choose the number of groups |
-| 9 | `step09_describe.py` | Group profiles (medians), top products, names |
-| 10 | `step10a_baseline_2019.py`, `step10b_targets.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift, and a comparison with plain rules |
-| check | `check_synthetic.py`, `tests/test_pipeline.py` | Synthetic data (one field at a time, cross-tabs, CART, TVAE) and unit tests |
+| 7 | `step07_options.py`, `step07b_indices.py` | Silhouette and smallest-group size per option; elbow, Calinski-Harabasz, Davies-Bouldin and a Bayesian Gaussian mixture |
+| 8 | `step08a_stability.py`, `step08b_centres.py`, `step08c_alternatives.py` | Bootstrap stability (Jaccard, 100 samples), centres back in original units to choose the number of groups, and a check: could fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) do better? |
+| 9 | `step09_describe.py`, `step09b_maps.py` | Group profiles (medians), top products, names; maps of the groups with PCA, UMAP and t-SNE |
+| 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift, a comparison with plain rules, and a Bayesian reading of the test (simulated) |
+| check | `check_preparation.py`, `check_synthetic.py`, `tests/test_pipeline.py` | Other scalings and multivariate outliers (Isolation Forest, robust Mahalanobis); synthetic data (one field at a time, cross-tabs, CART, TVAE); unit tests |
 | report | `report_figures.py`, `build_report.py` | Figures and the HTML report, filled from the CSVs in `outputs/` |
 
 ## Folder layout

@@ -1,0 +1,25 @@
+group,arm,contacted,control,baseline,true_lift_pp,says_works_pct,median_prob,interval_width_pp
+1,message + club offer,5844,2922,0.199,0.0,4.2,0.522,3.5
+1,message + club offer,5844,2922,0.199,1.0,24.8,0.856,3.51
+1,message + club offer,5844,2922,0.199,2.0,67.8,0.986,3.54
+1,message + club offer,5844,2922,0.199,3.0,96.2,1.0,3.56
+1,message + club offer,5844,2922,0.199,4.0,99.0,1.0,3.57
+1,message + club offer,5844,2922,0.199,5.0,100.0,1.0,3.59
+1,"message, no offer",5844,2922,0.199,0.0,5.0,0.546,3.48
+1,"message, no offer",5844,2922,0.199,1.0,32.5,0.886,3.52
+1,"message, no offer",5844,2922,0.199,2.0,65.8,0.979,3.54
+1,"message, no offer",5844,2922,0.199,3.0,93.5,0.999,3.55
+1,"message, no offer",5844,2922,0.199,4.0,99.2,1.0,3.58
+1,"message, no offer",5844,2922,0.199,5.0,100.0,1.0,3.59
+2,message + club offer,6745,1686,0.199,0.0,5.8,0.478,4.15
+2,message + club offer,6745,1686,0.199,1.0,25.8,0.833,4.17
+2,message + club offer,6745,1686,0.199,2.0,53.5,0.959,4.2
+2,message + club offer,6745,1686,0.199,3.0,86.5,0.996,4.2
+2,message + club offer,6745,1686,0.199,4.0,98.5,1.0,4.22
+2,message + club offer,6745,1686,0.199,5.0,99.5,1.0,4.23
+3,message + club offer,6755,1689,0.229,0.0,5.2,0.526,4.36
+3,message + club offer,6755,1689,0.229,1.0,22.0,0.814,4.37
+3,message + club offer,6755,1689,0.229,2.0,58.2,0.965,4.39
+3,message + club offer,6755,1689,0.229,3.0,85.0,0.997,4.4
+3,message + club offer,6755,1689,0.229,4.0,96.8,1.0,4.42
+3,message + club offer,6755,1689,0.229,5.0,100.0,1.0,4.43

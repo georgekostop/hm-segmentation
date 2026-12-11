@@ -1,0 +1,256 @@
+n_columns,columns,silhouette,smallest_pct,kept_groups,campaign,mixing_pct,same_targets_as_today,stability,passes_all
+1,items,0.846,1.7,2,2651,35.9,0.101,,False
+1,avg_item_price,0.534,0.6,0,0,,0.13,,False
+1,markdown_share,0.898,2.1,0,0,,0.162,,False
+1,online_share,0.964,1.0,0,0,,0.27,,False
+1,ladieswear_share,0.859,3.9,0,0,,0.216,,False
+1,divided_share,0.881,2.3,0,0,,0.203,,False
+1,weeks_since_last,0.571,8.8,1,5440,21.6,0.151,,False
+1,days_before,0.937,0.7,0,0,,0.122,,False
+2,items + avg_item_price,0.38,4.1,1,1878,36.4,0.12,,False
+2,items + markdown_share,0.591,4.2,0,0,,0.132,,False
+2,items + online_share,0.616,4.7,2,13935,42.4,0.221,,False
+2,items + ladieswear_share,0.528,5.8,1,2578,35.6,0.193,,False
+2,items + divided_share,0.55,4.4,0,0,,0.179,,False
+2,items + weeks_since_last,0.349,5.8,0,0,,0.16,,False
+2,items + days_before,0.382,4.0,2,4473,36.6,0.103,,False
+2,avg_item_price + markdown_share,0.483,3.0,0,0,,0.15,,False
+2,avg_item_price + online_share,0.499,2.2,2,19770,47.7,0.237,,False
+2,avg_item_price + ladieswear_share,0.481,4.1,0,0,,0.208,,False
+2,avg_item_price + divided_share,0.48,4.2,0,0,,0.215,,False
+2,avg_item_price + weeks_since_last,0.336,8.9,1,7286,19.3,0.173,,False
+2,avg_item_price + days_before,0.415,5.6,0,0,,0.101,,False
+2,markdown_share + online_share,0.773,2.7,2,23318,37.4,0.28,,False
+2,markdown_share + ladieswear_share,0.64,3.2,0,0,,0.269,,False
+2,markdown_share + divided_share,0.665,2.3,0,0,,0.243,,False
+2,markdown_share + weeks_since_last,0.49,3.3,1,11748,0.0,0.224,,False
+2,markdown_share + days_before,0.564,3.9,0,0,,0.133,,False
+2,online_share + ladieswear_share,0.721,3.7,3,20164,46.8,0.388,,False
+2,online_share + divided_share,0.758,2.7,1,5327,42.3,0.349,,False
+2,online_share + weeks_since_last,0.558,2.7,3,33750,17.6,0.369,,False
+2,online_share + days_before,0.648,2.8,1,8510,46.4,0.199,,False
+2,ladieswear_share + divided_share,0.754,2.6,0,0,,0.231,,False
+2,ladieswear_share + weeks_since_last,0.462,7.0,0,0,,0.297,,False
+2,ladieswear_share + days_before,0.516,6.1,0,0,,0.184,,False
+2,divided_share + weeks_since_last,0.455,4.5,0,0,,0.297,,False
+2,divided_share + days_before,0.554,4.1,0,0,,0.181,,False
+2,weeks_since_last + days_before,0.359,8.8,0,0,,0.158,,False
+3,items + avg_item_price + markdown_share,0.396,3.6,0,0,,0.143,,False
+3,items + avg_item_price + online_share,0.393,4.5,4,19313,43.1,0.194,,False
+3,items + avg_item_price + ladieswear_share,0.381,5.6,0,0,,0.187,,False
+3,items + avg_item_price + divided_share,0.378,4.5,0,0,,0.174,,False
+3,items + avg_item_price + weeks_since_last,0.283,5.8,0,0,,0.161,,False
+3,items + avg_item_price + days_before,0.269,4.7,1,2128,36.1,0.109,,False
+3,items + markdown_share + online_share,0.488,3.5,2,13360,32.9,0.242,,False
+3,items + markdown_share + ladieswear_share,0.45,4.7,0,0,,0.225,,False
+3,items + markdown_share + divided_share,0.439,2.2,0,0,,0.235,,False
+3,items + markdown_share + weeks_since_last,0.343,4.8,0,0,,0.209,,False
+3,items + markdown_share + days_before,0.341,6.1,0,0,,0.128,,False
+3,items + online_share + ladieswear_share,0.478,5.9,3,14446,43.7,0.316,0.76,True
+3,items + online_share + divided_share,0.48,3.0,3,17091,44.7,0.342,,False
+3,items + online_share + weeks_since_last,0.375,5.9,4,33930,22.0,0.342,0.933,True
+3,items + online_share + days_before,0.349,7.4,4,20322,43.5,0.197,0.442,False
+3,items + ladieswear_share + divided_share,0.487,5.4,1,2171,39.8,0.199,,False
+3,items + ladieswear_share + weeks_since_last,0.344,6.5,0,0,,0.276,,False
+3,items + ladieswear_share + days_before,0.325,7.0,0,0,,0.18,,False
+3,items + divided_share + weeks_since_last,0.337,4.9,0,0,,0.306,,False
+3,items + divided_share + days_before,0.335,6.8,1,3878,35.9,0.173,,False
+3,items + weeks_since_last + days_before,0.25,7.8,1,4848,33.5,0.147,,False
+3,avg_item_price + markdown_share + online_share,0.617,2.7,2,23325,37.4,0.28,,False
+3,avg_item_price + markdown_share + ladieswear_share,0.519,3.2,0,0,,0.265,,False
+3,avg_item_price + markdown_share + divided_share,0.527,2.1,0,0,,0.237,,False
+3,avg_item_price + markdown_share + weeks_since_last,0.401,3.3,1,11877,0.0,0.226,,False
+3,avg_item_price + markdown_share + days_before,0.372,3.8,0,0,,0.146,,False
+3,avg_item_price + online_share + ladieswear_share,0.579,3.1,3,20197,46.8,0.393,,False
+3,avg_item_price + online_share + divided_share,0.596,2.5,1,5285,42.3,0.348,,False
+3,avg_item_price + online_share + weeks_since_last,0.454,2.8,3,33762,17.5,0.369,,False
+3,avg_item_price + online_share + days_before,0.354,4.3,1,7787,46.7,0.183,,False
+3,avg_item_price + ladieswear_share + divided_share,0.474,5.8,0,0,,0.221,,False
+3,avg_item_price + ladieswear_share + weeks_since_last,0.394,7.0,0,0,,0.298,,False
+3,avg_item_price + ladieswear_share + days_before,0.352,6.8,0,0,,0.197,,False
+3,avg_item_price + divided_share + weeks_since_last,0.364,4.5,0,0,,0.302,,False
+3,avg_item_price + divided_share + days_before,0.361,3.3,0,0,,0.169,,False
+3,avg_item_price + weeks_since_last + days_before,0.277,8.6,1,4687,40.7,0.152,,False
+3,markdown_share + online_share + ladieswear_share,0.521,3.5,2,21110,34.9,0.506,,False
+3,markdown_share + online_share + divided_share,0.543,1.9,2,21699,35.7,0.457,,False
+3,markdown_share + online_share + weeks_since_last,0.501,3.9,2,31578,1.2,0.454,,False
+3,markdown_share + online_share + days_before,0.481,3.9,2,21230,37.2,0.231,,False
+3,markdown_share + ladieswear_share + divided_share,0.574,3.2,0,0,,0.262,,False
+3,markdown_share + ladieswear_share + weeks_since_last,0.397,4.9,0,0,,0.405,,False
+3,markdown_share + ladieswear_share + days_before,0.405,5.1,0,0,,0.231,,False
+3,markdown_share + divided_share + weeks_since_last,0.408,3.2,0,0,,0.365,,False
+3,markdown_share + divided_share + days_before,0.43,3.2,0,0,,0.218,,False
+3,markdown_share + weeks_since_last + days_before,0.329,5.0,1,7810,34.1,0.181,,False
+3,online_share + ladieswear_share + divided_share,0.613,4.0,3,22096,46.7,0.395,,False
+3,online_share + ladieswear_share + weeks_since_last,0.444,5.8,5,36987,19.1,0.681,0.944,True
+3,online_share + ladieswear_share + days_before,0.444,5.8,3,19943,46.8,0.381,0.559,False
+3,online_share + divided_share + weeks_since_last,0.473,5.2,4,32815,18.5,0.568,0.63,False
+3,online_share + divided_share + days_before,0.464,3.6,2,14977,46.6,0.354,,False
+3,online_share + weeks_since_last + days_before,0.433,2.7,4,33928,22.3,0.34,,False
+3,ladieswear_share + divided_share + weeks_since_last,0.463,4.1,0,0,,0.344,,False
+3,ladieswear_share + divided_share + days_before,0.48,6.1,0,0,,0.231,,False
+3,ladieswear_share + weeks_since_last + days_before,0.319,7.9,0,0,,0.271,,False
+3,divided_share + weeks_since_last + days_before,0.322,5.3,0,0,,0.29,,False
+4,items + avg_item_price + markdown_share + online_share,0.426,3.8,1,10417,29.2,0.247,,False
+4,items + avg_item_price + markdown_share + ladieswear_share,0.391,3.9,0,0,,0.224,,False
+4,items + avg_item_price + markdown_share + divided_share,0.364,3.0,0,0,,0.237,,False
+4,items + avg_item_price + markdown_share + weeks_since_last,0.312,4.8,0,0,,0.21,,False
+4,items + avg_item_price + markdown_share + days_before,0.283,6.4,0,0,,0.131,,False
+4,items + avg_item_price + online_share + ladieswear_share,0.428,6.0,3,14350,43.7,0.305,0.7,False
+4,items + avg_item_price + online_share + divided_share,0.416,3.4,3,18051,44.5,0.344,,False
+4,items + avg_item_price + online_share + weeks_since_last,0.339,5.9,4,33922,22.0,0.341,0.951,True
+4,items + avg_item_price + online_share + days_before,0.299,7.3,4,19170,43.8,0.202,0.725,False
+4,items + avg_item_price + ladieswear_share + divided_share,0.405,5.7,1,2941,36.8,0.21,,False
+4,items + avg_item_price + ladieswear_share + weeks_since_last,0.316,6.5,0,0,,0.271,,False
+4,items + avg_item_price + ladieswear_share + days_before,0.284,7.4,1,3512,37.1,0.17,,False
+4,items + avg_item_price + divided_share + weeks_since_last,0.303,4.9,0,0,,0.306,,False
+4,items + avg_item_price + divided_share + days_before,0.282,7.1,1,3827,35.8,0.17,,False
+4,items + avg_item_price + weeks_since_last + days_before,0.219,7.5,0,0,,0.153,,False
+4,items + markdown_share + online_share + ladieswear_share,0.397,3.5,2,20519,34.9,0.457,,False
+4,items + markdown_share + online_share + divided_share,0.409,4.7,1,9828,30.2,0.32,,False
+4,items + markdown_share + online_share + weeks_since_last,0.354,4.3,3,35884,3.4,0.426,,False
+4,items + markdown_share + online_share + days_before,0.349,4.6,2,11771,38.3,0.229,,False
+4,items + markdown_share + ladieswear_share + divided_share,0.421,3.1,0,0,,0.272,,False
+4,items + markdown_share + ladieswear_share + weeks_since_last,0.303,4.8,0,0,,0.305,,False
+4,items + markdown_share + ladieswear_share + days_before,0.333,3.9,0,0,,0.225,,False
+4,items + markdown_share + divided_share + weeks_since_last,0.301,4.1,0,0,,0.26,,False
+4,items + markdown_share + divided_share + days_before,0.319,2.9,0,0,,0.24,,False
+4,items + markdown_share + weeks_since_last + days_before,0.26,4.7,0,0,,0.209,,False
+4,items + online_share + ladieswear_share + divided_share,0.447,3.7,2,12556,42.8,0.389,,False
+4,items + online_share + ladieswear_share + weeks_since_last,0.34,6.6,5,36721,19.4,0.518,0.821,True
+4,items + online_share + ladieswear_share + days_before,0.373,5.9,3,14529,43.7,0.305,0.761,True
+4,items + online_share + divided_share + weeks_since_last,0.353,5.8,4,33560,18.1,0.544,0.59,False
+4,items + online_share + divided_share + days_before,0.318,6.2,3,16480,43.8,0.337,0.374,False
+4,items + online_share + weeks_since_last + days_before,0.288,5.9,4,33867,21.9,0.341,0.926,True
+4,items + ladieswear_share + divided_share + weeks_since_last,0.352,5.3,0,0,,0.333,,False
+4,items + ladieswear_share + divided_share + days_before,0.326,6.4,0,0,,0.202,,False
+4,items + ladieswear_share + weeks_since_last + days_before,0.272,6.5,0,0,,0.276,,False
+4,items + divided_share + weeks_since_last + days_before,0.255,4.9,0,0,,0.305,,False
+4,avg_item_price + markdown_share + online_share + ladieswear_share,0.477,3.5,2,20907,36.3,0.515,,False
+4,avg_item_price + markdown_share + online_share + divided_share,0.502,4.3,2,20633,36.2,0.437,,False
+4,avg_item_price + markdown_share + online_share + weeks_since_last,0.407,4.0,3,34263,8.1,0.411,,False
+4,avg_item_price + markdown_share + online_share + days_before,0.394,3.9,2,21235,37.3,0.231,,False
+4,avg_item_price + markdown_share + ladieswear_share + divided_share,0.496,3.2,0,0,,0.262,,False
+4,avg_item_price + markdown_share + ladieswear_share + weeks_since_last,0.366,5.0,0,0,,0.398,,False
+4,avg_item_price + markdown_share + ladieswear_share + days_before,0.348,4.2,0,0,,0.242,,False
+4,avg_item_price + markdown_share + divided_share + weeks_since_last,0.381,3.2,0,0,,0.381,,False
+4,avg_item_price + markdown_share + divided_share + days_before,0.352,3.2,0,0,,0.204,,False
+4,avg_item_price + markdown_share + weeks_since_last + days_before,0.293,5.0,1,7785,34.5,0.182,,False
+4,avg_item_price + online_share + ladieswear_share + divided_share,0.53,3.9,3,21956,46.7,0.393,,False
+4,avg_item_price + online_share + ladieswear_share + weeks_since_last,0.414,5.8,5,36998,19.1,0.681,0.935,True
+4,avg_item_price + online_share + ladieswear_share + days_before,0.378,5.8,3,19946,46.8,0.375,0.619,False
+4,avg_item_price + online_share + divided_share + weeks_since_last,0.428,3.6,5,36745,18.7,0.612,,False
+4,avg_item_price + online_share + divided_share + days_before,0.381,3.6,2,14976,46.6,0.35,,False
+4,avg_item_price + online_share + weeks_since_last + days_before,0.389,2.7,4,33922,22.3,0.34,,False
+4,avg_item_price + ladieswear_share + divided_share + weeks_since_last,0.418,4.2,0,0,,0.351,,False
+4,avg_item_price + ladieswear_share + divided_share + days_before,0.386,5.7,0,0,,0.232,,False
+4,avg_item_price + ladieswear_share + weeks_since_last + days_before,0.286,7.6,0,0,,0.272,,False
+4,avg_item_price + divided_share + weeks_since_last + days_before,0.284,5.3,0,0,,0.291,,False
+4,markdown_share + online_share + ladieswear_share + divided_share,0.48,4.8,2,20548,36.6,0.523,,False
+4,markdown_share + online_share + ladieswear_share + weeks_since_last,0.345,4.8,3,33998,6.9,0.725,,False
+4,markdown_share + online_share + ladieswear_share + days_before,0.396,5.6,2,20160,34.9,0.469,,False
+4,markdown_share + online_share + divided_share + weeks_since_last,0.38,4.4,3,35133,10.7,0.58,,False
+4,markdown_share + online_share + divided_share + days_before,0.431,4.3,2,20178,36.1,0.425,,False
+4,markdown_share + online_share + weeks_since_last + days_before,0.348,4.0,3,34192,8.0,0.411,,False
+4,markdown_share + ladieswear_share + divided_share + weeks_since_last,0.373,4.3,0,0,,0.418,,False
+4,markdown_share + ladieswear_share + divided_share + days_before,0.422,2.7,0,0,,0.261,,False
+4,markdown_share + ladieswear_share + weeks_since_last + days_before,0.318,4.9,0,0,,0.37,,False
+4,markdown_share + divided_share + weeks_since_last + days_before,0.284,4.3,0,0,,0.365,,False
+4,online_share + ladieswear_share + divided_share + weeks_since_last,0.405,4.8,3,30571,17.2,0.738,,False
+4,online_share + ladieswear_share + divided_share + days_before,0.495,3.9,2,19005,46.7,0.418,,False
+4,online_share + ladieswear_share + weeks_since_last + days_before,0.368,5.9,5,36977,19.1,0.675,0.898,True
+4,online_share + divided_share + weeks_since_last + days_before,0.38,3.5,5,36879,18.7,0.624,,False
+4,ladieswear_share + divided_share + weeks_since_last + days_before,0.367,4.1,0,0,,0.344,,False
+5,items + avg_item_price + markdown_share + online_share + ladieswear_share,0.373,3.5,2,18929,34.5,0.391,,False
+5,items + avg_item_price + markdown_share + online_share + divided_share,0.339,4.3,2,16231,32.8,0.329,,False
+5,items + avg_item_price + markdown_share + online_share + weeks_since_last,0.346,5.6,3,33542,6.1,0.414,0.589,False
+5,items + avg_item_price + markdown_share + online_share + days_before,0.319,4.6,2,11726,38.3,0.228,,False
+5,items + avg_item_price + markdown_share + ladieswear_share + divided_share,0.383,3.1,0,0,,0.284,,False
+5,items + avg_item_price + markdown_share + ladieswear_share + weeks_since_last,0.286,4.8,0,0,,0.302,,False
+5,items + avg_item_price + markdown_share + ladieswear_share + days_before,0.321,4.7,0,0,,0.225,,False
+5,items + avg_item_price + markdown_share + divided_share + weeks_since_last,0.276,4.3,0,0,,0.261,,False
+5,items + avg_item_price + markdown_share + divided_share + days_before,0.283,2.9,0,0,,0.241,,False
+5,items + avg_item_price + markdown_share + weeks_since_last + days_before,0.242,4.7,1,5986,39.7,0.208,,False
+5,items + avg_item_price + online_share + ladieswear_share + divided_share,0.414,3.7,2,12992,42.5,0.396,,False
+5,items + avg_item_price + online_share + ladieswear_share + weeks_since_last,0.323,6.6,5,36728,19.4,0.518,0.745,False
+5,items + avg_item_price + online_share + ladieswear_share + days_before,0.341,5.9,3,14559,43.7,0.314,0.742,False
+5,items + avg_item_price + online_share + divided_share + weeks_since_last,0.337,5.7,4,33508,18.4,0.529,0.443,False
+5,items + avg_item_price + online_share + divided_share + days_before,0.321,3.4,3,17355,44.6,0.333,,False
+5,items + avg_item_price + online_share + weeks_since_last + days_before,0.268,6.0,4,33864,22.0,0.342,0.897,True
+5,items + avg_item_price + ladieswear_share + divided_share + weeks_since_last,0.328,4.5,0,0,,0.332,,False
+5,items + avg_item_price + ladieswear_share + divided_share + days_before,0.289,6.3,0,0,,0.203,,False
+5,items + avg_item_price + ladieswear_share + weeks_since_last + days_before,0.253,6.5,0,0,,0.276,,False
+5,items + avg_item_price + divided_share + weeks_since_last + days_before,0.237,4.9,0,0,,0.304,,False
+5,items + markdown_share + online_share + ladieswear_share + divided_share,0.382,4.7,2,20444,36.4,0.459,,False
+5,items + markdown_share + online_share + ladieswear_share + weeks_since_last,0.286,4.8,3,33336,8.2,0.754,,False
+5,items + markdown_share + online_share + ladieswear_share + days_before,0.317,5.5,2,19892,34.9,0.373,,False
+5,items + markdown_share + online_share + divided_share + weeks_since_last,0.288,4.9,3,31297,9.2,0.575,,False
+5,items + markdown_share + online_share + divided_share + days_before,0.346,3.8,1,9034,30.5,0.316,,False
+5,items + markdown_share + online_share + weeks_since_last + days_before,0.304,4.0,3,34544,3.5,0.418,,False
+5,items + markdown_share + ladieswear_share + divided_share + weeks_since_last,0.293,4.0,0,0,,0.346,,False
+5,items + markdown_share + ladieswear_share + divided_share + days_before,0.339,3.1,0,0,,0.244,,False
+5,items + markdown_share + ladieswear_share + weeks_since_last + days_before,0.259,4.8,0,0,,0.304,,False
+5,items + markdown_share + divided_share + weeks_since_last + days_before,0.255,4.0,0,0,,0.266,,False
+5,items + online_share + ladieswear_share + divided_share + weeks_since_last,0.328,4.6,3,30279,17.4,0.732,,False
+5,items + online_share + ladieswear_share + divided_share + days_before,0.369,3.7,2,13005,42.8,0.393,,False
+5,items + online_share + ladieswear_share + weeks_since_last + days_before,0.291,6.6,5,36524,19.7,0.527,0.749,False
+5,items + online_share + divided_share + weeks_since_last + days_before,0.311,5.6,4,32806,19.3,0.438,0.594,False
+5,items + ladieswear_share + divided_share + weeks_since_last + days_before,0.292,5.3,0,0,,0.314,,False
+5,avg_item_price + markdown_share + online_share + ladieswear_share + divided_share,0.441,4.6,2,21866,35.7,0.564,,False
+5,avg_item_price + markdown_share + online_share + ladieswear_share + weeks_since_last,0.333,5.6,3,34044,6.2,0.722,0.668,False
+5,avg_item_price + markdown_share + online_share + ladieswear_share + days_before,0.401,3.5,2,20827,34.9,0.507,,False
+5,avg_item_price + markdown_share + online_share + divided_share + weeks_since_last,0.36,5.3,3,35286,6.4,0.639,0.508,False
+5,avg_item_price + markdown_share + online_share + divided_share + days_before,0.402,4.3,2,20167,36.1,0.425,,False
+5,avg_item_price + markdown_share + online_share + weeks_since_last + days_before,0.395,3.9,2,31431,1.3,0.453,,False
+5,avg_item_price + markdown_share + ladieswear_share + divided_share + weeks_since_last,0.354,4.3,0,0,,0.432,,False
+5,avg_item_price + markdown_share + ladieswear_share + divided_share + days_before,0.388,3.2,0,0,,0.262,,False
+5,avg_item_price + markdown_share + ladieswear_share + weeks_since_last + days_before,0.301,4.9,0,0,,0.369,,False
+5,avg_item_price + markdown_share + divided_share + weeks_since_last + days_before,0.262,4.3,0,0,,0.346,,False
+5,avg_item_price + online_share + ladieswear_share + divided_share + weeks_since_last,0.383,5.4,4,32499,21.5,0.73,0.305,False
+5,avg_item_price + online_share + ladieswear_share + divided_share + days_before,0.418,4.0,3,21481,46.5,0.413,,False
+5,avg_item_price + online_share + ladieswear_share + weeks_since_last + days_before,0.35,5.9,5,36987,19.1,0.672,0.961,True
+5,avg_item_price + online_share + divided_share + weeks_since_last + days_before,0.371,4.3,4,32761,18.7,0.582,,False
+5,avg_item_price + ladieswear_share + divided_share + weeks_since_last + days_before,0.345,4.1,0,0,,0.343,,False
+5,markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last,0.312,5.1,3,31459,14.4,0.942,0.759,True
+5,markdown_share + online_share + ladieswear_share + divided_share + days_before,0.408,4.8,2,20360,36.7,0.518,,False
+5,markdown_share + online_share + ladieswear_share + weeks_since_last + days_before,0.304,5.7,3,33746,7.4,0.729,0.891,True
+5,markdown_share + online_share + divided_share + weeks_since_last + days_before,0.333,4.4,3,35125,10.7,0.581,,False
+5,markdown_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.321,4.3,0,0,,0.432,,False
+5,online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.347,4.7,3,30532,17.2,0.737,,False
+6,items + avg_item_price + markdown_share + online_share + ladieswear_share + divided_share,0.365,4.7,2,20049,36.4,0.469,,False
+6,items + avg_item_price + markdown_share + online_share + ladieswear_share + weeks_since_last,0.278,5.5,3,33303,8.1,0.725,0.719,False
+6,items + avg_item_price + markdown_share + online_share + ladieswear_share + days_before,0.322,6.0,2,14065,31.6,0.43,,False
+6,items + avg_item_price + markdown_share + online_share + divided_share + weeks_since_last,0.279,5.3,3,31274,8.6,0.556,0.757,True
+6,items + avg_item_price + markdown_share + online_share + divided_share + days_before,0.284,4.6,2,15620,32.9,0.321,,False
+6,items + avg_item_price + markdown_share + online_share + weeks_since_last + days_before,0.299,5.7,3,32305,6.3,0.404,0.419,False
+6,items + avg_item_price + markdown_share + ladieswear_share + divided_share + weeks_since_last,0.28,4.1,0,0,,0.348,,False
+6,items + avg_item_price + markdown_share + ladieswear_share + divided_share + days_before,0.318,3.6,0,0,,0.272,,False
+6,items + avg_item_price + markdown_share + ladieswear_share + weeks_since_last + days_before,0.249,4.8,0,0,,0.304,,False
+6,items + avg_item_price + markdown_share + divided_share + weeks_since_last + days_before,0.235,4.2,0,0,,0.268,,False
+6,items + avg_item_price + online_share + ladieswear_share + divided_share + weeks_since_last,0.315,4.6,3,30284,17.5,0.732,,False
+6,items + avg_item_price + online_share + ladieswear_share + divided_share + days_before,0.348,3.7,2,13254,42.7,0.39,,False
+6,items + avg_item_price + online_share + ladieswear_share + weeks_since_last + days_before,0.283,6.6,5,36717,19.4,0.521,0.874,True
+6,items + avg_item_price + online_share + divided_share + weeks_since_last + days_before,0.288,5.3,4,34306,17.9,0.507,0.553,False
+6,items + avg_item_price + ladieswear_share + divided_share + weeks_since_last + days_before,0.281,5.3,0,0,,0.332,,False
+6,items + markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last,0.263,5.0,3,31558,15.5,0.979,0.853,True
+6,items + markdown_share + online_share + ladieswear_share + divided_share + days_before,0.339,4.7,2,20084,36.5,0.468,,False
+6,items + markdown_share + online_share + ladieswear_share + weeks_since_last + days_before,0.259,5.6,3,33326,8.1,0.727,0.807,True
+6,items + markdown_share + online_share + divided_share + weeks_since_last + days_before,0.259,5.3,3,31274,8.7,0.556,0.686,False
+6,items + markdown_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.256,4.2,0,0,,0.356,,False
+6,items + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.292,4.6,3,30263,17.4,0.731,,False
+6,avg_item_price + markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last,0.299,5.0,3,31444,14.1,0.939,0.897,True
+6,avg_item_price + markdown_share + online_share + ladieswear_share + divided_share + days_before,0.391,4.8,2,20326,36.6,0.518,,False
+6,avg_item_price + markdown_share + online_share + ladieswear_share + weeks_since_last + days_before,0.293,4.8,3,33563,7.5,0.739,,False
+6,avg_item_price + markdown_share + online_share + divided_share + weeks_since_last + days_before,0.311,5.4,3,34747,6.4,0.687,0.628,False
+6,avg_item_price + markdown_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.308,4.3,0,0,,0.432,,False
+6,avg_item_price + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.332,4.8,3,30569,17.2,0.738,,False
+6,markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.276,5.0,3,31426,14.6,0.948,0.912,True
+7,items + avg_item_price + markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last,0.256,5.1,3,31501,15.7,0.99,0.905,True
+7,items + avg_item_price + markdown_share + online_share + ladieswear_share + divided_share + days_before,0.329,4.7,2,20214,36.6,0.475,,False
+7,items + avg_item_price + markdown_share + online_share + ladieswear_share + weeks_since_last + days_before,0.253,5.5,3,33087,8.7,0.757,0.709,False
+7,items + avg_item_price + markdown_share + online_share + divided_share + weeks_since_last + days_before,0.248,5.3,3,31629,8.4,0.572,0.753,True
+7,items + avg_item_price + markdown_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.247,4.2,0,0,,0.356,,False
+7,items + avg_item_price + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.283,4.6,3,30291,17.5,0.732,,False
+7,items + markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.252,4.7,2,18347,16.4,0.644,,False
+7,avg_item_price + markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.268,5.0,3,31435,14.3,0.943,0.916,True
+8,items + avg_item_price + markdown_share + online_share + ladieswear_share + divided_share + weeks_since_last + days_before,0.234,5.1,3,31485,15.8,1.0,0.908,True

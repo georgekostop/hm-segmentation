@@ -1,0 +1,11 @@
+method,silhouette_reduced,silhouette_original,smallest_pct,kept_groups,mixing_pct,same_targets_as_today,stability,stability_measure
+none: the 8 prepared columns (today),0.234,0.234,5.1,3,15.8,1.0,0.908,bootstrap
+"PCA, 2 components (61% of the variance)",0.632,0.144,3.6,2,45.3,0.442,0.929,bootstrap
+"PCA, 3 components (75% of the variance)",0.383,0.2,3.9,4,24.5,0.717,0.877,bootstrap
+"PCA, 4 components (87% of the variance)",0.334,0.233,5.1,3,15.9,0.943,0.904,bootstrap
+"PCA, 5 components (92% of the variance)",0.288,0.233,5.1,3,16.6,0.964,0.903,bootstrap
+"PCA, 6 components (97% of the variance)",0.262,0.234,5.1,3,15.8,0.997,0.853,bootstrap
+"PCA, 7 components (99% of the variance)",0.239,0.234,5.1,3,15.7,0.996,0.897,bootstrap
+"UMAP, 2 dimensions",0.436,0.066,3.9,4,34.4,0.354,0.654,agreement between 3 runs (ARI)
+"UMAP, 5 dimensions",0.517,0.058,2.6,4,38.7,0.35,0.925,agreement between 3 runs (ARI)
+"t-SNE, 2 dimensions (15,000 customers)",0.4,0.16,8.5,3,38.4,0.417,1.0,agreement between 3 runs (ARI)

@@ -8,6 +8,10 @@
   table.small td:first-child { min-width: 190px; }
   .cap { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
   .box.ex-a .label::before { content: ""; }
+  table.tight { font-size: 13px; } table.tight th, table.tight td { padding: 5px 6px; }
+  .box.next { background: #f5f7fa; border-left: 5px solid var(--ink); padding: 10px 18px; }
+  .box.next .label { color: var(--ink); }
+  .box.next .label::before { content: "\2192  "; }
 </style>
 </head>
 <body>
@@ -69,6 +73,9 @@
   <li><strong>Describe the groups.</strong> Medians, shares, plain names.</li>
   <li><strong>Choose targets and test.</strong> Knock-outs, filters, control group, detectable lift.</li>
 </ol>
+<p>Each step hands one thing to the next: the goal (1) decides who is in the pool and which conditions a target must meet; the pool is described (2) and cleaned (3); the columns are chosen (4) and prepared (5); k-means splits the customers (6); the options are scored (7), checked and one is chosen (8); the groups are described (9); and the targets and the test follow (10). A box like the one at the end of each step says what it hands over. The funnel shows how the customers narrow down on the way:</p>
+<img class="fig" src="{{img:fig_funnel}}" alt="Customers left after each step, from 1,371,980 to 25,188">
+<p class="cap">Steps 1 and 3 narrow the pool; Steps 4 to 9 do not remove anyone, they split the pool into groups; Step 10 keeps the target groups, filters individual customers and leaves a 20% control group out of the mailing.</p>
 
 <!-- ============================================================ -->
 <h2 id="s1"><span class="step-num">1</span>Decide what you want</h2>
@@ -98,6 +105,8 @@
 <div class="box warn"><div class="label">Caution: an unusual year</div>
 <p>The 12 months end in September 2020, so they include the COVID-19 store closures. Some members are "rare" because stores were shut, not by habit. This is one more reason to require a customer history of more than 12 months, and to use a control group in Step 10 instead of comparing with last year.</p></div>
 
+<div class="box next"><div class="label">Leads to Step 2</div><p>Step 1 gives the pool, <strong>80,013</strong> ACTIVE, reachable club members with 1–2 purchase days in the last 12 months, and the conditions a target group must meet (still warm, usual price, one channel, large enough). Step 2 looks at what the data says about them.</p></div>
+
 <!-- ============================================================ -->
 <h2 id="s2"><span class="step-num">2</span>Understand the data</h2>
 <p>The guide's example has one row per customer. H&amp;M has <strong>three tables</strong>, linked by keys: <code>customers</code> (one row per customer), <code>transactions</code> (one row per item bought, linked by <code>customer_id</code>) and <code>articles</code> (one row per style and colour, linked by <code>article_id</code>). Facts such as how much someone buys, online or in store, and from which department are <strong>not columns yet</strong>. They are built from the transactions over the 12 months.</p>
@@ -118,6 +127,8 @@
 <tr><td><code>age</code></td><td>Age in years</td><td>Fact about the person</td></tr>
 </table></div>
 
+<div class="box next"><div class="label">Leads to Step 3</div><p>Step 2 gives one row per customer with <strong>13 candidate columns</strong>, built from three linked tables. Step 3 checks the rows behind them for errors before anything is computed from them.</p></div>
+
 <!-- ============================================================ -->
 <h2 id="s3"><span class="step-num">3</span>Clean the data</h2>
 <div class="box ex-a"><div class="label">Decision</div><p>Remove 124 customers: 88 whose newsletter columns contradict each other and 36 who bought more than 50 pieces on 1–2 days. Turn identical transaction rows into a quantity. Keep and flag the rest.</p></div>
@@ -134,9 +145,25 @@
 <tr><th>Customers left</th><th class="num">79,889</th><th>99.85% kept</th></tr>
 </table></div>
 
+<div class="box next"><div class="label">Leads to Step 4</div><p>Step 3 leaves <strong>79,889</strong> clean customers. Step 4 looks at the 13 columns and decides which may form the groups.</p></div>
+
 <!-- ============================================================ -->
 <h2 id="s4"><span class="step-num">4</span>Choose the columns</h2>
-<p>Every column gets one of four roles: <span class="role r-form">Form groups</span> <span class="role r-desc">Describe</span> <span class="role r-filter">Filter</span> <span class="role r-out">Leave out</span>. The guide's five rules decide which.</p>
+<p>Every column gets one of four roles: <span class="role r-form">Form groups</span> <span class="role r-desc">Describe</span> <span class="role r-filter">Filter</span> <span class="role r-out">Leave out</span>. The guide's five rules decide which. First, a look at what each candidate column contains.</p>
+<h3>What the 13 candidate columns look like</h3>
+<p>Descriptive statistics over the 79,889 customers kept in Step 3. The rules below are read from them.</p>
+<div style="overflow-x:auto"><table class="small tight">
+<tr><th>Column</th><th class="num">Missing</th><th class="num">Zeros</th><th class="num">Mean</th><th class="num">SD</th><th class="num">Min</th><th class="num">25%</th><th class="num">Median</th><th class="num">75%</th><th class="num">99%</th><th class="num">Max</th><th class="num">Skew</th></tr>
+{{DESC}}
+</table></div>
+<img class="fig" src="{{img:fig_histograms}}" alt="Histogram of each of the 13 candidate columns">
+<p class="cap">One histogram per column, in % of customers. Dashed line: the median. The axis stops at the 99th percentile.</p>
+<ul>
+<li><strong>Counts and prices lean to the right</strong> (skew 2.8–3.5): the median customer bought 3 pieces, 1% bought 23 or more. That is why Step 5 takes logarithms.</li>
+<li><strong>The shares pile up at 0 and 1:</strong> 61% bought nothing on sale, 33% nothing online and 56% nothing from Divided. Menswear (0 for 89%) and Kidswear (0 for 96%) barely vary at all, which is rule 4 below.</li>
+<li><strong>Weeks since the last purchase spread evenly over the year</strong> (median 22 weeks): warm and lapsing members are both common, so recency must help form the groups.</li>
+<li><strong>Age</strong> is the only column with missing values (211), and it only describes.</li>
+</ul>
 <div class="box ex-a"><div class="label">Decision</div>
 <table>
 <tr><th>Column</th><th>Role</th><th>Reason</th></tr>
@@ -156,7 +183,11 @@
 <li><strong>Rule 3:</strong> the strongest pairs are Ladieswear ~ Divided (−0.71) and items ~ product groups (0.70). Both are below 0.9, so neither pair is a copy. Product groups still only describe, because it measures basket size again with 9 values. Spend = items × price is left out, and so is Sport, since the five department shares add up to 1.</li>
 <li><strong>Rule 4:</strong> a column fails if its most common value is more than 19 times as common as the next and it has few distinct values. Menswear (0 for 89%, 38.7×) and Kidswear (0 for 96%, 137×) fail. Sale share (8.9×) and Divided (6.8×) pass.</li>
 <li><strong>Rule 5:</strong> 79,889 customers ÷ 8 columns = 9,986 per column, far above 100.</li>
-</ul></div>
+</ul>
+<img class="fig" src="{{img:fig_correlations}}" alt="Spearman correlation between every pair of the 13 candidate columns">
+<p class="cap">Rule 3 at a glance: blue pairs move in opposite directions, red pairs together. No pair reaches 0.9; the strongest are Ladieswear–Divided (−0.71) and pieces–product groups (0.70).</p></div>
+
+<div class="box next"><div class="label">Leads to Step 5</div><p><strong>8 columns</strong> form the groups. They are counts, prices and shares on very different scales, so Step 5 puts them on a fair footing.</p></div>
 
 <!-- ============================================================ -->
 <h2 id="s5"><span class="step-num">5</span>Prepare the columns</h2>
@@ -168,6 +199,28 @@
 {{PREPARE}}
 </table></div>
 
+<h3>Would another preparation, or removing unusual customers, change the groups?</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>Keep logs + 0-to-1 scaling, and keep every customer. Two checks, each judged like Step 8's: are the target groups kept, is every group stable, and how many sale hunters or lapsing members are mixed into the targets?</p></div>
+<div class="box ex-b"><div class="label">Evidence: other ways to scale</div>
+<table class="small">
+<tr><th>Preparation</th><th class="num">Silhouette</th><th class="num">Smallest</th><th class="num">Target groups</th><th class="num">Mixed in</th><th class="num">Same targets as today</th><th class="num">Stability</th></tr>
+{{SCALING}}
+</table>
+<p>z-score and robust scaling let the wide columns (weeks since last, days before) count for more than the shares. Their groups are less stable and no longer separate the targets (robust scaling keeps none). Ranks flatten the piles at 0 and 1 seen in Step 4 and lose the targets too. Without logs the groups are almost the same as today but less stable. <span class="muted">Stability here: weakest group over 20 bootstrap samples of 30,000, so compare these numbers with each other.</span></p></div>
+<div class="box ex-b"><div class="label">Evidence: multivariate outliers</div>
+<p>A customer can be ordinary in every column alone but unusual in the combination. Two standard detectors look for them on the 8 prepared columns: an <strong>Isolation Forest</strong> (customers that random splits isolate quickly) and the <strong>robust Mahalanobis distance</strong> (distance from the centre of the data, allowing for how the columns move together). Each flags its 1% most unusual customers.</p>
+<table class="small tight">
+<tr><th>Who</th><th class="num">Customers</th><th class="num">Pieces</th><th class="num">Price ×</th><th class="num">On sale</th><th class="num">Online</th><th class="num">Divided</th><th class="num">Weeks</th><th class="num">In targets</th></tr>
+{{OUTLIER_PROFILE}}
+</table>
+<table class="small">
+<tr><th>Groups found</th><th class="num">Customers</th><th class="num">Target groups</th><th class="num">Mixed in</th><th class="num">Same targets as today</th><th class="num">Same groups (ARI)</th><th class="num">Stability</th></tr>
+{{OUTLIERS}}
+</table>
+<p>The unusual customers are mostly people who bought one cheap piece, almost all on sale, months ago. They are already in the sale-hunting and lapsing groups and <strong>none is in a target group</strong>. Without them, k-means finds practically the same groups (ARI 0.97–0.98). The log scaling has already tamed the extremes, so nobody needs to be removed.</p></div>
+
+<div class="box next"><div class="label">Leads to Step 6</div><p>8 columns, each between 0 and 1, and none dominating by accident. Step 6 lets k-means split the customers into 2 to 10 groups.</p></div>
+
 <!-- ============================================================ -->
 <h2 id="s6"><span class="step-num">6</span>Find the groups</h2>
 <div class="box ex-a"><div class="label">Decision</div><p>k-means for 2 to 10 groups, 50 random starts each, keeping the start with the smallest total distance. Groups are numbered by size (1 = largest).</p></div>
@@ -177,6 +230,8 @@
 <tr><th class="num">Groups</th><th>Customers per group</th></tr>
 {{SIZES}}
 </table></div>
+
+<div class="box next"><div class="label">Leads to Step 7</div><p><strong>Nine options</strong>, one for each number of groups from 2 to 10. Step 7 scores them and crosses off the ones that cannot be used.</p></div>
 
 <!-- ============================================================ -->
 <h2 id="s7"><span class="step-num">7</span>List the options</h2>
@@ -190,6 +245,17 @@
 </table></div>
 <div class="box warn"><div class="label">What a weak silhouette means here</div>
 <p>All silhouettes are between 0.24 and 0.31. The first version scored 0.80, but only because its columns took a few exact values (1 or 2 days, shares of exactly 0), so customers sat on top of each other. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
+
+<h3>Do other scores agree on a number of groups?</h3>
+<img class="fig" src="{{img:fig_indices}}" alt="Elbow, silhouette, Calinski-Harabasz and Davies-Bouldin for 2 to 10 groups">
+<p>Three more common scores, and one Bayesian method, for the same options:</p>
+<ul>
+<li>The <strong>elbow</strong> (total distance to the centres) bends at {{IDX_ELBOW}} groups. The silhouette prefers {{IDX_SIL}} groups and <strong>Calinski-Harabasz</strong> (spread between groups ÷ spread within) {{IDX_CH}}. <strong>Davies-Bouldin</strong> (overlap with the most similar group) prefers {{IDX_DB}}.</li>
+<li>A <strong>Bayesian Gaussian mixture</strong> starts with 10 groups and, through its prior, empties the ones the data do not need. Here it keeps <strong>{{BGM_KEPT}}</strong> in every run: it finds no number at which the data stop asking for more.</li>
+</ul>
+<p>The scores do not agree, and none sees a natural number of groups. This is what a smooth spread looks like. So the number cannot come from a score: Step 8 chooses it from the goal, among the options that are stable.</p>
+
+<div class="box next"><div class="label">Leads to Step 8</div><p><strong>Seven options</strong> remain: 2 to 7 and 9 groups. Step 8 checks that their groups come back in new samples, and chooses among them by the goal.</p></div>
 
 {{STEP8_10}}
 
@@ -270,14 +336,14 @@
 <tr><td>1</td><td><code>step01_decide.py</code></td><td><code>outputs/steps1-3/pool.csv</code>, <code>funnel.csv</code></td></tr>
 <tr><td>2</td><td><code>step02_understand.py</code></td><td><code>outputs/steps1-3/data_dictionary.csv</code></td></tr>
 <tr><td>3</td><td><code>step03_clean.py</code></td><td><code>outputs/steps1-3/pool_clean.csv</code>, <code>cleaning_log.csv</code></td></tr>
-<tr><td>4</td><td><code>step04a_build_columns.py</code>, <code>step04b_choose_columns.py</code></td><td><code>candidates.parquet</code>, <code>outputs/steps4-10/column_roles.csv</code>, <code>rule_evidence.csv</code></td></tr>
+<tr><td>4</td><td><code>step04a_build_columns.py</code>, <code>step04b_describe_columns.py</code>, <code>step04c_choose_columns.py</code></td><td><code>candidates.parquet</code>, <code>outputs/steps4-10/column_roles.csv</code>, <code>rule_evidence.csv</code></td></tr>
 <tr><td>5</td><td><code>step05_prepare.py</code></td><td><code>features_prepared.parquet</code>, <code>prepare_report.csv</code></td></tr>
 <tr><td>6</td><td><code>step06_kmeans.py</code></td><td><code>kmeans_labels.parquet</code>, <code>kmeans_centres.csv</code></td></tr>
-<tr><td>7</td><td><code>step07_options.py</code></td><td><code>options.csv</code></td></tr>
-<tr><td>8</td><td><code>step08a_stability.py</code>, <code>step08b_centres.py</code></td><td><code>stability_groups.csv</code>, <code>centres_original_units.csv</code></td></tr>
-<tr><td>9</td><td><code>step09_describe.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code></td></tr>
-<tr><td>10</td><td><code>step10a_baseline_2019.py</code>, <code>step10b_targets.py</code></td><td><code>baseline_2019.csv</code>, <code>campaign_list.csv</code>, <code>detectable_lift.csv</code></td></tr>
-<tr><td>Check</td><td><code>check_synthetic.py</code>, <code>tests/test_pipeline.py</code></td><td><code>synth_fidelity.csv</code>, <code>synth_segmentation.csv</code>, <code>synth_groups.csv</code>, <code>synth_planted.csv</code></td></tr>
+<tr><td>7</td><td><code>step07_options.py</code>, <code>step07b_indices.py</code></td><td><code>options.csv</code>, <code>indices.csv</code>, <code>bayes_mixture.csv</code></td></tr>
+<tr><td>8</td><td><code>step08a_stability.py</code>, <code>step08b_centres.py</code>, <code>step08c_alternatives.py</code></td><td><code>stability_groups.csv</code>, <code>centres_original_units.csv</code>, <code>alternatives_columns.csv</code>, <code>alternatives_dr.csv</code></td></tr>
+<tr><td>9</td><td><code>step09_describe.py</code>, <code>step09b_maps.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code>, <code>fig_maps.png</code></td></tr>
+<tr><td>10</td><td><code>step10a_baseline_2019.py</code>, <code>step10b_targets.py</code>, <code>step10c_test_design.py</code></td><td><code>baseline_2019.csv</code>, <code>campaign_list.csv</code>, <code>detectable_lift.csv</code>, <code>bayes_test.csv</code></td></tr>
+<tr><td>Check</td><td><code>check_preparation.py</code>, <code>check_synthetic.py</code>, <code>tests/test_pipeline.py</code></td><td><code>synth_fidelity.csv</code>, <code>synth_segmentation.csv</code>, <code>synth_groups.csv</code>, <code>synth_planted.csv</code></td></tr>
 <tr><td>Report</td><td><code>report_figures.py</code>, <code>build_report.py</code></td><td><code>segmentation_report.html</code></td></tr>
 </table>
 <p class="muted">The analyst's decisions are kept as small files next to the results they depend on: <code>k_chosen.txt</code> (Step 8), <code>names.csv</code> (Step 9) and <code>decisions.csv</code> (Step 10), in <code>outputs/steps4-10/</code>.</p>

@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,6 +119,90 @@ tpl = tpl.replace("{{SYN_PLANT}}", "\n".join(
     f'<tr><td>{e(i)}</td><td class="num">{x.ari_vs_true_group:.2f}</td><td class="num">{x.ceiling_ari_knowing_recipe:.2f}</td>'
     f'<td class="num">{x.ceiling_correct_pct:.0f}%</td><td class="num">{x.true_groups_found:.1f} / {x.ceiling_groups_found:.0f}</td></tr>' for i, x in pl.iterrows()))
 
+
+# ---- Step 4: descriptive statistics of the 13 candidate columns (step04b_describe_columns.py)
+def num(v):
+    if pd.isna(v):
+        return ""
+    if float(v).is_integer() and abs(v) >= 1:
+        return f"{v:,.0f}"
+    return f"{v:.3g}" if abs(v) < 10 else f"{v:,.1f}"
+
+
+ds = pd.read_csv(D / "describe_columns.csv")
+tpl = tpl.replace("{{DESC}}", "\n".join(
+    f'<tr><td><code>{e(x.column)}</code></td><td class="num">{int(x.missing):,}</td><td class="num">{x.zero_pct:.0f}%</td>'
+    + "".join(f'<td class="num">{num(getattr(x, c))}</td>' for c in ["mean", "sd", "min", "p25", "median", "p75", "p99", "max"])
+    + f'<td class="num">{x.skew:.1f}</td></tr>' for x in ds.itertuples()))
+
+# ---- Step 8 check: fewer columns, dimension reduction (step08c_alternatives.py)
+frag = ROOT / "src" / "report" / "alternatives.html"
+tpl = tpl.replace("{{ALTERNATIVES}}", frag.read_text(encoding="utf-8") if frag.exists() else "")
+ac = pd.read_csv(D / "alternatives_columns.csv")
+serves = (ac.kept_groups >= 3) & (ac.smallest_pct >= 5)
+today = ac.n_columns == ac.n_columns.max()
+ac["verdict"] = np.where(today, "today", np.where(ac.passes_all, "passes",
+                         np.where(serves, "unstable", "no target groups")))
+pick = pd.concat([ac.loc[ac[~today].groupby("n_columns").silhouette.idxmax()],
+                  ac[ac.passes_all & ~today].sort_values("mixing_pct").head(5), ac[today]]).drop_duplicates("columns")
+pick = pick.sort_values(["verdict", "n_columns"], key=lambda c: c.map({"today": 0, "passes": 1,
+                        "unstable": 2, "no target groups": 3}) if c.name == "verdict" else c)
+fmt = lambda v, f: "" if pd.isna(v) else f.format(v)
+tpl = tpl.replace("{{ALT_COMBOS}}", "\n".join(
+    f'<tr{" class=\"pick\"" if r.verdict == "today" else ""}><td>{e(r.columns.replace("_share", "").replace("_", " "))}</td>'
+    f'<td class="num">{r.n_columns}</td><td class="num">{r.silhouette:.2f}</td><td class="num">{r.smallest_pct:.1f}%</td>'
+    f'<td class="num">{r.kept_groups}</td><td class="num">{fmt(r.mixing_pct, "{:.0f}%")}</td><td class="num">{fmt(r.stability, "{:.2f}")}</td>'
+    f'<td>{e(r.verdict)}</td></tr>' for r in pick.itertuples()))
+tpl = tpl.replace("{{ALT_N}}", f"{len(ac)}").replace("{{ALT_PASS}}", f"{int((ac.passes_all & ~today).sum())}") \
+         .replace("{{ALT_SERVE}}", f"{int((serves & ~today).sum())}") \
+         .replace("{{ALT_HIGHER}}", f"{int((ac.silhouette > ac[today].silhouette.iloc[0]).sum())}")
+best = ac[ac.passes_all & ~today].sort_values("mixing_pct").iloc[0]
+now = ac[today].iloc[0]
+tpl = tpl.replace("{{ALT_BEST_N}}", f"{best.n_columns}").replace("{{ALT_BEST_COLS}}", e(best.columns)) \
+         .replace("{{ALT_BEST_MIX}}", f"{best.mixing_pct:.0f}").replace("{{ALT_TODAY_MIX}}", f"{now.mixing_pct:.0f}") \
+         .replace("{{ALT_BEST_CAMP}}", f"{best.campaign:,}").replace("{{ALT_TODAY_CAMP}}", f"{now.campaign:,}")
+dr = pd.read_csv(D / "alternatives_dr.csv")
+tpl = tpl.replace("{{ALT_DR}}", "\n".join(
+    f'<tr{" class=\"pick\"" if r.method.startswith("none") else ""}><td>{e(r.method)}</td><td class="num">{r.silhouette_reduced:.2f}</td>'
+    f'<td class="num">{r.silhouette_original:.2f}</td><td class="num">{r.smallest_pct:.1f}%</td><td class="num">{r.kept_groups}</td>'
+    f'<td class="num">{fmt(r.mixing_pct, "{:.0f}%")}</td><td class="num">{r.same_targets_as_today:.2f}</td>'
+    f'<td class="num">{r.stability:.2f}</td><td>{e(r.stability_measure)}</td></tr>' for r in dr.itertuples()))
+
+
+# ---- Step 5 check: other scalings and multivariate outliers (check_preparation.py)
+sc = pd.read_csv(D / "check_scaling.csv")
+tpl = tpl.replace("{{SCALING}}", "\n".join(
+    f'<tr{" class=\"pick\"" if r.variant.startswith("today") else ""}><td>{e(r.variant)}</td><td class="num">{r.silhouette:.2f}</td>'
+    f'<td class="num">{r.smallest_pct:.1f}%</td><td class="num">{r.kept_groups}</td><td class="num">{r.mixing_pct:.0f}%</td>'
+    f'<td class="num">{r.same_targets_as_today:.2f}</td><td class="num">{r.stability:.2f}</td></tr>' for r in sc.itertuples()))
+op = pd.read_csv(D / "check_outlier_profile.csv")
+tpl = tpl.replace("{{OUTLIER_PROFILE}}", "\n".join(
+    f'<tr><td>{e(r.who)}</td><td class="num">{r.customers:,}</td><td class="num">{r.pieces_median:.0f}</td>'
+    f'<td class="num">{r.price_x_median:.2f}</td><td class="num">{r.on_sale_pct:.0f}%</td><td class="num">{r.online_pct:.0f}%</td>'
+    f'<td class="num">{r.divided_pct:.0f}%</td><td class="num">{r.weeks_median:.0f}</td><td class="num">{r.in_target_groups_pct:.0f}%</td></tr>'
+    for r in op.itertuples()))
+oc = pd.read_csv(D / "check_outliers.csv")
+tpl = tpl.replace("{{OUTLIERS}}", "\n".join(
+    f'<tr{" class=\"pick\"" if r.variant.startswith("today") else ""}><td>{e(r.variant)}</td><td class="num">{r.customers:,}</td>'
+    f'<td class="num">{r.kept_groups}</td><td class="num">{r.mixing_pct:.0f}%</td><td class="num">{r.same_targets_as_today:.2f}</td>'
+    f'<td class="num">{fmt(r.same_groups_ARI, "{:.2f}")}</td><td class="num">{r.stability:.2f}</td></tr>' for r in oc.itertuples()))
+
+# ---- Step 7: other scores and the Bayesian mixture (step07b_indices.py)
+ix = pd.read_csv(D / "indices.csv")
+bm = pd.read_csv(D / "bayes_mixture.csv")
+kept = sorted(bm.groups_kept.unique())
+tpl = tpl.replace("{{IDX_ELBOW}}", f"{ix.groups[ix.elbow].iloc[0]}").replace("{{IDX_SIL}}", f"{ix.groups[ix.silhouette.idxmax()]}") \
+         .replace("{{IDX_CH}}", f"{ix.groups[ix.calinski_harabasz.idxmax()]}").replace("{{IDX_DB}}", f"{ix.groups[ix.davies_bouldin.idxmin()]}") \
+         .replace("{{BGM_KEPT}}", " or ".join(f"all {k}" if k == 10 else str(k) for k in kept))
+
+# ---- Step 10: the Bayesian reading of the test, simulated (step10c_test_design.py)
+bt = pd.read_csv(D / "bayes_test.csv")
+rows = []
+for (g, arm), d in bt.groupby(["group", "arm"], sort=False):
+    v = d.set_index("true_lift_pp").says_works_pct
+    rows.append(f'<tr><td>{g}: {e(arm)}</td>' + "".join(f'<td class="num">{v.get(x, float("nan")):.0f}%</td>' for x in (0, 1, 2, 3, 5))
+                + f'<td class="num">{d.interval_width_pp.median():.1f} points</td></tr>')
+tpl = tpl.replace("{{BAYES}}", "\n".join(rows))
 
 def embed(m):
     f = D / f"{m.group(1)}.png"

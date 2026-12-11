@@ -1,0 +1,31 @@
+<h3>Could fewer columns, or dimension reduction, do better?</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>Check the chosen option against two alternatives, with the same 9 groups. <strong>(a) Fewer columns:</strong> every combination of the 8 forming columns, {{ALT_N}} in all. <strong>(b) Dimension reduction</strong> before k-means: PCA, UMAP and t-SNE. Judge each by the goal, not by the silhouette alone: does it keep the target groups (Step 10's knock-outs), is every group stable, and how many sale hunters or lapsing members get mixed into the target groups (Step 1 says they must not be)?</p></div>
+<div class="box note"><div class="label">Why</div><p>Fewer columns or fewer dimensions almost always raise the silhouette, because distances in fewer dimensions separate more easily. So a higher silhouette alone says nothing about better groups for the campaign. The question is whether an alternative also serves the goal better.</p></div>
+<div class="box ex-b"><div class="label">Evidence: every combination of columns</div>
+<img class="fig" src="{{img:fig_combinations}}" alt="Silhouette and mixing for every combination of the 8 columns">
+<ul>
+<li><strong>{{ALT_HIGHER}} of the {{ALT_N}} combinations have a higher silhouette than today's</strong>, and the fewer the columns, the higher it is (one column: 0.96). Most of them do not give the target customers groups of their own: only {{ALT_SERVE}} keep three or more target groups, each at least 5% of the pool.</li>
+<li><strong>{{ALT_PASS}} other combinations also pass every check</strong> (target groups kept, smallest group at least 5%, every group stable at 0.75 or more). The one that mixes in the fewest sale hunters and lapsing members uses {{ALT_BEST_N}} columns (<code>{{ALT_BEST_COLS}}</code>): {{ALT_BEST_MIX}}% of its target-group members are sale hunters or lapsing, against {{ALT_TODAY_MIX}}% today, and its campaign has {{ALT_BEST_CAMP}} customers against {{ALT_TODAY_CAMP}}.</li>
+</ul>
+<table class="small tight">
+<tr><th>Columns that form the groups</th><th class="num">n</th><th class="num">Silhouette</th><th class="num">Smallest</th><th class="num">Target groups</th><th class="num">Mixed in</th><th class="num">Stability</th><th>Verdict</th></tr>
+{{ALT_COMBOS}}
+</table>
+<p class="muted">The best silhouette for each number of columns, the five combinations that pass every check with the least mixing, and today. Stability: weakest group over 20 bootstrap samples of 30,000 (lighter than the 100 above, so compare these numbers with each other). "Mixed in": % of the kept groups' members who are sale hunters (half or more on sale) or lapsing (last bought over 26 weeks ago).</p></div>
+<div class="box ex-b"><div class="label">Evidence: dimension reduction</div>
+<table class="small tight">
+<tr><th>Before k-means</th><th class="num">Silhouette, reduced space</th><th class="num">Silhouette, the 8 columns</th><th class="num">Smallest</th><th class="num">Target groups</th><th class="num">Mixed in</th><th class="num">Same targets as today</th><th class="num">Stability</th><th>Stability measured as</th></tr>
+{{ALT_DR}}
+</table>
+<ul>
+<li><strong>PCA with 4 or more components</strong> keeps 87% or more of the spread and finds the same groups as today (0.94–1.00): nothing gained.</li>
+<li><strong>PCA with 2–3 components, UMAP and t-SNE</strong> score higher in their own space, but measured on the 8 real columns their groups are <em>less</em> separated than today's, and they keep fewer of today's targets. UMAP and t-SNE pull nearby customers into tight clouds, so their score is made by the method. t-SNE also cannot place a new customer, and UMAP in 2 dimensions changes from run to run.</li>
+</ul></div>
+<div class="box warn"><div class="label">Why the 8 columns stay</div>
+<p>Today's 8 columns pass every check, and dimension reduction does not beat them. A few smaller combinations do mix fewer sale hunters and lapsing members into the targets. They are not adopted, for three reasons:</p>
+<ol>
+<li><strong>The guide chooses columns from the goal, not by trying every combination.</strong> Picking the combination that scores best on this data risks fitting this sample rather than the customers: the winner may not win again next year.</li>
+<li><strong>The columns those combinations drop carry the message.</strong> Price level, basket size and the Divided share decide what the campaign shows each group (Step 10).</li>
+<li><strong>Step 10 removes the mixed-in customers one by one anyway.</strong> Its filters drop sale hunters and lapsing members from the target groups, so the campaign lists differ by only a few thousand customers.</li>
+</ol>
+<p>If the next run (Step 10, Repeat) finds the same smaller combination winning again, that is the time to switch.</p></div>

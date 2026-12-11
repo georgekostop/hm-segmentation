@@ -33,6 +33,10 @@
 <p>9 is the fewest groups where the answer is yes, and 10 is not allowed. So <strong>9 groups</strong>.</p></div>
 <div class="box warn"><div class="label">Caution</div><p>With 9 groups the silhouette is 0.24, just inside the guide's "no real structure" band. The groups are stable (every overlap ≥ 0.97) but they are <strong>divisions of a smooth spread</strong>, not separate kinds of customer. A customer a few weeks either side of a border could fall in the next group. That is why Step 10 still applies customer-level filters.</p></div>
 
+{{ALTERNATIVES}}
+
+<div class="box next"><div class="label">Leads to Step 9</div><p><strong>9 stable groups</strong>, chosen because the target customers have groups of their own. Step 9 describes and names them.</p></div>
+
 <!-- ============================================================ -->
 <h2 id="s9"><span class="step-num">9</span>Describe the groups</h2>
 <div class="box ex-a"><div class="label">Decision</div><p>Profile each group with <strong>medians</strong> for amounts and <strong>shares of customers</strong> for yes/no facts, including the describe-only columns from Step 4. Name each group by what its members do.</p></div>
@@ -46,6 +50,19 @@
 </table></div>
 <p>Three things stand out. <strong>Lapsing groups</strong> (4, 5) bought fewer pieces, almost all over 36 weeks ago, and this was their only visit for most (only 29–31% have 2 purchase days). The <strong>mixed-wardrobe</strong> group (2) buys for more than one person: 13% Menswear and 4% Kids, far above the pool. Menswear and Kids show up here even though they did not form groups. The <strong>Divided</strong> groups (6, 7) are the youngest (median age 29–30) and sit right on the 26-week line: half warm, half lapsing.</p>
 <p class="muted">Top product types: group 1 dresses, trousers, bikini tops and swimwear (summer buyers); groups 4 and 5 sweaters (last bought in autumn/winter); group 7 trousers 27%.</p></div>
+
+<img class="fig" src="{{img:fig_profiles}}" alt="Heatmap of the 9 groups' profiles">
+<p class="cap">The same profiles at a glance. The targets (★) share recent purchases (9–18 weeks), usual prices (7–12% on sale) and one channel. The groups around them differ in one clear way each: lapsing (4, 5), Divided (6, 7) or sale hunting (8, 9).</p>
+
+<h3>Seeing the groups: three maps</h3>
+<p>The groups live in 8 dimensions, one per prepared column, so they cannot be drawn as they are. <strong>Dimension reduction</strong> squeezes the 8 columns into 2 so the groups can be looked at. It is used here only to <em>look</em>: Step 8 showed that forming the groups on reduced data is not better. The three methods squeeze in different ways, so the same groups look different on each map:</p>
+<img class="fig" src="{{img:fig_maps}}" alt="The 9 groups on PCA, UMAP and t-SNE maps, target groups coloured">
+<ul>
+<li><strong>PCA</strong> keeps the two directions with the most spread (61% of it). Distances stay honest, so the groups touch and overlap: this is the smooth spread behind the weak silhouette (Step 7). The three targets still sit in their own regions: the two online targets (blue, orange) along the upper-right edge, store Ladieswear (green) along the upper-left edge; the gray groups fill the middle and the bottom.</li>
+<li><strong>UMAP</strong> and <strong>t-SNE</strong> keep who is near whom, so each group looks like its own cloud. The gaps between clouds are made by the method, not found in the data. These two maps show that the target groups are compact (near neighbours share a group); they do not show that the groups are far apart.</li>
+</ul>
+
+<div class="box next"><div class="label">Leads to Step 10</div><p>Nine named groups with profiles. Step 10 keeps the groups that meet the Step 1 conditions, filters individual customers, and designs the test.</p></div>
 
 <!-- ============================================================ -->
 <h2 id="s10"><span class="step-num">10</span>Choose targets and test</h2>
@@ -85,7 +102,21 @@
 <tr><th>Group</th><th>Arm</th><th class="num">Contacted</th><th class="num">Control</th><th class="num">Baseline</th><th class="num">Detectable lift</th></tr>
 {{MDE}}
 </table>
+<img class="fig" src="{{img:fig_power}}" alt="Smallest detectable lift against the number of customers in a group">
+<p class="cap">The detectable lift falls quickly up to about 5,000 customers per group and slowly after that. The three target groups sit where a lift of 2.5–3.2 points can be seen; much smaller groups could only see large lifts.</p>
 <p>Each group alone can detect a lift of about 2.5–3.2 percentage points (for example 20% → 23%). All groups together can detect 1.6 points. Fewer than about 1,000 customers per group (800 contacted, 200 control) could only detect lifts above about 9 points, which is why Step 7 used a size limit.</p></div>
+
+
+<h3>Reading the test the Bayesian way</h3>
+<div class="box ex-a"><div class="label">Decision</div><p>Besides the usual test, read the result as a <strong>probability</strong>. Each arm's chance of buying again gets a Beta distribution. The prior is centred on the group's 2019 rate and is worth 100 customers, so the test's thousands of customers decide. Report P(the arm beats control) and a 95% credible interval of the lift. Call the arm "works" if that probability is above 95%.</p></div>
+<div class="box note"><div class="label">Why</div><p>"92% likely that the offer raises repeat buying, by 0.4 to 4.0 points" is easier to act on than "p = 0.03". The 2019 baseline is real prior knowledge, so it belongs in the analysis. Its small weight keeps it from deciding the answer.</p></div>
+<div class="box ex-b"><div class="label">Evidence: the test simulated 400 times at the planned sizes</div>
+<img class="fig" src="{{img:fig_bayes}}" alt="An example posterior of the lift, and how often the test says 'works' for each true lift">
+<table class="small tight">
+<tr><th>Group, arm</th><th class="num">True lift 0 (false alarm)</th><th class="num">+1 point</th><th class="num">+2 points</th><th class="num">+3 points</th><th class="num">+5 points</th><th class="num">95% interval width</th></tr>
+{{BAYES}}
+</table>
+<p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 85–96% of tests, at +2 points in about 55–70%. This matches the detectable lift above: the test is built for effects of about 3 points.</p></div>
 
 <h3>Was grouping needed here?</h3>
 <div class="box note"><div class="label">Plain rules vs groups</div>

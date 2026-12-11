@@ -1,0 +1,4 @@
+who,customers,pieces_median,price_x_median,on_sale_pct,online_pct,ladieswear_pct,divided_pct,weeks_median,days_before_median,in_target_groups_pct
+all customers,79889,3.0,1.0,19,62,66,22,21.7,2.0,48
+Isolation Forest outliers,799,1.0,0.46,92,33,7,82,36.9,4.0,0
+Mahalanobis outliers,799,1.0,0.53,100,64,55,35,38.4,4.0,0
