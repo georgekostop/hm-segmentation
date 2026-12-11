@@ -4,13 +4,15 @@ The real reference date (2020-09-22) is the last day of the data, so what custom
 go back 8 weeks and pretend "today" is 2020-07-28:
   1. the data is cut at 2020-07-28 (nothing after it is visible);
   2. Steps 1, 3, 4, 5 and 6 run unchanged on the cut data (same rules, same cleaning, same columns);
-  3. those customers are placed in TODAY's 9 groups (today's logs, min/max and centres) and the Step 10 filters
-     are applied, which gives the campaign list as it would have looked that day;
+  3. k-means (K groups, 50 starts) is fitted ONLY on those customers, as Step 6 does. Each of its groups is matched
+     one-to-one to today's group with the nearest centre, so it gets that group's name and Step 10 decision; the
+     Step 10 filters are applied, which gives the campaign list as it would have looked that day. Nothing fitted
+     after 2020-07-28 decides who is in which group;
   4. the hidden 8 weeks (2020-07-29 .. 2020-09-22) are opened: who really bought again, by group?
 No campaign ran in those weeks, so this measures what customers did BY THEMSELVES (the baseline), not the effect
 of a campaign; only the test in Step 10 can measure that.
-Also: k-means refitted on the backtest customers, compared with today's model (do the same groups come back?),
-and the timing of purchases (season, weekends, spring 2020 closures, gap between the two days).
+Also: today's model placed on the same customers, compared with the refit (do the same groups come back?), and the
+timing of purchases (season, weekends, spring 2020 closures, gap between the two days).
 
 Output: outputs/steps4-10/backtest_outcome.csv, backtest_stability.csv, backtest_timing.csv, timing_profile.csv
 """
@@ -84,6 +86,9 @@ r_, c_ = linear_sum_assignment(dist)
 jac = [((group == i + 1) & (lab_bt == j + 1)).sum() / ((group == i + 1) | (lab_bt == j + 1)).sum() for i, j in zip(r_, c_)]
 ari = adjusted_rand_score(group, lab_bt)
 both = len(f_bt.index.intersection(f_now.index))
+group_bt = np.zeros(len(lab_bt), int)              # the cutoff-only groups, named after today's matched group
+for i, j in zip(r_, c_):
+    group_bt[lab_bt == j + 1] = i + 1
 stab = pd.DataFrame(dict(group=np.arange(1, K + 1), name=names.values, jaccard_refit_vs_today=np.round(jac, 3)))
 stab.attrs = {}
 pd.concat([stab, pd.DataFrame([dict(group=0, name=f"ARI refit vs today's model; customers {len(f_bt)}; also in today's pool {both}",
@@ -96,7 +101,7 @@ con = duckdb.connect()
 con.register("ids", pd.DataFrame({"customer_id": f_bt.index}))
 o = con.execute(f"""SELECT customer_id, count(DISTINCT t_dat) days8 FROM '{MERGED}' JOIN ids USING (customer_id)
                     WHERE t_dat > TIMESTAMP '{REF}' AND t_dat <= TIMESTAMP '{HORIZON}' GROUP BY 1""").df().set_index("customer_id")
-df = f_bt.assign(group=group, days8=o.days8.reindex(f_bt.index).fillna(0).to_numpy())
+df = f_bt.assign(group=group_bt, days8=o.days8.reindex(f_bt.index).fillna(0).to_numpy())
 df["bought"] = (df.days8 > 0).astype(int)
 online = dec.loc[df.group, "channel"].to_numpy() == "online"
 df["kept_group"] = dec.loc[df.group, "decision"].eq("keep").to_numpy()

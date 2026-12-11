@@ -3,6 +3,8 @@
     python run_all.py              # everything (about 100 minutes; Step 0 ~10 min, Step 8 ~45 min, checks ~30 min)
     python run_all.py --from 4     # start from a later step (earlier outputs must exist)
     python run_all.py --only 10    # run a single step
+    python run_all.py --quick      # the ten steps only (about 40 minutes): skips the appendix checks and reuses
+                                   # their results already in outputs/ (A1-A4, A7 of the report)
 
 Needs the three Kaggle files in data/ (see data/README.md). Results go to outputs/, the report to
 segmentation_report.html.
@@ -41,13 +43,21 @@ STEPS = [
 ]
 
 
+# appendix checks: skipped by --quick (their results are already in outputs/)
+APPENDIX_ONLY = {"step07b_indices.py", "step08c_alternatives.py", "step09b_maps.py", "check_preparation.py", "check_synthetic.py"}
+
+
 def main():
     args = sys.argv[1:]
     start = int(args[args.index("--from") + 1]) if "--from" in args else 0
     only = int(args[args.index("--only") + 1]) if "--only" in args else None
+    quick = "--quick" in args
     t0 = time.time()
     for num, script, title in STEPS:
         if (only is not None and num != only) or num < start:
+            continue
+        if quick and script in APPENDIX_ONLY:
+            print(f"(--quick) skipping src/{script}: its results in outputs/ are reused", flush=True)
             continue
         print(f"\n{'=' * 90}\nSTEP {num}: {title}  [src/{script}]\n{'=' * 90}", flush=True)
         t = time.time()

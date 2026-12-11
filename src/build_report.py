@@ -17,6 +17,7 @@ tpl = (ROOT / "src" / "report" / "template.html").read_text(encoding="utf-8")
 style = (ROOT / "src" / "report" / "guide_style.css").read_text(encoding="utf-8").rstrip()  # the course guide's look
 tpl = tpl.replace("{{STYLE}}", style)
 tpl = tpl.replace("{{STEP8_10}}", (ROOT / "src" / "report" / "steps8_10.html").read_text(encoding="utf-8"))
+tpl = tpl.replace("{{APPENDIX}}", (ROOT / "src" / "report" / "appendix.html").read_text(encoding="utf-8"))
 e = html.escape
 ROLECLS = {"form": ("r-form", "Form groups"), "describe": ("r-desc", "Describe"), "filter": ("r-filter", "Filter"),
            "leave out": ("r-out", "Leave out")}
@@ -139,7 +140,7 @@ tpl = tpl.replace("{{BT_OUTCOME}}", "\n".join(
     for x in bo[bo.kind.isin(["group", "list"])].itertuples()))
 bs = pd.read_csv(D / "backtest_stability.csv")
 bj = bs[bs.group > 0].jaccard_refit_vs_today
-tpl = tpl.replace("{{BT_STAB}}", f"The same groups also come back that day: k-means refitted on the 28 July customers agrees with today's model "
+tpl = tpl.replace("{{BT_STAB}}", f"The same groups come back that day: on the 28 July customers, k-means fitted on their own data agrees with today's model "
                   f"(adjusted Rand {bs[bs.group == 0].jaccard_refit_vs_today.iloc[0]:.2f}; each group {bj.min():.2f}–{bj.max():.2f} Jaccard). "
                   f"79% of the 28 July customers are also in today's pool, so this is not a fully independent check.")
 tp = pd.read_csv(D / "timing_profile.csv")

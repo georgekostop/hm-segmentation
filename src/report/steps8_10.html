@@ -11,7 +11,7 @@
 <tr><th class="num">Groups</th><th class="num">Weakest group's overlap</th><th>All groups</th><th>Stable?</th></tr>
 {{STAB}}
 </table>
-<p><strong>Every option is stable.</strong> The weakest group of any option still comes back with an overlap of 0.92. So stability does not decide, and the choice comes from the goal.</p></div>
+<p><strong>Every option is stable.</strong> The weakest group of any option still comes back with an overlap of 0.90 (6 groups); with 9 groups it is 0.97. So stability does not decide, and the choice comes from the goal.</p></div>
 
 <h3>Choose</h3>
 <div class="box ex-a"><div class="label">Decision</div><p><strong>9 groups.</strong></p></div>
@@ -30,10 +30,11 @@
 <tr class="pick"><td class="num">9</td><td>• Online Ladieswear: <strong>recent, 13 weeks</strong> (15,359) and <strong>lapsing, 41 weeks</strong> (8,986)<br>• Store Ladieswear: <strong>recent, 9 weeks</strong> (9,824) and <strong>lapsing, 40 weeks</strong> (8,215)<br>• Online mixed wardrobe, 20 weeks (12,860)<br>• Store Divided (7,864) • Online Divided (6,530)<br>• Online sale hunters, 77% sale (6,190) • Store sale hunters, 83% sale (4,061)</td><td><strong>Yes.</strong> In both channels the warm, usual-price shoppers have groups of their own, apart from the lapsing ones and from the sale hunters.</td></tr>
 <tr><td class="num">10</td><td colspan="2" class="muted">Crossed off in Step 7 (smallest group 4.5%).</td></tr>
 </table>
-<p>9 is the fewest groups where the answer is yes, and 10 is not allowed. So <strong>9 groups</strong>.</p></div>
+<p>9 is the fewest groups where the answer is yes, and 10 is not allowed. So <strong>9 groups</strong>.</p>
+<p>The 5% limit is close for 8 groups (4.98%) and 10 (4.5%), but it does not decide the choice. With 8 groups the online Ladieswear shoppers form one group whose typical member bought 23 weeks ago: recent and lapsing members together, so 8 fails the goal anyway. And if 10 were allowed, 9 would still be the fewest that works.</p></div>
 <div class="box warn"><div class="label">Caution</div><p>With 9 groups the silhouette is 0.24, just inside the guide's "no real structure" band. The groups are stable (every overlap ≥ 0.97) but they are <strong>divisions of a smooth spread</strong>, not separate kinds of customer. A customer a few weeks either side of a border could fall in the next group. That is why Step 10 still applies customer-level filters.</p></div>
 
-{{ALTERNATIVES}}
+<p class="muted">Fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) before k-means do not do better: <a href="#a3">Appendix A3</a>.</p>
 
 <div class="box next"><div class="label">Leads to Step 9</div><p><strong>9 stable groups</strong>, chosen because the target customers have groups of their own. Step 9 describes and names them.</p></div>
 
@@ -63,13 +64,7 @@
 </table></div>
 <p>The three targets last came in <strong>June–July</strong>, around the summer sale, and the store target did 42% of its shopping in sale months. The two online targets kept buying during the <strong>spring 2020 store closures</strong> (35–45%), the store target much less (18%). The lapsing groups last came in October–November 2019. The backtest in Step 10 shows that these timing habits do not predict who buys again beyond how recently they bought, so they stay out of the grouping: they only guide the timing of the message (soon after the summer, not in the next sale).</p>
 
-<h3>Seeing the groups: three maps</h3>
-<p>The groups live in 8 dimensions, one per prepared column, so they cannot be drawn as they are. <strong>Dimension reduction</strong> squeezes the 8 columns into 2 so the groups can be looked at. It is used here only to <em>look</em>: Step 8 showed that forming the groups on reduced data is not better. The three methods squeeze in different ways, so the same groups look different on each map:</p>
-<img class="fig" src="{{img:fig_maps}}" alt="The 9 groups on PCA, UMAP and t-SNE maps, target groups coloured">
-<ul>
-<li><strong>PCA</strong> keeps the two directions with the most spread (61% of it). Distances stay honest, so the groups touch and overlap: this is the smooth spread behind the weak silhouette (Step 7). The three targets still sit in their own regions: the two online targets (blue, orange) along the upper-right edge, store Ladieswear (green) along the upper-left edge; the gray groups fill the middle and the bottom.</li>
-<li><strong>UMAP</strong> and <strong>t-SNE</strong> keep who is near whom, so each group looks like its own cloud. The gaps between clouds are made by the method, not found in the data. These two maps show that the target groups are compact (near neighbours share a group); they do not show that the groups are far apart.</li>
-</ul>
+<p class="muted">Maps of the 9 groups (PCA, UMAP, t-SNE): <a href="#a4">Appendix A4</a>.</p>
 
 <div class="box next"><div class="label">Leads to Step 10</div><p>Nine named groups with profiles. Step 10 keeps the groups that meet the Step 1 conditions, filters individual customers, and designs the test.</p></div>
 
@@ -113,22 +108,13 @@
 </table>
 <img class="fig" src="{{img:fig_power}}" alt="Smallest detectable lift against the number of customers in a group">
 <p class="cap">The detectable lift falls quickly up to about 5,000 customers per group and slowly after that. The three target groups sit where a lift of 2.5–3.2 points can be seen; much smaller groups could only see large lifts.</p>
-<p>Each group alone can detect a lift of about 2.5–3.2 percentage points (for example 20% → 23%). All groups together can detect 1.6 points. Fewer than about 1,000 customers per group (800 contacted, 200 control) could only detect lifts above about 9 points, which is why Step 7 used a size limit.</p></div>
+<p>Each group alone can detect a lift of about 2.5–3.2 percentage points (for example 20% → 23%). All groups together can detect 1.6 points. A group at Step 7's size limit (5%, about 4,000 customers: 3,200 contacted, 800 control) could detect a lift of about 4.4 points; at 1,000 customers it would take about 9 points, more than any campaign is likely to add. That is one reason for the size limit.</p></div>
 
 
-<h3>Reading the test the Bayesian way</h3>
-<div class="box ex-a"><div class="label">Decision</div><p>Besides the usual test, read the result as a <strong>probability</strong>. Each arm's chance of buying again gets a Beta distribution. The prior is centred on the group's 2019 rate and is worth 100 customers, so the test's thousands of customers decide. Report P(the arm beats control) and a 95% credible interval of the lift. Call the arm "works" if that probability is above 95%.</p></div>
-<div class="box note"><div class="label">Why</div><p>"92% likely that the offer raises repeat buying, by 0.4 to 4.0 points" is easier to act on than "p = 0.03". The 2019 baseline is real prior knowledge, so it belongs in the analysis. Its small weight keeps it from deciding the answer.</p></div>
-<div class="box ex-b"><div class="label">Evidence: the test simulated 400 times at the planned sizes</div>
-<img class="fig" src="{{img:fig_bayes}}" alt="An example posterior of the lift, and how often the test says 'works' for each true lift">
-<table class="small tight">
-<tr><th>Group, arm</th><th class="num">True lift 0 (false alarm)</th><th class="num">+1 point</th><th class="num">+2 points</th><th class="num">+3 points</th><th class="num">+5 points</th><th class="num">95% interval width</th></tr>
-{{BAYES}}
-</table>
-<p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 85–96% of tests, at +2 points in about 55–70%. This matches the detectable lift above: the test is built for effects of about 3 points.</p></div>
+<p class="muted">The same test read the Bayesian way (probability that an arm beats control): <a href="#a5">Appendix A5</a>.</p>
 
 <h3>Did the groups really buy differently? A backtest</h3>
-<div class="box ex-a"><div class="label">Decision</div><p>The data ends on the reference date, so what customers did next is unknown. So go back 8 weeks: pretend "today" is <strong>28 July 2020</strong>, cut the data there, and run Steps 1–6 unchanged on it. That gives 75,856 rare shoppers as they looked that day. Place them in <strong>today's</strong> 9 groups, apply the Step 10 filters, and then open the 8 hidden weeks (29 July – 22 September 2020): who really bought again?</p></div>
+<div class="box ex-a"><div class="label">Decision</div><p>The data ends on the reference date, so what customers did next is unknown. So go back 8 weeks: pretend "today" is <strong>28 July 2020</strong>, cut the data there, and run Steps 1–6 unchanged on it, k-means included. That gives 75,856 rare shoppers in 9 groups found from data up to 28 July only. Each of these groups takes the name and Step 10 decision of today's group with the nearest centre. Then apply the Step 10 filters and open the 8 hidden weeks (29 July – 22 September 2020): who really bought again?</p></div>
 <div class="box note"><div class="label">Why</div><p>It is the only way in this data to check the groups against the goal itself, buying more often. No campaign ran in those weeks, so this shows what each group does <strong>by itself</strong> (its baseline), not what a campaign would add. Only the test can show that.</p></div>
 <div class="box ex-b"><div class="label">Evidence: bought again within 8 weeks</div>
 <div style="overflow-x:auto">
@@ -137,28 +123,16 @@
 {{BT_OUTCOME}}
 </table></div>
 <p>{{BT_STAB}}</p></div>
-<div class="box warn"><div class="label">What this means</div><p><strong>The groups match what customers did next.</strong> The lapsing groups (4, 5) really bought less by themselves (16–18%); the three targets bought more (22–29%), the store target most. The names and the Step 10 decisions hold up against later behaviour.</p>
-<p>Two limits. The groups explain little about <em>which</em> customer buys (an AUC of 0.55, about as much as weeks since last purchase alone, 0.57): they are for the message, not for prediction. And plain rules reach 5,900 more customers at the same rate (24.5%), which supports the recommendation below. The per-group rates (22–29%) are higher than the 2019 rates used above (20–23%), so in a real test group 3 would need slightly more customers for the same detectable lift.</p></div>
+<div class="box warn"><div class="label">What this means</div><p><strong>Leaving out the lapsing members holds up.</strong> The two lapsing groups really bought less by themselves (16.8% and 19.0%), and the campaign list bought more than the knocked-out groups (24.7% against 19.8%).</p>
+<p><strong>But the targets are not simply the most likely buyers.</strong> The store target bought most (30.1%); the two online targets (22.3–22.8%) bought about as often as the store Divided group (23.2%) and the store sale hunters (22.3%). That is as intended: the targets were chosen for what a campaign can change (still warm, usual price, one channel), not for buying anyway. The groups also explain little about <em>which</em> customer buys (AUC 0.55, about as much as weeks since last purchase alone, 0.57): they are for the message, not for prediction. Plain rules reach 6,900 more customers at the same rate (24.5%), which supports the recommendation below. The per-group rates (22–30%) are higher than the 2019 rates used above (20–23%), so in a real test group 3 would need slightly more customers for the same detectable lift.</p></div>
 
 <h3>Was grouping needed here?</h3>
 <div class="box note"><div class="label">Plain rules vs groups</div>
 <p>The guide recommends always comparing with a rule-based list. Applying the same Step 1 conditions as plain rules (last purchase within 26 weeks, less than half on sale) picks <strong>37,467</strong> customers. <strong>All 31,485</strong> on the grouping's list are among them. The rules add 5,982 more. Most are warm members of the two Divided groups, which were knocked out because only half of each is warm (Store Divided and Menswear 2,752, Online Divided 2,527). Of the other 703, most (485) are store Ladieswear shoppers who bought mostly online; the rest are a few warm members of other groups.</p>
+<p>Part of the reason: weeks since the last purchase both forms the groups (Step 4) and is a filter here. The groups find where warm and lapsing members sit on average; the filter removes the individual exceptions. With recency in both places the grouping's list ends up close to the rules' list.</p>
 <p><strong>For deciding who to contact, rules do as well, and they reach more people.</strong> The grouping adds three things the rules do not: <em>what to say</em> (three different messages by taste and channel), the finding that Divided shoppers sit right on the warm/lapsing line, and the size of the sale-hunting and lapsing groups. Recommendation: <strong>use the rules to build the list and the groups to choose the message.</strong> Warm Divided shoppers (about 5,300) can be added as a fourth test arm with a young-fashion message.</p></div>
 
-<h3>An alternative design: two stages</h3>
-<div class="box note"><div class="label">Rules first, groups second</div>
-<p>The comparison above points to a second design, which this project also built and checked in full (a separate copy of the code). It applies the goal's conditions to <strong>each customer first</strong>: still warm (last purchase within 26 weeks) and buying at the usual price (less than half on sale). That keeps 37,467 customers. k-means then splits only them, on the 5 columns that shape the message: items, price, channel and the two tastes. In the guide's terms this combines a <strong>common-sense (a priori)</strong> step with a <strong>data-driven</strong> one (Dolnicar, Grün and Leisch 2018).</p></div>
-<table class="small">
-<tr><th>Point</th><th>One stage (this report)</th><th>Two stages</th></tr>
-<tr><td>Who is grouped</td><td>All 79,889 rare shoppers</td><td>The 37,467 who are still warm and buy at the usual price</td></tr>
-<tr><td>Columns that form groups</td><td>8</td><td>5 (sale share and weeks since last become filters)</td></tr>
-<tr><td>Groups</td><td>9, of which 3 are targets</td><td>5, all targets: online Ladieswear, online mixed wardrobe, store Ladieswear, store Divided and mixed, online Divided</td></tr>
-<tr><td>Silhouette / weakest stability</td><td>0.24 / 0.97</td><td>0.40 / 0.99</td></tr>
-<tr><td>Sale hunters or lapsing members inside the target groups</td><td>16%, removed later by filters</td><td>0% by construction</td></tr>
-<tr><td>Campaign</td><td>31,485 customers, 3 messages</td><td>36,801 customers, 5 messages (warm Divided shoppers included)</td></tr>
-</table>
-<div class="box ex-b"><div class="label">Checked the same way</div><p>The two-stage groups pass the same checks: bootstrap stability, synthetic data (all 5 groups come back from generators that keep the links; the null loses the two groups that exist only through how channel and taste combine) and the unit tests. Moving the two filter lines (20, 26 or 32 weeks; 40, 50 or 60% on sale) changes only how many customers are kept, from about 31,000 to 46,000; the same 5 groups come back every time (adjusted Rand ≥ 0.99).</p></div>
-<div class="box warn"><div class="label">Why it is not the main design here</div><p>It departs from the order taught in class, where the Step 1 conditions judge <em>groups</em> in Step 10. And with the knock-outs done by rules, its 5 groups are essentially <strong>channel × taste</strong>: k-means adds less than in the one-stage version. It is the natural next round if the rule-based list is adopted.</p></div>
+<p class="muted">A second design that applies the rules first and groups only the customers left: <a href="#a6">Appendix A6</a>.</p>
 
 <h3>Repeat</h3>
 <p>Customers change, especially after an unusual year. Re-run Steps 4–10 every six months and check that the groups still hold.</p>

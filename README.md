@@ -14,11 +14,15 @@ H&M Kaggle data.
 ```bash
 pip install -r requirements.txt
 # put articles.csv, customers.csv, transactions_train.csv in data/   (see data/README.md)
-python run_all.py
+python run_all.py --quick      # the ten steps, about 40 minutes
 ```
 
-A full run takes about 100 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions) takes about 10
-minutes, the Step 8 bootstrap about 15, and the Step 8 check of 255 column combinations and dimension reduction
+`--quick` runs every step of the ten-step process and builds the report. It skips only the extra checks in the
+report's appendix (other scalings and outliers, other scores, 255 column combinations and dimension reduction,
+maps, synthetic data) and reuses their results, which are already in `outputs/`.
+
+A full run (`python run_all.py`) takes about 105 minutes on a laptop. Step 0 (joining the 3.5 GB of transactions)
+takes about 10 minutes, the Step 8 bootstrap about 15, the check of 255 column combinations and dimension reduction
 about 30, and the synthetic-data check about 25. Useful options:
 
 ```bash
