@@ -53,7 +53,7 @@
 
 <details class="box note"><summary><strong>Words used in this report</strong> (click to open)</summary>
 <ul>
-<li><strong>Silhouette</strong> (−1 to 1): how clearly each customer sits in its own group rather than the next one. The guide's bands: above 0.5 clear groups, 0.25–0.5 weak, below 0.25 no real structure (the groups are divisions of a smooth spread, not separate clouds).</li>
+<li><strong>Silhouette</strong> (−1 to 1): how clearly each customer sits in its own group rather than the next one. The guide's bands: above 0.7 strong, 0.5–0.7 reasonable, 0.25–0.5 weak, below 0.25 no real structure (the groups are divisions of a smooth spread, not separate clouds).</li>
 <li><strong>Bootstrap overlap (Jaccard, 0 to 1):</strong> redo the grouping on 100 resamples of the customers; for each group, the overlap with its best match: customers in both ÷ customers in either. 1 = the same group every time; the guide's bar is 0.75.</li>
 <li><strong>Adjusted Rand (ARI, 0 to 1):</strong> how far two groupings of the same customers agree, beyond chance. 1 = identical.</li>
 <li><strong>Control group:</strong> customers picked at random who get nothing, so the campaign's effect is the difference between contacted and control.</li>
@@ -70,6 +70,7 @@
 <li><strong>Targets:</strong> 3 groups are still warm, buy at the usual price and use one channel: recent online Ladieswear, recent online mixed-wardrobe and recent store Ladieswear shoppers. After customer filters, <strong>31,485 members</strong>, each group with its own message.</li>
 <li><strong>Test:</strong> 20% of each group is a control group; the outcome is "bought again within 8 weeks". Each group can detect a lift of about 3 points (2.9–3.5).</li>
 <li><strong>Checks:</strong> a backtest (data cut at 28 July 2020) shows the lapsing groups really bought less by themselves; synthetic data shows the groups are patterns of how habits combine, not slices of single columns.</li>
+<li><strong>Left out on purpose:</strong> 34,997 rare shoppers who last bought more than 26 weeks ago. They are a separate win-back campaign with its own message, not part of this one.</li>
 <li><strong>Honest limit:</strong> the groups are divisions of a smooth spread (silhouette 0.24), and plain rules pick nearly the same customers. Recommendation: <strong>rules build the list, groups choose the message</strong>.</li>
 </ul></div>
 
@@ -95,10 +96,10 @@
 <p>The guide asks for two things before any data: the goal, and the conditions a group must meet before we act on it (knock-out criteria).</p>
 
 <div class="box ex-a"><div class="label">Decision</div>
-<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days between 24 Sep 2019 and 22 Sep 2020. "Customer for more than 12 months" is measured as a first purchase on or before 24 Sep 2019, so every member of the pool also bought in the year before. They must be reachable (newsletter and active account) and have been customers for more than 12 months. This is a grouping task, not a prediction task.</p>
+<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days from 25 Sep 2019 to 22 Sep 2020. "Customer for more than 12 months" is measured as a first purchase on or before 24 Sep 2019, so every member of the pool also bought in the year before. They must be reachable (newsletter and active account) and have been customers for more than 12 months. This is a grouping task, not a prediction task.</p>
 <p><strong>A good target group</strong> for a "come back sooner" campaign (club points or a reminder with new items, not a discount):</p>
 <ul>
-  <li><strong>still warm:</strong> its typical member bought in the last 26 weeks. Members gone longer than that are no longer warm, and those gone more than about 9 months (36 weeks) are not rare shoppers but members being lost: bringing them back is a different goal with a different message, so they are outside this campaign. This is a business choice, and a large one: 34,997 of the 79,889 last bought more than 26 weeks ago (Step 10 shows what moves when the line moves);</li>
+  <li><strong>still warm:</strong> its typical member bought in the last 26 weeks. Members gone longer than that are no longer warm, and those gone more than about 9 months (36 weeks) are not rare shoppers but members being lost: bringing them back is a different goal with a different message, so they are outside this campaign. This is a business choice that narrows the brief, and a large one: 34,997 of the 79,889 last bought more than 26 weeks ago (Step 10 shows what moves when the line moves);</li>
   <li><strong>buys at the usual price:</strong> people who buy almost only on sale come back when the sale comes. Offering them more discounts would only teach them to wait for one;</li>
   <li><strong>reachable through one channel:</strong> mostly online or mostly in store, so the message and the offer can fit;</li>
   <li><strong>large enough:</strong> at least 5% of the pool (about 4,000 people), enough for a separate message and a control group.</li>
@@ -266,7 +267,7 @@
 <tr><td>5</td><td><code>step05_prepare.py</code></td><td><code>features_prepared.parquet</code>, <code>prepare_report.csv</code></td></tr>
 <tr><td>6</td><td><code>step06_kmeans.py</code></td><td><code>kmeans_labels.parquet</code>, <code>kmeans_centres.csv</code></td></tr>
 <tr><td>7</td><td><code>step07_options.py</code>, <code>step07b_indices.py</code></td><td><code>options.csv</code>, <code>indices.csv</code>, <code>bayes_mixture.csv</code></td></tr>
-<tr><td>8</td><td><code>step08a_stability.py</code>, <code>step08b_centres.py</code>, <code>step08c_alternatives.py</code></td><td><code>stability_groups.csv</code>, <code>centres_original_units.csv</code>, <code>alternatives_columns.csv</code>, <code>alternatives_dr.csv</code></td></tr>
+<tr><td>8</td><td><code>step08a_stability.py</code>, <code>step08b_centres.py</code>, <code>step08c_alternatives.py</code>, <code>step08d_rule_by_option.py</code></td><td><code>stability_groups.csv</code>, <code>centres_original_units.csv</code>, <code>alternatives_columns.csv</code>, <code>alternatives_dr.csv</code></td></tr>
 <tr><td>9</td><td><code>step09_describe.py</code>, <code>step09b_maps.py</code>, <code>step09c_what_they_buy.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code>, <code>fig_maps.png</code>, <code>what_they_buy.csv</code></td></tr>
 <tr><td>10</td><td><code>step10a_baseline_2019.py</code>, <code>step10b_targets.py</code>, <code>step10c_test_design.py</code>, <code>step10d_backtest.py</code></td><td><code>baseline_2019.csv</code>, <code>campaign_list.csv</code>, <code>detectable_lift.csv</code>, <code>bayes_test.csv</code>, <code>backtest_outcome.csv</code>, <code>timing_profile.csv</code></td></tr>
 <tr><td>Check</td><td><code>check_preparation.py</code>, <code>check_synthetic.py</code>, <code>tests/test_pipeline.py</code></td><td><code>synth_fidelity.csv</code>, <code>synth_segmentation.csv</code>, <code>synth_groups.csv</code>, <code>synth_planted.csv</code></td></tr>

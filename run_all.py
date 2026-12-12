@@ -29,6 +29,7 @@ STEPS = [
     (7, "step07b_indices.py", "More scores: elbow, Calinski-Harabasz, Davies-Bouldin, Bayesian mixture"),
     (8, "step08a_stability.py", "Check the groups are real (100 bootstrap samples)"),
     (8, "step08b_centres.py", "Centres back in original units"),
+    (8, "step08d_rule_by_option.py", "The Step 10 group rule applied to every option (one criterion for k)"),
     (8, "step08c_alternatives.py", "Check: fewer columns (255 combinations) or dimension reduction (PCA, UMAP, t-SNE)"),
     (9, "step09_describe.py", "Describe and name the groups"),
     (9, "step09b_maps.py", "Maps of the groups (PCA, UMAP, t-SNE), to look at them"),

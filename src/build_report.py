@@ -22,6 +22,7 @@ SPLIT = "\n<!--EXTRA-CHECKS-PAGE-->\n"     # both pages are filled together, the
 extra = (ROOT / "src" / "report" / "extra_template.html").read_text(encoding="utf-8")
 tpl = tpl + SPLIT + extra.replace("{{STYLE}}", style).replace("{{APPENDIX}}", (ROOT / "src" / "report" / "appendix.html").read_text(encoding="utf-8"))
 e = html.escape
+K_CHOSEN = int((D / "k_chosen.txt").read_text())
 N_POOL = len(pd.read_parquet(D / "features_form.parquet"))   # Step 7's 5% line is a share of this pool
 ROLECLS = {"form": ("r-form", "Form groups"), "describe": ("r-desc", "Describe"), "filter": ("r-filter", "Filter"),
            "leave out": ("r-out", "Leave out")}
@@ -93,7 +94,7 @@ tpl = tpl.replace("{{FILTERS}}", "\n".join(f'<tr><td>{e(s)}</td>' + "".join(f'<t
 # ---- Steps 1-3 tables, from outputs/steps1-3
 D1 = ROOT / "outputs" / "steps1-3"
 FUN = {"All customers": "All customers", "club_member_status == ACTIVE": "<code>club_member_status</code> = ACTIVE",
-       "1-2 purchase days in last 12 months": "1–2 purchase days, 24 Sep 2019 – 22 Sep 2020",
+       "1-2 purchase days in last 12 months": "1–2 purchase days, 25 Sep 2019 – 22 Sep 2020",
        "reachable: FN == 1 and Active == 1": "Reachable: FN = 1 and Active = 1",
        "customer for > 12 months": "Customer for more than 12 months (first purchase on or before 24 Sep 2019)"}
 fu = pd.read_csv(D1 / "funnel.csv")
@@ -170,6 +171,12 @@ for g in kept_g:
                 + f'</td><td class="num">{seas[g]:.0f}%</td><td class="num">{men:.0f}% / {kid:.0f}%</td></tr>')
 tpl = tpl.replace("{{BUY}}", "\n".join(rows))
 
+ro = pd.read_csv(D / "rule_by_option.csv")
+tpl = tpl.replace("{{RULE_BY_OPTION}}", "\n".join(
+    f'<tr{" class=\"pick\"" if x.groups == K_CHOSEN else ""}><td class="num">{x.groups}</td><td class="num">{x.kept_groups}</td><td class="num">{x.customers_in_kept:,}</td>'
+    f'<td class="num">{x.mixed_in_pct:.1f}%</td><td class="num">{x.over_36_weeks_pct:.1f}%</td><td class="num">{x.smallest_group_pct:.2f}%</td></tr>'
+    for x in ro.itertuples()))
+
 ws = pd.read_csv(D / "sensitivity_weeks.csv")
 tpl = tpl.replace("{{WEEKS_SENS}}", "\n".join(
     f'<tr{" class=\"pick\"" if x.weeks == 26 else ""}><td class="num">{x.weeks}</td><td>{x.groups_kept.replace(" ", ", ")}</td>'
@@ -218,11 +225,11 @@ ac = pd.read_csv(D / "alternatives_columns.csv")
 serves = (ac.kept_groups >= 3) & (ac.smallest_pct >= 5)
 today = ac.n_columns == ac.n_columns.max()
 ac["verdict"] = np.where(today, "today", np.where(ac.passes_all, "passes",
-                         np.where(serves, "unstable", "no target groups")))
+                         np.where(serves, "unstable", "fails: under 3 targets or a group under 5%")))
 pick = pd.concat([ac.loc[ac[~today].groupby("n_columns").silhouette.idxmax()],
                   ac[ac.passes_all & ~today].sort_values("mixing_pct").head(5), ac[today]]).drop_duplicates("columns")
 pick = pick.sort_values(["verdict", "n_columns"], key=lambda c: c.map({"today": 0, "passes": 1,
-                        "unstable": 2, "no target groups": 3}) if c.name == "verdict" else c)
+                        "unstable": 2, "fails: under 3 targets or a group under 5%": 3}) if c.name == "verdict" else c)
 fmt = lambda v, f: "" if pd.isna(v) else f.format(v)
 tpl = tpl.replace("{{ALT_COMBOS}}", "\n".join(
     f'<tr{" class=\"pick\"" if r.verdict == "today" else ""}><td>{e(r.columns.replace("_share", "").replace("_", " "))}</td>'

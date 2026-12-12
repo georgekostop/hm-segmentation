@@ -147,7 +147,7 @@ def test_excluded_by_the_26_week_line():
 
 def test_mixed_wardrobe_menswear_kids():
     g = prof.loc[["[describe] Menswear, % items", "[describe] Kids, % items"]].astype(float)
-    has(f"({g['2'].iloc[0]:.0f}% and {g['2'].iloc[1]:.0f}% of its pieces, against {g['all'].iloc[0]:.0f}% and {g['all'].iloc[1]:.0f}% in the pool)")
+    has(f"(on average {g['2'].iloc[0]:.0f}% and {g['2'].iloc[1]:.0f}% of each member's pieces, against {g['all'].iloc[0]:.0f}% and {g['all'].iloc[1]:.0f}% in the pool)")
 
 
 def test_store_ties_go_online():
@@ -193,6 +193,13 @@ def test_divided_groups_weeks():
     div = [g for g in dec.index if "Divided" in str(pd.read_csv(D / "names.csv").set_index("group").name[g])]
     lo, hi = sorted(round(v[str(g)]) for g in div)
     has(f"(typical member {lo}–{hi} weeks)")
+
+
+def test_k_by_one_rule():
+    r = pd.read_csv(D / "rule_by_option.csv").set_index("groups")
+    assert r.mixed_in_pct[K] < r.mixed_in_pct[[7, 8]].min()                 # 9 halves the mix of 7 and 8
+    has(f"({r.over_36_weeks_pct[7]:.1f}–{r.over_36_weeks_pct[8]:.1f}% not bought for over 36 weeks)")
+    has(f"members being lost fall to {r.over_36_weeks_pct[K]:.1f}%")
 
 
 def test_timing_sentence():
