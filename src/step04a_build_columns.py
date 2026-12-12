@@ -39,7 +39,7 @@ ROLES = [
     ("children_share", True, "buys for children -> family/kids offers, back-to-school timing"),
     ("n_product_groups", True, "breadth: one kind of product (e.g. only swimwear) vs. a wide wardrobe"),
     ("weeks_since_last", True, "timing: last bought last month vs. almost a year ago"),
-    ("days_before", True, "purchase days in the year before: always rare vs. used to come more (lapsing)"),
+    ("days_before", True, "purchase days in the year before: always rare vs. used to come more (a slowing habit)"),
     ("sport_share", False, "the five department shares add up to 1: one must go; Sport is the smallest (4%)"),
     ("spend", False, "= items x avg_item_price: repeats two candidates"),
     ("club_member_status", False, "the same for everyone in the pool (Step 1)"),

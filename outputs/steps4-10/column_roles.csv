@@ -6,7 +6,7 @@ online_share,form,Rule 1: channel - online message vs a reason to come to the st
 ladieswear_share,form,Rule 1: taste - which products the message shows
 divided_share,form,"Rule 1: taste (Divided = young, low-price line)"
 weeks_since_last,form,Rule 1: timing - last bought weeks ago or almost a year ago
-days_before,form,Rule 1: habit - purchase days in the year before; used to come more (lapsing) or always rare
+days_before,form,Rule 1: habit - purchase days in the year before; used to come more (a slowing habit) or always rare
 purchase_days,filter,Defines the pool (Step 1: 1 or 2 days). Grouping on it would split the pool by the rule that made it
 age,describe,"Rule 2: a fact about the person, not a behaviour; 0.26% missing"
 n_product_groups,describe,"Rule 3: same behaviour as items (basket size), measured more coarsely (9 values)"

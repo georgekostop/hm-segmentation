@@ -93,7 +93,7 @@ def test_kmeans_finds_clear_groups():
 
 
 def test_silhouette_low_on_smooth_spread():
-    """Uniform noise has no groups: silhouette must fall in the 'weak' band, like the real data's 0.24."""
+    """Uniform noise has no groups: silhouette must fall below 0.25 ("no real structure"), like the real data's 0.24."""
     pts = np.random.default_rng(1).random((2000, 8))
     lab = KMeans(9, n_init=10, random_state=42).fit_predict(pts)
     assert silhouette_score(pts, lab) < .25

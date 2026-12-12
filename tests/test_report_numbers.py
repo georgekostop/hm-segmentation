@@ -150,6 +150,27 @@ def test_mixed_wardrobe_menswear_kids():
     has(f"({g['2'].iloc[0]:.0f}% and {g['2'].iloc[1]:.0f}% of its pieces, against {g['all'].iloc[0]:.0f}% and {g['all'].iloc[1]:.0f}% in the pool)")
 
 
+def test_store_ties_go_online():
+    camp = pd.read_csv(D / "campaign_list.csv")
+    seg = pd.read_csv(D / "segments.csv", index_col=0)
+    f = pd.read_parquet(D1 / "candidates.parquet").join(seg)
+    r = f[(f.weeks_since_last <= 26) & (f.markdown_share < .5) & ~f.index.isin(camp.customer_id) & (f.group == 3)]
+    assert (r.online_share >= .5).all() and (r.online_share == .5).mean() > .9     # "exactly half online", ties
+    has(f"most ({n(len(r))}) are store Ladieswear shoppers who bought exactly half their pieces online")
+
+
+def test_sale_shoppers_2019_baseline():
+    b = pd.read_csv(D / "baseline_2019.csv")
+    q = lambda price: b[(b.channel == "online") & b.warm.str.startswith("warm") & (b.price == price)].bought_8w.iloc[0]
+    has(f"({100 * q('mostly sale'):.1f}% against {100 * q('usual price'):.1f}% online)")
+
+
+def test_whole_group_rates_next_to_test_baselines():
+    g = bo[bo.kind == "group"].set_index(bo[bo.kind == "group"].label.str.split(".").str[0].astype(int)).bought_again_pct
+    keep = dec[dec.decision == "keep"].index
+    has(f"against {g[keep[0]]:.1f}%, {g[keep[1]]:.1f}% and {g[keep[2]]:.1f}% for the whole groups")
+
+
 def test_timing_sentence():
     t = pd.read_csv(D / "timing_profile.csv").set_index("group")
     has(f"{t.sale_months_share_pct[3]:.0f}% of its shopping in sale months")

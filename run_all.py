@@ -4,7 +4,7 @@
     python run_all.py --from 4     # start from a later step (earlier outputs must exist)
     python run_all.py --only 10    # run a single step
     python run_all.py --quick      # the ten steps only (about 40 minutes): skips the appendix checks and reuses
-                                   # their results already in outputs/ (A1-A4, A7 of the report)
+                                   # their results already in outputs/ (extra checks A1-A6)
 
 Needs the three Kaggle files in data/ (see data/README.md). Results go to outputs/, the report to
 segmentation_report.html.

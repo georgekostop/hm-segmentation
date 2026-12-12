@@ -202,7 +202,7 @@
 <!-- ============================================================ -->
 <h2 id="s5"><span class="step-num">5</span>Prepare the columns</h2>
 <div class="box ex-a"><div class="label">Decision</div><p>(a) No per-month correction. (b) <code>log(1 + x)</code> for items and the year-before purchase days, and <code>log(x)</code> for the price. (c) Rescale every forming column to 0–1 (min–max).</p></div>
-<div class="box note"><div class="label">Why</div><p>(a) Every customer is measured over the same 12 months. (b) Counts and prices are skewed: a few customers bought 23+ pieces or came on 13+ days the year before, and they would dominate distances. The price is never 0 and its values are tiny (0.001–0.4), so <code>log(1 + x)</code> would change almost nothing; <code>log(x)</code> is used instead. (c) After this, every column runs from 0 to 1 and counts about equally (Milligan and Cooper 1988).</p></div>
+<div class="box note"><div class="label">Why</div><p>(a) Every customer is measured over the same 12 months. (b) Counts and prices are skewed: a few customers bought 23+ pieces or came on 13+ days the year before, and they would dominate distances. The price is never 0 and its values are tiny (0.0006–0.4), so <code>log(1 + x)</code> would change almost nothing; <code>log(x)</code> is used instead. (c) After this, every column runs from 0 to 1 and counts about equally (Milligan and Cooper 1988).</p></div>
 <div class="box ex-b"><div class="label">Evidence</div>
 <table>
 <tr><th>Column</th><th>Transform</th><th class="num">Raw median</th><th class="num">Raw 99th pct</th><th class="num">Raw max</th><th class="num">Median after 0–1</th></tr>
@@ -236,7 +236,7 @@
 {{OPTIONS}}
 </table></div>
 <div class="box warn"><div class="label">What a weak silhouette means here</div>
-<p>All silhouettes are between 0.24 and 0.31. Grouping on purchase days and the Menswear and Kids shares would score about 0.80, but only because those columns take a few exact values (1 or 2 days, shares of exactly 0), so customers sit on top of each other. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
+<p>All silhouettes are between 0.24 and 0.31. Shopping behaviour forms a smooth spread with no clean gaps. These groups are <strong>sensible divisions of a spread</strong>, not separate types of people. Customers near a border could go either way, which is why Step 8 checks that the groups come back.</p></div>
 
 <p class="muted">Four other scores (elbow, Calinski-Harabasz, Davies-Bouldin, a Bayesian mixture) do not agree on a natural number of groups either: <a href="extra_checks.html#a2">Extra checks A2</a>.</p>
 
