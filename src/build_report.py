@@ -135,6 +135,12 @@ tpl = tpl.replace("{{SYN_PLANT_METHODS}}", "\n".join(
     for x in pm.itertuples()))
 
 
+ws = pd.read_csv(D / "sensitivity_weeks.csv")
+tpl = tpl.replace("{{WEEKS_SENS}}", "\n".join(
+    f'<tr{" class=\"pick\"" if x.weeks == 26 else ""}><td class="num">{x.weeks}</td><td>{x.groups_kept.replace(" ", ", ")}</td>'
+    f'<td class="num">{x.campaign:,}</td><td class="num">{x.plain_rules:,}</td><td class="num">{x.rare_shoppers_beyond:,}</td></tr>'
+    for x in ws.itertuples()))
+
 bo = pd.read_csv(D / "backtest_outcome.csv")
 tpl = tpl.replace("{{BT_OUTCOME}}", "\n".join(
     f'<tr{" class=\"pick\"" if x.decision == "keep" else ""}><td>{"<strong>" if x.kind == "list" else ""}{e(x.label)}{"</strong>" if x.kind == "list" else ""}</td>'

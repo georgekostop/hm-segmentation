@@ -88,3 +88,21 @@ by = f[rule & ~f.index.isin(camp.customer_id)].name.value_counts()
 rvg.to_csv(D / "rules_vs_groups.csv", index=False)
 print("\n" + rvg.to_string(index=False))
 print("rules-only customers by group:\n" + by.to_string())
+
+# 6. how much rests on the 26-week line? the same rules (group keep rule and customer filter) at 20, 26 and 32 weeks
+sens = []
+g = f.groupby("group")
+for w in (20, 26, 32):
+    warm_share = g.weeks_since_last.apply(lambda x: (x <= w).mean())
+    kept = [k for k in warm_share.index if warm_share[k] >= .5 and g.markdown_share.mean()[k] < SALE]
+    n = 0
+    for k in kept:
+        d = f[f.group == k]
+        on = d.online_share.mean() >= .5
+        n += int(((d.weeks_since_last <= w) & (d.markdown_share < SALE) & ((d.online_share >= .5) if on else (d.online_share < .5))).sum())
+    sens.append(dict(weeks=w, groups_kept=" ".join(map(str, kept)), campaign=n,
+                     plain_rules=int(((f.weeks_since_last <= w) & (f.markdown_share < SALE)).sum()),
+                     rare_shoppers_beyond=int((f.weeks_since_last > w).sum())))
+sens = pd.DataFrame(sens)
+sens.to_csv(D / "sensitivity_weeks.csv", index=False)
+print("\n" + sens.to_string(index=False))

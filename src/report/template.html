@@ -160,7 +160,7 @@
 <li><strong>Counts and prices lean to the right</strong> (skew 2.8–3.5): the median customer bought 3 pieces, 1% bought 23 or more. That is why Step 5 takes logarithms.</li>
 <li><strong>The shares pile up at 0 and 1:</strong> 61% bought nothing on sale, 33% nothing online and 56% nothing from Divided. Menswear (0 for 89%) and Kidswear (0 for 96%) barely vary at all, which is rule 4 below.</li>
 <li><strong>Weeks since the last purchase spread evenly over the year</strong> (median 22 weeks): warm and lapsing members are both common, so recency must help form the groups.</li>
-<li><strong>Age</strong> is the only column with missing values (211), and it only describes.</li>
+<li><strong>Age</strong> is the only column with missing values (211 here; 212 in Step 3, before it removed 124 customers), and it only describes.</li>
 </ul>
 <div class="box ex-a"><div class="label">Decision</div>
 <table>
@@ -237,6 +237,8 @@
 <li><strong>COVID-19:</strong> the year includes store closures, so some "rare" store shoppers may come back by themselves once stores are fully open. The control group in Step 10 handles this, because it is affected in the same way.</li>
 <li><strong>No past campaigns in the data:</strong> the actions are reasonable ideas, not proven effects. Only the test can show whether they work.</li>
 <li><strong>Price is scaled</strong> and not in currency, so price levels are shown as "× the pool's median".</li>
+<li><strong>"Active" and newsletter fields are read as "reachable":</strong> the Kaggle data does not define them. If <code>Active</code> means something else, the pool changes size (it removes about two thirds of rare shoppers), though not the method.</li>
+<li><strong>One snapshot of club status:</strong> the customer table is a single snapshot, so the 2019 baseline and the backtest use the 2020 club status and newsletter fields. Their rates may be slightly off for members whose status changed.</li>
 <li><strong>Weak structure:</strong> the groups are divisions of a spread. Re-run the analysis every six months and check the groups still hold.</li>
 </ul>
 

@@ -1,6 +1,6 @@
 """Run the whole segmentation, step by step, and build the report.
 
-    python run_all.py              # everything (about 100 minutes; Step 0 ~10 min, Step 8 ~45 min, checks ~30 min)
+    python run_all.py              # everything (about 105 minutes; Step 0 ~10 min, Step 8 bootstrap ~15 min, 255 combinations ~30 min, synthetic check ~25 min)
     python run_all.py --from 4     # start from a later step (earlier outputs must exist)
     python run_all.py --only 10    # run a single step
     python run_all.py --quick      # the ten steps only (about 40 minutes): skips the appendix checks and reuses
