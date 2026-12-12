@@ -22,6 +22,7 @@ SPLIT = "\n<!--EXTRA-CHECKS-PAGE-->\n"     # both pages are filled together, the
 extra = (ROOT / "src" / "report" / "extra_template.html").read_text(encoding="utf-8")
 tpl = tpl + SPLIT + extra.replace("{{STYLE}}", style).replace("{{APPENDIX}}", (ROOT / "src" / "report" / "appendix.html").read_text(encoding="utf-8"))
 e = html.escape
+N_POOL = len(pd.read_parquet(D / "features_form.parquet"))   # Step 7's 5% line is a share of this pool
 ROLECLS = {"form": ("r-form", "Form groups"), "describe": ("r-desc", "Describe"), "filter": ("r-filter", "Filter"),
            "leave out": ("r-out", "Leave out")}
 
@@ -52,7 +53,7 @@ tpl = tpl.replace("{{SIZES}}", "\n".join(f'<tr><td class="num">{x.k}</td><td>{x.
 
 o = pd.read_csv(D / "options.csv")
 rows = "\n".join(f'<tr><td class="num">{x.groups}</td><td class="num">{x.silhouette:.2f}</td><td>{x.band}</td>'
-                 f'<td class="num">{x.negative_silhouette_pct:.1f}%</td><td class="num">{x.smallest_group:,} ({x.smallest_group_pct:.1f}%)</td>'
+                 f'<td class="num">{x.negative_silhouette_pct:.1f}%</td><td class="num">{x.smallest_group:,} ({100 * x.smallest_group / N_POOL:.2f}%)</td>'
                  f'<td>{"Yes" if x.kept else "No: under 5%"}</td></tr>' for x in o.itertuples())
 tpl = tpl.replace("{{OPTIONS}}", rows)
 off = o.loc[~o.kept, "groups"].tolist()

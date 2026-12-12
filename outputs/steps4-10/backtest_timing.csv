@@ -14,3 +14,5 @@ gap_weeks,"weeks between the two days: (4, 13]",,9261.0,25.3,24.4,26.2,7.4,0.357
 gap_weeks,"weeks between the two days: (13, 26]",,8301.0,27.0,26.1,28.0,6.9,0.365
 gap_weeks,"weeks between the two days: (26, 53]",,7344.0,29.1,28.1,30.1,8.7,0.41
 auc,same season last year,,,0.495,,,,
+auc,cross-validated: recency alone,,,0.57,,,,
+auc,cross-validated: recency + timing habits,,,0.586,,,,

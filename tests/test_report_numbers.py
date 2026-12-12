@@ -133,6 +133,23 @@ def test_what_they_buy_claims():
     assert s[3, "summer"] > 50 and s[1, "spring"] + s[1, "summer"] > 70
 
 
+def test_timing_adds_little_to_recency():
+    t = pd.read_csv(D / "backtest_timing.csv").query("kind == 'auc'").set_index("label").bought_again_pct
+    a, b = t["cross-validated: recency alone"], t["cross-validated: recency + timing habits"]
+    assert b - a < .03                                                       # "barely improves"
+    has(f"AUC {a:.2f} → {b:.2f}")
+
+
+def test_excluded_by_the_26_week_line():
+    w = pd.read_csv(D / "sensitivity_weeks.csv").set_index("weeks")
+    has(f"{n(w.rare_shoppers_beyond[26])} of the {n(pool_size())} last bought more than 26 weeks ago")
+
+
+def test_mixed_wardrobe_menswear_kids():
+    g = prof.loc[["[describe] Menswear, % items", "[describe] Kids, % items"]].astype(float)
+    has(f"({g['2'].iloc[0]:.0f}% and {g['2'].iloc[1]:.0f}% of its pieces, against {g['all'].iloc[0]:.0f}% and {g['all'].iloc[1]:.0f}% in the pool)")
+
+
 def test_timing_sentence():
     t = pd.read_csv(D / "timing_profile.csv").set_index("group")
     has(f"{t.sale_months_share_pct[3]:.0f}% of its shopping in sale months")

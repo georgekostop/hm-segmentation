@@ -5,7 +5,8 @@ Reference date 2019-09-24 (same season as 2020-09-22). ACTIVE, reachable members
 channel (>= half the pieces online), still warm (last purchase <= 26 weeks before), usual price (< half the pieces
 on markdown). ("Customer > 12 months" cannot be checked: the data starts 2018-09-20.)
 
-Same cleaning as Step 3, over ALL customers:
+Cleaning in the spirit of Step 3, over ALL customers, but simpler (it is a baseline, not the analysed pool):
+the tenure condition cannot be applied, and bulk buyers are removed by a per-day rule, not Step 3's 12-month rule:
   * empty FN / Active = 0 (not subscribed); reachable = ACTIVE club member, FN = 1, Active = 1
   * contradictory newsletter/club fields are removed (FN = 1 but frequency NONE, or the reverse; LEFT CLUB but subscribed)
   * bulk buyers are removed (> 10 units of one article in a day, or > 50 items in a day)

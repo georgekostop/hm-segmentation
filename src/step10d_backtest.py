@@ -198,6 +198,18 @@ for col, bins, lab in [("sale_months_share", [-.01, 0, .5, 1], "purchase days in
 tt = pd.DataFrame(trows)
 tt = pd.concat([tt, pd.DataFrame([dict(kind="auc", label="same season last year",
                                        bought_again_pct=round(roc_auc_score(tb.bought, tb.same_season_last_year.astype(int)), 3))])])
+# do timing habits add anything once recency is known? 5-fold cross-validated AUC of a logistic regression on
+# recency alone against recency + the timing habits (same customers, same folds)
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+habits = ["sale_months_share", "weekend_share", "same_season_last_year", "closure", "two_days", "gap_weeks"]
+M = tb.assign(two_days=(tb.n == 2).astype(int), gap_weeks=tb.gap_weeks.fillna(0),
+              same_season_last_year=tb.same_season_last_year.astype(int), closure=tb.closure.astype(int))
+cv = StratifiedKFold(5, shuffle=True, random_state=42)
+for lab, cols in [("cross-validated: recency alone", ["weeks_since_last"]),
+                  ("cross-validated: recency + timing habits", ["weeks_since_last"] + habits)]:
+    pr = cross_val_predict(LogisticRegression(max_iter=1000), M[cols].astype(float), M.bought, cv=cv, method="predict_proba")[:, 1]
+    tt = pd.concat([tt, pd.DataFrame([dict(kind="auc", label=lab, bought_again_pct=round(roc_auc_score(M.bought, pr), 3))])])
 tt.to_csv(D / "backtest_timing.csv", index=False)
 print("\nTiming habits vs buying again:")
 print(tt.to_string(index=False))

@@ -1,6 +1,6 @@
 <h1>Extra checks</h1>
 <p class="subtitle">A companion to <a href="segmentation_report.html">the ten-step report</a> (H&amp;M segmentation, goal: “I want active club members who rarely shop to buy more often”).</p>
-<p>These checks back up decisions in the ten steps. None of them changes a decision; each is linked from the step it belongs to. The code is in <code>src/</code> (see the report's “Code and files”).</p>
+<p>These checks back up decisions in the ten steps. None of them changes a decision; each is linked from the step it belongs to. Silhouettes on this page use one fixed sample of 10,000 customers for every variant, so the chosen 9 groups read 0.23 here; Step 7 averages five samples and reads 0.24. The code is in <code>src/</code> (see the report's “Code and files”).</p>
 
 <h2 id="a0">A0. Step 4: descriptive statistics of the 13 candidate columns</h2>
 <p>Over the 79,889 customers kept in Step 3 (so age is missing for 211 here; Step 3 counted 212 before it removed 124 customers). The report's Step 4 reads its rules from these numbers.</p>
@@ -60,22 +60,7 @@
 </table>
 <p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 82–95% of tests, at +2 points in about 50–71%. This matches the detectable lift in Step 10: the test is built for effects of about 3 points.</p></div>
 
-<h2 id="a6">A6. Step 10: an alternative design in two stages</h2>
-<div class="box note"><div class="label">Rules first, groups second</div>
-<p>The report's comparison of plain rules and groups points to a second design, which this project also built and checked in full as a separate experiment. Its code is not part of this repository; the numbers below are reported from that experiment. It applies the goal's conditions to <strong>each customer first</strong>: still warm (last purchase within 26 weeks) and buying at the usual price (less than half on sale). That keeps 37,467 customers. k-means then splits only them, on the 5 columns that shape the message: items, price, channel and the two tastes. In the guide's terms this combines a <strong>common-sense (a priori)</strong> step with a <strong>data-driven</strong> one (Dolnicar, Grün and Leisch 2018).</p></div>
-<table class="small">
-<tr><th>Point</th><th>One stage (this report)</th><th>Two stages</th></tr>
-<tr><td>Who is grouped</td><td>All 79,889 rare shoppers</td><td>The 37,467 who are still warm and buy at the usual price</td></tr>
-<tr><td>Columns that form groups</td><td>8</td><td>5 (sale share and weeks since last become filters)</td></tr>
-<tr><td>Groups</td><td>9, of which 3 are targets</td><td>5, all targets: online Ladieswear, online mixed wardrobe, store Ladieswear, store Divided and mixed, online Divided</td></tr>
-<tr><td>Silhouette / weakest stability</td><td>0.24 / 0.97</td><td>0.40 / 0.99</td></tr>
-<tr><td>Sale hunters or lapsing members inside the target groups</td><td>16%, removed later by filters</td><td>0% by construction</td></tr>
-<tr><td>Campaign</td><td>31,485 customers, 3 messages</td><td>36,801 customers, 5 messages (warm Divided shoppers included)</td></tr>
-</table>
-<div class="box ex-b"><div class="label">Checked the same way</div><p>The two-stage groups pass the same checks: bootstrap stability, synthetic data (all 5 groups come back from generators that keep the links; the null loses the two groups that exist only through how channel and taste combine) and the unit tests. Moving the two filter lines (20, 26 or 32 weeks; 40, 50 or 60% on sale) changes only how many customers are kept, from about 31,000 to 46,000; the same 5 groups come back every time (adjusted Rand ≥ 0.99).</p></div>
-<div class="box warn"><div class="label">Why it is not the main design here</div><p>It departs from the order taught in class, where the Step 1 conditions judge <em>groups</em> in Step 10. And with the knock-outs done by rules, its 5 groups are essentially <strong>channel × taste</strong>: k-means adds less than in the one-stage version. It is the natural next round if the rule-based list is adopted.</p></div>
-
-<h2 id="a7">A7. Synthetic data and unit tests</h2>
+<h2 id="a6">A6. Synthetic data and unit tests</h2>
 <p>Steps 7 and 8 show the groups are <em>repeatable</em>. They do not show what the groups are made of. Two further checks answer that. <strong>Unit tests</strong> check that each step's code does what this report says. A <strong>simulation</strong> makes up customers with the four methods of the IBM telco synthetic-data tutorial and runs Steps 5–6 on them.</p>
 
 <h3>Unit tests</h3>
@@ -155,7 +140,7 @@
 <div class="box note"><div class="label">Which method finds the groups best?</div><p>Latent class analysis reaches the ceiling only in the first recipe. It assumes exactly what that recipe does (fields independent inside a group), so the win is circular. In the second, more realistic recipe it falls to 0.18 and k-means is clearly best (0.62). The Gaussian mixture is behind k-means in both. <strong>k-means stays.</strong></p>
 <p>This is what Dolnicar and colleagues (2018) call <strong>constructive segmentation</strong>: useful, repeatable divisions of a smooth spread. It supports the recommendation in Step 10: <strong>rules pick the list, groups shape the message</strong>. It does not support treating the 9 groups as "the true customer types".</p></div>
 
-<h2 id="a8">A8. Step 9: when did the groups last come?</h2>
+<h2 id="a7">A7. Step 9: when did the groups last come?</h2>
 <p>Not a column, only a description of the purchase days in the last 12 months. It helps with <em>when</em> to send the message. <em>Last month</em>: the usual month of the last purchase. <em>Sale months</em> and <em>Weekends</em>: share of purchase days. <em>In closures</em>: bought during the spring 2020 store closures. <em>Gap</em>: median weeks between the two days, for 2-day customers.</p>
 <div style="overflow-x:auto">
 <table class="small tight">

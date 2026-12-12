@@ -49,16 +49,16 @@
 <tr><th>Group</th><th class="num">Customers</th><th class="num">Pieces</th><th class="num">Price ×</th><th class="num">On sale</th><th class="num">Online</th><th class="num">Ladies­wear</th><th class="num">Divided</th><th class="num">Weeks since last</th><th class="num">Bought ≤ 26 wk</th><th class="num">Days year before</th><th class="num">Age*</th><th class="num">Mens­wear*</th><th class="num">Kids*</th><th class="num">2 days*</th><th class="num">Overlap</th></tr>
 {{PROFILE}}
 </table></div>
-<p>Three things stand out. <strong>Lapsing groups</strong> (4, 5) bought fewer pieces, mostly over 36 weeks ago (72% and 68% of members), and this was their only visit for most (only 29–31% have 2 purchase days). The <strong>mixed-wardrobe</strong> group (2) buys for more than one person: 13% Menswear and 4% Kids, far above the pool. Menswear and Kids show up here even though they did not form groups. The <strong>Divided</strong> groups (6, 7) are the youngest (median age 29–30) and sit right on the 26-week line: half warm, half lapsing.</p>
+<p>Three things stand out. <strong>Lapsing groups</strong> (4, 5) bought few pieces (median 2–3), mostly over 36 weeks ago (72% and 68% of members), and this was their only visit for most (only 29–31% have 2 purchase days). The <strong>mixed-wardrobe</strong> group (2) also buys Menswear and Kids (13% and 4% of its pieces, against 6% and 2% in the pool), unlike the two other targets (1–4%). Menswear and Kids show up here even though they did not form groups. The <strong>Divided</strong> groups (6, 7) are the youngest (median age 29–30) and sit right on the 26-week line: half warm, half lapsing.</p>
 <p class="muted">Top product types: group 1 dresses, trousers, bikini tops and swimwear (summer buyers); groups 4 and 5 sweaters (last bought in autumn/winter); group 7 trousers 27%.</p></div>
 
 <img class="fig" src="{{img:fig_profiles}}" alt="Heatmap of the 9 groups' profiles">
 <p class="cap">The same profiles at a glance. The targets (★) share recent purchases (9–18 weeks), usual prices (7–12% on sale) and one channel. The groups around them differ in one clear way each: lapsing (4, 5), Divided (6, 7) or sale hunting (8, 9).</p>
 
 <h3>When did they last come?</h3>
-<p>The three targets last came in <strong>June–July</strong>, around the summer sale, and the store target did 42% of its shopping in sale months. The two online targets kept buying during the <strong>spring 2020 store closures</strong> (35–45%), the store target much less (18%). The lapsing groups last came in October–November 2019. The backtest in Step 10 shows that these timing habits do not predict who buys again beyond how recently they bought, so they stay out of the grouping: they only guide the timing of the message (soon after the summer, not in the next sale).</p>
+<p>The three targets last came in <strong>June–July</strong>, around the summer sale, and the store target did 42% of its shopping in sale months. The two online targets kept buying during the <strong>spring 2020 store closures</strong> (35–45%), the store target much less (18%). The lapsing groups last came in October–November 2019. In the backtest (Step 10), adding these timing habits to how recently a customer bought barely improves the prediction of who buys again (cross-validated AUC 0.57 → 0.59), so they stay out of the grouping: they only guide the timing of the message (soon after the summer, not in the next sale).</p>
 
-<p class="muted">The timing table of every group: <a href="extra_checks.html#a8">Extra checks A8</a>. Maps of the 9 groups (PCA, UMAP, t-SNE): <a href="extra_checks.html#a4">Extra checks A4</a>.</p>
+<p class="muted">The timing table of every group: <a href="extra_checks.html#a7">Extra checks A7</a>. Maps of the 9 groups (PCA, UMAP, t-SNE): <a href="extra_checks.html#a4">Extra checks A4</a>.</p>
 
 <div class="box next"><div class="label">Leads to Step 10</div><p>Nine named groups with profiles. Step 10 keeps the groups that meet the Step 1 conditions, filters individual customers, and designs the test.</p></div>
 
@@ -85,8 +85,8 @@
 </table>
 <p>Suggested messages, each tied to those differences (ideas to be tested, not proven):</p>
 <ul>
-<li><strong>1, online Ladieswear:</strong> new-season Ladieswear by email/app plus club points for a purchase within 6 weeks. They bought swimwear far above the pool (about 2.4 times) and dresses a little above it, mostly in spring and summer, so show the autumn version: dresses and knitwear.</li>
-<li><strong>2, online mixed wardrobe:</strong> "something for everyone" (women, men, kids) with free delivery on the next order. They buy casual basics (shorts, T-shirts, vest tops) and more Menswear and Kids than the other targets: they shop for a household.</li>
+<li><strong>1, online Ladieswear:</strong> new-season Ladieswear by email/app plus club points for a purchase within 6 weeks. They bought swimwear far above the pool (about 2.4 times) and dresses a little above it, mostly in spring and summer, so show the autumn version of what they already buy: new-season dresses.</li>
+<li><strong>2, online mixed wardrobe:</strong> "something for everyone" (women, men, kids) with free delivery on the next order. They buy casual basics (shorts, T-shirts, vest tops) and more Menswear and Kids than the other targets, so a message that shows all three fits their mix.</li>
 <li><strong>3, store Ladieswear:</strong> club points to redeem in their store, or early access to the new collection in store. They buy basics and underwear in store, most of it in summer.</li>
 </ul></div>
 
@@ -94,7 +94,7 @@
 <div class="box ex-a"><div class="label">Decision</div><p>Hold back a random <strong>20% of each kept group</strong> as a control group that gets nothing. In the largest group (1), split the contacted customers in half: message with the club offer vs message without it, to see whether the offer itself adds anything. Measure <strong>"bought again within 8 weeks"</strong>.</p></div>
 <div class="box note"><div class="label">Why</div><p>Without a control group you cannot separate the campaign's effect from what would have happened anyway. This matters more in 2020, because stores reopening after COVID-19 could bring people back by themselves. The test size decides the smallest effect it can see, so that is computed before running it.</p></div>
 <div class="box ex-b"><div class="label">Evidence</div>
-<p><strong>What happens without a campaign:</strong> one year earlier (24 Sep 2019), reachable ACTIVE members with 1–2 purchase days bought again within 8 weeks at these rates:</p>
+<p><strong>What happens without a campaign:</strong> one year earlier (24 Sep 2019), reachable ACTIVE members with 1–2 purchase days bought again within 8 weeks at these rates. This is a rougher pool than Step 1's: the "customer for over 12 months" condition cannot be checked in 2019 (the data starts in September 2018), and bulk buyers are removed by a simpler per-day rule.</p>
 <table>
 <tr><th>Rare shoppers in 2019</th><th class="num">Customers</th><th class="num">Bought within 8 weeks</th></tr>
 {{BASELINE}}
@@ -140,7 +140,7 @@
 <p>Part of the reason: weeks since the last purchase both forms the groups (Step 4) and is a filter here. It must still form the groups: of the 255 column combinations (<a href="extra_checks.html#a3">Extra checks A3</a>), the 7 columns without it keep only 2 target groups, with 36.6% sale hunters or lapsing members mixed in (15.8% with it), and fail the checks. The groups find where warm and lapsing members sit on average; the filter removes the individual exceptions. With recency in both places the grouping's list ends up close to the rules' list.</p>
 <p><strong>For deciding who to contact, rules do as well, and they reach more people.</strong> The grouping adds three things the rules do not: <em>what to say</em> (three different messages by taste and channel), the finding that Divided shoppers sit right on the warm/lapsing line, and the size of the sale-hunting and lapsing groups. Recommendation: <strong>use the rules to build the list and the groups to choose the message.</strong> Warm Divided shoppers (about 5,300) can be added as a fourth test arm with a young-fashion message.</p></div>
 
-<p class="muted">A second design that applies the rules first and groups only the customers left: <a href="extra_checks.html#a6">Extra checks A6</a>.</p>
+
 
 <h3>Repeat</h3>
 <p>Customers change, especially after an unusual year. Re-run Steps 4–10 every six months and check that the groups still hold.</p>
