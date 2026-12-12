@@ -171,6 +171,30 @@ def test_whole_group_rates_next_to_test_baselines():
     has(f"against {g[keep[0]]:.1f}%, {g[keep[1]]:.1f}% and {g[keep[2]]:.1f}% for the whole groups")
 
 
+def test_step8_option_descriptions():
+    """The hand-written description of each option in Step 8: every "N weeks (count)" pair must be one group's
+    centre (weeks rounded) and size, and every bracketed count must be a group size of some option."""
+    c = pd.read_csv(D / "centres_original_units.csv")
+    raw = (ROOT / "segmentation_report.html").read_text(encoding="utf-8")
+    raw = raw[raw.index('<h2 id="s8">'):raw.index('<h2 id="s9">')]
+    sec = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw))
+    pairs = re.findall(r"(\d+) weeks \((\d{1,3}(?:,\d{3})+)\)", sec)
+    assert len(pairs) >= 6, pairs
+    known = {(int(round(w)), int(n)) for w, n in zip(c.weeks_since_last, c.customers)}
+    for w, n in pairs:
+        assert (int(w), int(n.replace(",", ""))) in known, (w, n)
+    sizes = set(c.customers.astype(int))
+    for n in re.findall(r"\((\d{1,3}(?:,\d{3})+)\)", sec):
+        assert int(n.replace(",", "")) in sizes, n
+
+
+def test_divided_groups_weeks():
+    v = prof.loc["weeks since last (median)"].astype(float)
+    div = [g for g in dec.index if "Divided" in str(pd.read_csv(D / "names.csv").set_index("group").name[g])]
+    lo, hi = sorted(round(v[str(g)]) for g in div)
+    has(f"(typical member {lo}–{hi} weeks)")
+
+
 def test_timing_sentence():
     t = pd.read_csv(D / "timing_profile.csv").set_index("group")
     has(f"{t.sale_months_share_pct[3]:.0f}% of its shopping in sale months")

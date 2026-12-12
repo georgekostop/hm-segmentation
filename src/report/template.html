@@ -53,7 +53,7 @@
 
 <details class="box note"><summary><strong>Words used in this report</strong> (click to open)</summary>
 <ul>
-<li><strong>Silhouette</strong> (−1 to 1): how clearly each customer sits in its own group rather than the next one. Below 0.25 means the groups are divisions of a smooth spread, not separate clouds.</li>
+<li><strong>Silhouette</strong> (−1 to 1): how clearly each customer sits in its own group rather than the next one. The guide's bands: above 0.5 clear groups, 0.25–0.5 weak, below 0.25 no real structure (the groups are divisions of a smooth spread, not separate clouds).</li>
 <li><strong>Bootstrap overlap (Jaccard, 0 to 1):</strong> redo the grouping on 100 resamples of the customers; for each group, the overlap with its best match: customers in both ÷ customers in either. 1 = the same group every time; the guide's bar is 0.75.</li>
 <li><strong>Adjusted Rand (ARI, 0 to 1):</strong> how far two groupings of the same customers agree, beyond chance. 1 = identical.</li>
 <li><strong>Control group:</strong> customers picked at random who get nothing, so the campaign's effect is the difference between contacted and control.</li>
@@ -95,7 +95,7 @@
 <p>The guide asks for two things before any data: the goal, and the conditions a group must meet before we act on it (knock-out criteria).</p>
 
 <div class="box ex-a"><div class="label">Decision</div>
-<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days between 24 Sep 2019 and 22 Sep 2020. They must be reachable (newsletter and active account) and have been customers for more than 12 months. This is a grouping task, not a prediction task.</p>
+<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days between 24 Sep 2019 and 22 Sep 2020. "Customer for more than 12 months" is measured as a first purchase on or before 24 Sep 2019, so every member of the pool also bought in the year before. They must be reachable (newsletter and active account) and have been customers for more than 12 months. This is a grouping task, not a prediction task.</p>
 <p><strong>A good target group</strong> for a "come back sooner" campaign (club points or a reminder with new items, not a discount):</p>
 <ul>
   <li><strong>still warm:</strong> its typical member bought in the last 26 weeks. Members gone longer than that are no longer warm, and those gone more than about 9 months (36 weeks) are not rare shoppers but members being lost: bringing them back is a different goal with a different message, so they are outside this campaign. This is a business choice, and a large one: 34,997 of the 79,889 last bought more than 26 weeks ago (Step 10 shows what moves when the line moves);</li>
@@ -109,13 +109,9 @@
 <div class="box ex-b"><div class="label">Evidence</div>
 <table>
 <tr><th>Step</th><th class="num">Customers</th></tr>
-<tr><td>All customers</td><td class="num">1,371,980</td></tr>
-<tr><td><code>club_member_status</code> = ACTIVE</td><td class="num">1,272,491</td></tr>
-<tr><td>1–2 purchase days, 24 Sep 2019 – 22 Sep 2020</td><td class="num">467,286</td></tr>
-<tr><td>Reachable: FN = 1 and Active = 1</td><td class="num">150,489</td></tr>
-<tr class="pick"><td>Customer for more than 12 months</td><td class="num">80,013</td></tr>
+{{FUNNEL}}
 </table>
-<p>None of the 37 merged columns is a group label or an outcome, so there is nothing to predict. The pool is too large for one-by-one treatment and too mixed for one message: half buy only online, a third only in store, and the last purchase was 4 weeks ago for some and 46 weeks ago for others (10th and 90th percentiles).</p></div>
+<p>None of the columns of the three tables is a group label or an outcome, so there is nothing to predict. The pool is too large for one-by-one treatment and too mixed for one message: half buy only online, a third only in store, and the last purchase was 4 weeks ago for some and 46 weeks ago for others (10th and 90th percentiles).</p></div>
 <div class="box warn"><div class="label">Caution: an unusual year</div>
 <p>The 12 months end in September 2020, so they include the COVID-19 store closures. Some members are "rare" because stores were shut, not by habit. This is one more reason to require a customer history of more than 12 months, and to use a control group in Step 10 instead of comparing with last year.</p></div>
 
@@ -126,6 +122,12 @@
 <p>The guide's example has one row per customer. H&amp;M has <strong>three tables</strong>, linked by keys: <code>customers</code> (one row per customer), <code>transactions</code> (one row per item bought, linked by <code>customer_id</code>) and <code>articles</code> (one row per style and colour, linked by <code>article_id</code>). Facts such as how much someone buys, online or in store, and from which department are <strong>not columns yet</strong>. They are built from the transactions over the 12 months.</p>
 <div class="box ex-a"><div class="label">Decision</div><p>Build one row per customer with 13 candidate columns, all measured over the same 12 months (the year before for <code>days_before</code>).</p></div>
 <div class="box note"><div class="label">Why</div><p>k-means compares customers, so it needs one row per customer. Measuring everyone over the same window means no "per month" correction is needed in Step 5.</p></div>
+<div class="box ex-b"><div class="label">Evidence: the raw columns, over the 80,013 customers of the pool</div>
+<div style="overflow-x:auto"><table class="small tight">
+<tr><th>Table</th><th>Column</th><th>What it means</th><th>Kind</th><th class="num">Missing</th><th class="num">Distinct values</th></tr>
+{{DICT}}
+</table></div>
+<p>Account fields (club status, newsletter) define who is in the pool; they hold a single value inside it. Behaviour comes from the transactions, and the article fields say what was bought. The 13 candidate columns below are built from them.</p></div>
 <div class="box ex-b"><div class="label">Evidence: the 13 candidate columns</div>
 <table>
 <tr><th>Column</th><th>What it means</th><th>Kind</th></tr>
@@ -148,16 +150,10 @@
 <div class="box ex-a"><div class="label">Decision</div><p>Remove 124 customers: 88 whose newsletter columns contradict each other and 36 who bought more than 50 pieces on 1–2 days. Turn identical transaction rows into a quantity. Keep and flag the rest.</p></div>
 <div class="box note"><div class="label">Why</div><p>Step 1 needs reachable people, and the 88 may not get the newsletter. Fifty pieces on one or two days looks like buying for a shop or a group, and would pull group centres. Identical rows are several pieces of the same item, since there is no quantity column, so they are counted, not deleted.</p></div>
 <div class="box ex-b"><div class="label">Evidence</div>
-<table>
-<tr><th>Rule</th><th class="num">Affected</th><th>Decision</th></tr>
-<tr><td>FN = 1 but <code>fashion_news_frequency</code> = NONE</td><td class="num">88</td><td>Remove</td></tr>
-<tr><td>More than 50 pieces in 12 months (median 3, 99th percentile 23)</td><td class="num">36</td><td>Remove</td></tr>
-<tr><td>Identical transaction rows (same day, customer, article, price, channel)</td><td class="num">116,972 rows (9.0%)</td><td>Collapse into quantity</td></tr>
-<tr><td>Age missing</td><td class="num">212</td><td>Keep; age only describes</td></tr>
-<tr><td>Price below 20% or above 3× the article's usual price</td><td class="num">4,131 rows</td><td>Keep, flagged</td></tr>
-<tr><td>Keys with no match, impossible dates or prices</td><td class="num">0</td><td>Nothing to do</td></tr>
-<tr><th>Customers left</th><th class="num">79,889</th><th>99.85% kept</th></tr>
-</table></div>
+<div style="overflow-x:auto"><table class="small tight">
+<tr><th>Table</th><th>Check</th><th class="num">Affected</th><th>Decision</th><th>Why</th></tr>
+{{CLEANING}}
+</table></div></div>
 
 <div class="box next"><div class="label">Leads to Step 4</div><p>Step 3 leaves <strong>79,889</strong> clean customers. Step 4 looks at the 13 columns and decides which may form the groups.</p></div>
 

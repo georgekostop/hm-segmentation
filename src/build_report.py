@@ -90,9 +90,30 @@ piv = fl.pivot_table(index="step", columns="group", values="customers", sort=Fal
 tpl = tpl.replace("{{FILTERS}}", "\n".join(f'<tr><td>{e(s)}</td>' + "".join(f'<td class="num">{int(v):,}</td>' for v in r) + "</tr>"
                                             for s, r in piv.iterrows()))
 
+# ---- Steps 1-3 tables, from outputs/steps1-3
+D1 = ROOT / "outputs" / "steps1-3"
+FUN = {"All customers": "All customers", "club_member_status == ACTIVE": "<code>club_member_status</code> = ACTIVE",
+       "1-2 purchase days in last 12 months": "1–2 purchase days, 24 Sep 2019 – 22 Sep 2020",
+       "reachable: FN == 1 and Active == 1": "Reachable: FN = 1 and Active = 1",
+       "customer for > 12 months": "Customer for more than 12 months (first purchase on or before 24 Sep 2019)"}
+fu = pd.read_csv(D1 / "funnel.csv")
+tpl = tpl.replace("{{FUNNEL}}", "\n".join(
+    f'<tr{" class=\"pick\"" if i == len(fu) - 1 else ""}><td>{FUN.get(x.step, e(x.step))}</td><td class="num">{x.customers:,}</td></tr>'
+    for i, x in enumerate(fu.itertuples())))
+cl = pd.read_csv(D1 / "cleaning_log.csv")
+tpl = tpl.replace("{{CLEANING}}", "\n".join(
+    (f'<tr><th colspan="2">Customers left</th><th class="num">{x.affected:,}</th><th>{x.pct:.2f}% kept</th><th>{e(str(x.why))}</th></tr>' if x.table == "result" else
+     f'<tr><td>{e(x.table)}</td><td>{e(x.problem)}</td><td class="num">{x.affected:,}</td><td>{e(x.decision)}</td><td>{e(str(x.why))}</td></tr>')
+    for x in cl.itertuples()))
+dd = pd.read_csv(D1 / "data_dictionary.csv")
+KIND = {"customers": "Account / person", "transactions": "Behaviour", "articles": "What was bought"}
+tpl = tpl.replace("{{DICT}}", "\n".join(
+    f'<tr><td>{e(x.table)}</td><td><code>{e(x.column)}</code></td><td>{e(str(x.meaning))}</td><td>{KIND.get(x.table, "")}</td>'
+    f'<td class="num">{x.missing_pct:.1f}%</td><td class="num">{int(x.distinct):,}</td></tr>' for x in dd.itertuples()))
+
 b = pd.read_csv(D / "baseline_2019.csv")
 tpl = tpl.replace("{{BASELINE}}", "\n".join(
-    f'<tr{" class=\"pick\"" if (x.warm.startswith("warm") and x.price == "usual price") else ""}><td>{"All" if x.channel == "all" else f"{x.channel}, {x.warm}, {x.price}"}</td><td class="num">{x.customers:,}</td><td class="num">{100 * x.bought_8w:.1f}%</td></tr>'
+    f'<tr{" class=\"pick\"" if (x.warm.startswith("warm") and x.price == "usual price") else ""}><td>{"All" if x.channel == "all" else e(f"{x.channel}, {x.warm}, {x.price}")}</td><td class="num">{x.customers:,}</td><td class="num">{100 * x.bought_8w:.1f}%</td></tr>'
     for x in b.itertuples()))
 
 m = pd.read_csv(D / "detectable_lift.csv")

@@ -90,7 +90,7 @@ If you change the data or the columns, look at the Step 8 and Step 9 outputs aga
 ## Main results
 
 - **79,889** active club members who rarely shop, after cleaning.
-- **9 groups**, all stable: the weakest group's bootstrap overlap is 0.97. The silhouette is weak (0.24), so
+- **9 groups**, all stable: the weakest group's bootstrap overlap is 0.97. The silhouette is low (0.24, "no real structure" in the guide's bands), so
   the groups divide a smooth spread rather than separate types of people.
 - **3 target groups:** recent online Ladieswear, recent online mixed wardrobe, and recent store Ladieswear.
   That is **31,485 customers**, with a 20% control group.
