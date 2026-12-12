@@ -3,7 +3,7 @@
 For each option (2 to 10 groups), every group is judged with the written rule of Step 10: keep it if at least half
 its members bought within 26 weeks and under half its pieces (on average) were on sale. Then, inside the kept
 groups: how many members are sale hunters or no longer warm (would be mixed into the targets), and how many have
-not bought for over 36 weeks (members being lost).
+not bought for over 36 weeks (lapsing members).
 Output: outputs/steps4-10/rule_by_option.csv
 """
 import sys

@@ -6,8 +6,8 @@ go back 8 weeks and pretend "today" is 2020-07-28:
   2. Steps 1, 3, 4, 5 and 6 run unchanged on the cut data (same rules, same cleaning, same columns);
   3. k-means (K groups, 50 starts) is fitted ONLY on those customers, as Step 6 does. Each of its groups is matched
      one-to-one to today's group with the nearest centre, which only lends it a name. Its Step 10 decision is made
-     again from its OWN members with the written rule (keep if at least half bought within 26 weeks and under half
-     the pieces were on sale; channel = the one most members use); the rule gives today's decisions on today's
+     again from its OWN members with the written rule (keep if at least half bought within 26 weeks and the members'
+     average sale share is under one half; channel = the one most members use); the rule gives today's decisions on today's
      groups. The Step 10 filters are applied, which gives the campaign list as it would have looked that day.
      Nothing fitted or decided after 2020-07-28 decides who is in which group or which groups are kept;
   4. the hidden 8 weeks (2020-07-29 .. 2020-09-22) are opened: who really bought again, and on how many days, by group?

@@ -155,7 +155,7 @@ def test_store_ties_go_online():
     f = pd.read_parquet(D1 / "candidates.parquet").join(seg)
     r = f[(f.weeks_since_last <= 26) & (f.markdown_share < .5) & ~f.index.isin(camp.customer_id) & (f.group == 3)]
     assert (r.online_share >= .5).all() and (r.online_share == .5).mean() > .9     # "exactly half online", ties
-    has(f"most ({n(len(r))}) are store Ladieswear shoppers who bought exactly half their pieces online")
+    has(f"most ({n(len(r))}) are store Ladieswear shoppers; {n((r.online_share == .5).sum())} of them bought exactly half their pieces online")
 
 
 def test_sale_shoppers_2019_baseline():
@@ -198,7 +198,7 @@ def test_k_by_one_rule():
     r = pd.read_csv(D / "rule_by_option.csv").set_index("groups")
     assert r.mixed_in_pct[K] < r.mixed_in_pct[[7, 8]].min()                 # 9 halves the mix of 7 and 8
     has(f"({r.over_36_weeks_pct[7]:.1f}–{r.over_36_weeks_pct[8]:.1f}% not bought for over 36 weeks)")
-    has(f"members being lost fall to {r.over_36_weeks_pct[K]:.1f}%")
+    has(f"lapsing members fall to {r.over_36_weeks_pct[K]:.1f}%")
 
 
 def test_timing_sentence():
@@ -212,7 +212,8 @@ def test_timing_sentence():
 def test_beyond_the_line_and_new_checks():
     L = bo.set_index("label").bought_again_pct
     beyond, camp = L["Beyond the 26-week line (all groups)"], L["Campaign list (kept groups + filters)"]
-    has(f"in the backtest {beyond:.1f}% of them came back within 8 weeks without any campaign, against {camp:.1f}% of the campaign list")
+    nb = int(bo.set_index("label").customers["Beyond the 26-week line (all groups)"])
+    has(f"in the backtest, {beyond:.1f}% of the comparable {n(nb)} colder members on 28 July came back within 8 weeks without any campaign, against {camp:.1f}% of the campaign list")
     assert beyond < camp                                                   # "they come back less often"
     sp = pd.read_csv(D / "sale_proxy.csv")
     o = sp[~sp.definition.str.contains("today")]

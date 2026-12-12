@@ -45,7 +45,7 @@
 <p>The groups live in 8 dimensions, one per prepared column, so they cannot be drawn as they are. <strong>Dimension reduction</strong> squeezes the 8 columns into 2 so the groups can be looked at. It is used here only to <em>look</em>: Step 8 showed that forming the groups on reduced data is not better. The three methods squeeze in different ways, so the same groups look different on each map:</p>
 <img class="fig" src="{{img:fig_maps}}" alt="The 9 groups on PCA, UMAP and t-SNE maps, target groups coloured">
 <ul>
-<li><strong>PCA</strong> keeps the two directions with the most spread (61% of it). Distances stay honest, so the groups touch and overlap: this is the smooth spread behind the weak silhouette (Step 7). The three targets still sit in their own regions: the two online targets (blue, orange) along the upper-right edge, store Ladieswear (green) along the upper-left edge; the gray groups fill the middle and the bottom.</li>
+<li><strong>PCA</strong> keeps the two directions with the most spread (61% of it). Distances are kept as they are, so the groups touch and overlap: this is the smooth spread behind the weak silhouette (Step 7). The three targets still sit in their own regions: the two online targets (blue, orange) along the upper-right edge, store Ladieswear (green) along the upper-left edge; the gray groups fill the middle and the bottom.</li>
 <li><strong>UMAP</strong> and <strong>t-SNE</strong> keep who is near whom, so each group looks like its own cloud. The gaps between clouds are made by the method, not found in the data. These two maps show that the target groups are compact (near neighbours share a group); they do not show that the groups are far apart.</li>
 </ul>
 
@@ -61,7 +61,7 @@
 <p>Share of simulated tests in which the posterior says "works". With no real effect, it does so in about 5% of tests: the false-alarm rate is what we asked for. At +3 points it says "works" in 82–95% of tests, at +2 points in about 50–71%. This matches the detectable lift in Step 10: the test is built for effects of about 3 points.</p></div>
 
 <h2 id="a6">A6. Synthetic data and unit tests</h2>
-<p>Steps 7 and 8 show the groups are <em>repeatable</em>. They do not show what the groups are made of. Two further checks answer that. <strong>Unit tests</strong> check that each step's code does what this report says. A <strong>simulation</strong> makes up customers with the four methods of the IBM telco synthetic-data tutorial and runs Steps 5–6 on them.</p>
+<p>Steps 7 and 8 show the groups are <em>repeatable</em>. They do not show what the groups are made of. Two further checks answer that. <strong>Unit tests</strong> check that each step's code does what this report says. A <strong>simulation</strong> makes up customers with the four methods of an IBM synthetic-data tutorial on telecom customers (a separate source from the course guide) and runs Steps 5–6 on them.</p>
 
 <h3>Unit tests</h3>
 <div class="box ex-b"><div class="label">Evidence</div>
@@ -78,7 +78,7 @@
 <p>One test is a finding in itself: on <strong>pure random noise</strong>, k-means with 9 groups also scores a silhouette below 0.25. A silhouette of 0.24 alone does not prove there are groups.</p></div>
 
 <h3>How the synthetic customers were made</h3>
-<p>As in the tutorial:</p>
+<p>As in the IBM tutorial:</p>
 <ul>
 <li>each of the 8 forming columns is put into 4 bands;</li>
 <li>every method learns from the same random 80% of customers (63,911), and the other 20% are held out;</li>
@@ -102,7 +102,7 @@
 <tr><th>Data</th><th class="num">Single-field error</th><th class="num">Link error (Cramér's V)</th><th class="num">Ladieswear–Divided link</th><th class="num">Impossible customers</th></tr>
 {{SYN_FID}}
 </table>
-<p>The result matches the tutorial's. One field at a time gets each column right and every link wrong: a third of its customers are impossible. CART keeps the links best and makes no impossible customers. TVAE comes close but still makes about 3% impossible ones; tuning halves that. Sequential CART works on real values, so when its customers are put back into the 4 bands, 5.5% of them have a pair of bands no training customer has. Their values are real; only the combination is new.</p>
+<p>The result matches the IBM tutorial's. One field at a time gets each column right and every link wrong: a third of its customers are impossible. CART keeps the links best and makes no impossible customers. TVAE comes close but still makes about 3% impossible ones; tuning halves that. Sequential CART works on real values, so when its customers are put back into the 4 bands, 5.5% of them have a pair of bands no training customer has. Their values are real; only the combination is new.</p>
 <h3>Are the synthetic customers copies?</h3>
 <p>A generator that copied training customers would bring the groups back for the wrong reason. So each synthetic set is compared with what <strong>new real customers</strong> look like: the 20% held out, which no method saw.</p>
 <table class="small">

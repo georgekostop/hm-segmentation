@@ -229,6 +229,27 @@ tpl = tpl.replace("{{BGNBD_TEXT}}", (
     f"a member's 'usual gap' is mostly noise. Conclusion: the rhythm model is a modest improvement for ranking colder members, "
     f"not a reason to replace the 26-week line."))
 
+# ---- Step 10: the guide's seven conditions, for the three targets
+pr = pd.read_csv(D / "group_profiles.csv", index_col=0)
+sg = pd.read_csv(D / "stability_groups.csv").query("k == @K_CHOSEN").set_index("group")
+cg = pd.read_csv(D / "backtest_outcome.csv").query("kind == 'campaign_group'")
+cg = {int(l.split(".")[0]): v for l, v in zip(cg.label, cg.bought_again_pct)}
+dd = pd.read_csv(D / "decisions.csv").set_index("group")
+tg = [g for g in dd.index if dd.decision[g] == "keep"]
+cl = pd.read_csv(D / "campaign_list.csv").group.value_counts()
+def ch(g):
+    c = "online only" if dd.channel[g] == "online" else "store only"
+    return f"{float(pr.loc[f'{c}, % cust', str(g)]):.0f}% {c}"
+CRIT = [("Large enough", "at least 5% of the pool (Step 7)", lambda g: f"{int(float(pr.loc['customers', str(g)])):,} ({float(pr.loc['share_pct', str(g)]):.0f}%)"),
+        ("Identifiable", "placed from purchase data; customers on the list after the filters", lambda g: f"{cl[g]:,}"),
+        ("Reachable", "all get the newsletter; members using the group's one channel", ch),
+        ("Different", "Ladieswear share of pieces (member average); the groups also differ in channel (Step 9)", lambda g: f"{float(pr.loc['Ladieswear, % items', str(g)]):.0f}%"),
+        ("Responsive", "came back by themselves in the backtest: the bar the campaign must beat", lambda g: f"{cg[g]:.1f}%"),
+        ("Stable", "average overlap when found again in 100 bootstrap samples (Step 8)", lambda g: f"{sg.mean_jaccard[g]:.2f}"),
+        ("Actionable", "a message and an offer of its own (above)", lambda g: "yes")]
+tpl = tpl.replace("{{CRITERIA}}", "\n".join(
+    f"<tr><td>{c}</td><td>{e(how)}</td>" + "".join(f'<td class="num">{e(str(fn(g)))}</td>' for g in tg) + "</tr>" for c, how, fn in CRIT))
+
 sp = pd.read_csv(D / "sale_proxy.csv")
 tpl = tpl.replace("{{SALE_PROXY}}", "\n".join(
     f'<tr{" class=\"pick\"" if "today" in x.definition else ""}><td>{e(x.definition)}</td><td class="num">{100 * x.mean_sale_share:.0f}%</td>'

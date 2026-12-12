@@ -38,7 +38,7 @@ about 30, and the synthetic-data check about 25. Useful options:
 python run_all.py --from 4     # start from a later step (earlier outputs must exist)
 python run_all.py --only 10    # one step only
 python tests/test_pipeline.py      # unit tests (need the outputs)
-python tests/test_report_numbers.py # every number written in the report's sentences matches outputs/ (build_report.py runs it)
+python tests/test_report_numbers.py # the key numbers written in the report's sentences match outputs/ (20 checks; build_report.py runs it)
 ```
 
 The row order is fixed (sorted by `customer_id`) and every random step has a seed, so a run gives the same
@@ -74,6 +74,8 @@ tests/test_report_numbers.py  checks the numbers written in the report's sentenc
 data/                      the three Kaggle files go here (not in git)
 outputs/steps1-3/          the pool of customers: Steps 1-3 and the per-customer columns
 outputs/steps4-10/         everything from Step 4 on: roles, groups, stability, profiles, campaign list
+                           (the per-customer files, about 50 MB, are kept so the report and the tests can be
+                           rebuilt in a minute without the 2-hour run; customer ids are Kaggle's anonymous hashes)
 ```
 
 ### Decisions made by hand

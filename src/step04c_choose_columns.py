@@ -51,7 +51,7 @@ ROLES = [
     ("weeks_since_last", "form", "Rule 1: timing - last bought weeks ago or almost a year ago"),
     ("days_before", "form", "Rule 1: habit - purchase days in the year before; used to come more (a slowing habit) or always rare"),
     ("purchase_days", "filter", "Defines the pool (Step 1: 1 or 2 days). Grouping on it would split the pool by the rule that made it"),
-    ("age", "describe", "Rule 2: a fact about the person, not a behaviour; 0.26% missing"),
+    ("age", "describe", "Rule 1: a fact about the person, not a behaviour the goal is about; 0.26% missing"),
     ("n_product_groups", "describe", "Rule 3: same behaviour as items (basket size), measured more coarsely (9 values)"),
     ("menswear_share", "describe", "Rule 4: 89% exactly 0, 0 is 38.7x the next value, 0.26% distinct values"),
     ("children_share", "describe", "Rule 4: 96% exactly 0, 0 is 137x the next value, 0.16% distinct values"),
