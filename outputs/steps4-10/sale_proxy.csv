@@ -1,0 +1,5 @@
+definition,mean_sale_share,nothing_on_sale_pct,ari_vs_today,groups_kept,same_groups_kept,campaign,same_people_jaccard,campaign_from_today_targets_1_3_pct,campaign_from_today_divided_6_7_pct,campaign_from_today_lapsing_4_5_pct,campaign_from_today_sale_hunters_8_9_pct
+0.7 x median,0.106,74.4,0.749,1 2 3 7,False,36899,0.831,86.7,7.7,0.0,5.6
+0.8 x median (today),0.192,60.7,1.0,1 2 3,True,31485,1.0,100.0,0.0,0.0,0.0
+0.9 x median,0.284,50.3,0.818,1 2 3,True,27949,0.875,99.3,0.6,0.0,0.1
+0.8 x usual price,0.271,52.6,0.619,1 2 3 7,False,30545,0.826,92.0,7.6,0.3,0.0

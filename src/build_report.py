@@ -96,7 +96,7 @@ D1 = ROOT / "outputs" / "steps1-3"
 FUN = {"All customers": "All customers", "club_member_status == ACTIVE": "<code>club_member_status</code> = ACTIVE",
        "1-2 purchase days in last 12 months": "1–2 purchase days, 25 Sep 2019 – 22 Sep 2020",
        "reachable: FN == 1 and Active == 1": "Reachable: FN = 1 and Active = 1",
-       "customer for > 12 months": "Customer for more than 12 months (first purchase on or before 24 Sep 2019)"}
+       "customer for > 12 months": "Bought in the year before (first purchase on or before 24 Sep 2019)"}
 fu = pd.read_csv(D1 / "funnel.csv")
 tpl = tpl.replace("{{FUNNEL}}", "\n".join(
     f'<tr{" class=\"pick\"" if i == len(fu) - 1 else ""}><td>{FUN.get(x.step, e(x.step))}</td><td class="num">{x.customers:,}</td></tr>'
@@ -178,6 +178,73 @@ tpl = tpl.replace("{{RULE_BY_OPTION}}", "\n".join(
     for x in ro.itertuples()))
 
 ws = pd.read_csv(D / "sensitivity_weeks.csv")
+# ---- Step 1: who the "bought in the year before" rule removes (step01b_tenure_check.py)
+tc = pd.read_csv(ROOT / "outputs" / "steps1-3" / "tenure_check.csv")
+tpl = tpl.replace("{{TENURE}}", "\n".join(
+    f'<tr><td>{e(x.who)}</td><td class="num">{x.customers:,}</td><td class="num">{x.two_days_pct:.0f}%</td>'
+    f'<td class="num">{x.median_weeks_since_last:.0f}</td><td class="num">{x.online_only_pct:.0f}%</td><td class="num">{x.median_age:.0f}</td>'
+    f'<td class="num">{"" if pd.isna(x.first_seen_in_last_13_weeks_pct) else f"{x.first_seen_in_last_13_weeks_pct:.0f}%"}</td></tr>'
+    for x in tc.itertuples()))
+
+# ---- Step 10: offer vs no offer, later pilot (step10b), beyond the line and BG/NBD (step10d)
+dx = pd.read_csv(D / "detectable_extra.csv").set_index("question")
+off, pil = dx.iloc[0], dx.iloc[1]
+tpl = tpl.replace("{{OFFER_N}}", f"{int(off.n):,}").replace("{{OFFER_PP}}", f"{off.detectable_pp:.1f}").replace("{{PILOT_PP}}", f"{pil.detectable_pp:.1f}")
+bo_ = pd.read_csv(D / "backtest_outcome.csv").set_index("label").bought_again_pct
+tpl = (tpl.replace("{{BEYOND_ALL}}", f"{bo_['Beyond the 26-week line (all groups)']:.1f}")
+          .replace("{{BEYOND_MID}}", f"{bo_['Beyond the line: 26-36 weeks']:.1f}")
+          .replace("{{BEYOND_OLD}}", f"{bo_['Beyond the line: over 36 weeks']:.1f}"))
+bg = pd.read_csv(D / "backtest_bgnbd.csv").set_index("what").value
+bgv = lambda k: bg[k]
+L1, L2 = "list: plain rules (warm, usual price)", "list: same size, highest BG/NBD among usual price"
+L3, L4 = "BG/NBD list members beyond the 26-week line", "plain-rule members the BG/NBD list leaves out"
+for k, v in {"{{BG_PRED}}": bgv("predicted purchase days per customer in the 8 weeks"),
+             "{{BG_ACT}}": bgv("actual purchase days per customer in the 8 weeks"),
+             "{{BG_AUC}}": f'{float(bgv("AUC BG/NBD expected purchase days")):.2f}',
+             "{{BG_REC}}": f'{float(bgv("AUC weeks since last purchase (today\'s rule)")):.2f}',
+             "{{BG_N}}": f'{int(bgv(L1 + ": customers")):,}', "{{BG_RULES}}": bgv(L1 + ": bought again %"),
+             "{{BG_RATE}}": bgv(L2 + ": bought again %"), "{{BG_SWAP}}": f'{int(bgv(L3 + ": customers")):,}',
+             "{{BG_IN}}": bgv(L3 + ": bought again %"), "{{BG_OUT}}": bgv(L4 + ": bought again %")}.items():
+    tpl = tpl.replace(k, str(v))
+BGLAB = {"predicted purchase days per customer in the 8 weeks": "Predicted purchase days per customer, 8 hidden weeks",
+         "actual purchase days per customer in the 8 weeks": "Actual purchase days per customer, 8 hidden weeks",
+         "AUC weeks since last purchase (today's rule)": "AUC: weeks since the last purchase (today's rule)",
+         "AUC BG/NBD expected purchase days": "AUC: BG/NBD expected purchase days",
+         "AUC BG/NBD probability still active": "AUC: BG/NBD probability the member is still active",
+         "AUC overdue against own rhythm (lower = more likely)": "AUC: weeks since last ÷ the member's own usual gap",
+         L1 + ": bought again %": f"Plain rules list ({int(bgv(L1 + ': customers')):,}): bought again",
+         L2 + ": bought again %": "BG/NBD list of the same size: bought again",
+         L3 + ": bought again %": f"Members it adds from beyond 26 weeks ({int(bgv(L3 + ': customers')):,}): bought again",
+         L4 + ": bought again %": f"Warm members it drops ({int(bgv(L4 + ': customers')):,}): bought again"}
+tpl = tpl.replace("{{BGNBD}}", "\n".join(f'<tr><td>{e(lab)}</td><td class="num">{bg[k]}{"%" if k.endswith("%") else ""}</td></tr>' for k, lab in BGLAB.items()))
+pa = bg["fitted parameters r, alpha, a, b"].split(", ")
+tpl = tpl.replace("{{BGNBD_TEXT}}", (
+    f"The model is well calibrated in total ({bgv('predicted purchase days per customer in the 8 weeks')} predicted against "
+    f"{bgv('actual purchase days per customer in the 8 weeks')} actual). Its drop-out part hardly matters here: the fitted a and b "
+    f"({float(pa[2]):,.0f} and {float(pa[3]):,.0f}) give every member the same chance of dropping out after a purchase, about "
+    f"{100 * float(pa[2]) / (float(pa[2]) + float(pa[3])):.0f}%. That is why the "
+    f"'still active' probability ranks buyers worse than recency, while the expected number of purchases ranks them a little better. "
+    f"Comparing time since the last purchase with each member's own usual gap does not help (AUC "
+    f"{float(bgv('AUC overdue against own rhythm (lower = more likely)')):.2f}): with only a few purchase days in two years, "
+    f"a member's 'usual gap' is mostly noise. Conclusion: the rhythm model is a modest improvement for ranking colder members, "
+    f"not a reason to replace the 26-week line."))
+
+sp = pd.read_csv(D / "sale_proxy.csv")
+tpl = tpl.replace("{{SALE_PROXY}}", "\n".join(
+    f'<tr{" class=\"pick\"" if "today" in x.definition else ""}><td>{e(x.definition)}</td><td class="num">{100 * x.mean_sale_share:.0f}%</td>'
+    f'<td class="num">{x.ari_vs_today:.2f}</td><td>{x.groups_kept.replace(" ", ", ")}</td><td class="num">{x.campaign:,}</td>'
+    f'<td class="num">{x.same_people_jaccard:.2f}</td><td class="num">{x.campaign_from_today_targets_1_3_pct:.0f}%</td>'
+    f'<td class="num">{x.campaign_from_today_divided_6_7_pct:.0f}%</td></tr>' for x in sp.itertuples()))
+oth = sp[~sp.definition.str.contains("today")]
+tpl = tpl.replace("{{SALE_PROXY_TEXT}}", (
+    f"Under every definition the same three targets are kept, with the same profiles, and no lapsing group gets in. The list has "
+    f"{oth.campaign.min():,}–{oth.campaign.max():,} customers instead of 31,485, and {100 * oth.same_people_jaccard.min():.0f}–"
+    f"{100 * oth.same_people_jaccard.max():.0f}% of the two lists' combined members are on both (Jaccard). What does move is the Online Divided group (7): "
+    f"under two of the three other definitions it also passes the rule. That fits the rest of the report, which finds the Divided groups "
+    f"sitting right on the line. The customers in each group change more (ARI {oth.ari_vs_today.min():.2f}–{oth.ari_vs_today.max():.2f}) "
+    f"because the sale share is one of the eight forming columns. So the conclusion holds, while the exact list depends on the "
+    f"definition, which is one more reason to build the final list with plain rules."))
+
 tpl = tpl.replace("{{WEEKS_SENS}}", "\n".join(
     f'<tr{" class=\"pick\"" if x.weeks == 26 else ""}><td class="num">{x.weeks}</td><td>{x.groups_kept.replace(" ", ", ")}</td>'
     f'<td class="num">{x.campaign:,}</td><td class="num">{x.plain_rules:,}</td><td class="num">{x.rare_shoppers_beyond:,}</td></tr>'

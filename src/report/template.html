@@ -65,12 +65,12 @@
 <h2 id="short">In short</h2>
 <div class="box ex-b"><div class="label">The answer</div>
 <ul>
-<li><strong>Who:</strong> 79,889 ACTIVE club members who get the newsletter, have been customers for over a year, and bought on only 1 or 2 days between September 2019 and September 2020.</li>
+<li><strong>Who:</strong> 79,889 ACTIVE club members who get the newsletter, also bought at least once in the year before, and bought on only 1 or 2 days between September 2019 and September 2020.</li>
 <li><strong>Groups:</strong> k-means on 8 behaviour columns gives <strong>9 stable groups</strong> (in 100 bootstrap samples, each group's average overlap with itself is 0.97 or more). They differ by how recently people bought, channel, taste (Ladieswear or Divided) and how much they buy on sale.</li>
 <li><strong>Targets:</strong> 3 groups are still warm, buy at the usual price and use one channel: recent online Ladieswear, recent online mixed-wardrobe and recent store Ladieswear shoppers. After customer filters, <strong>31,485 members</strong>, each group with its own message.</li>
 <li><strong>Test:</strong> 20% of each group is a control group; the outcome is "bought again within 8 weeks". Each group can detect a lift of about 3 points (2.9–3.5).</li>
-<li><strong>Checks:</strong> a backtest (data cut at 28 July 2020) shows the lapsing groups really bought less by themselves; synthetic data shows the groups are patterns of how habits combine, not slices of single columns.</li>
-<li><strong>Left out on purpose:</strong> 34,997 rare shoppers who last bought more than 26 weeks ago. They are outside this goal: they have stopped coming, not just come rarely.</li>
+<li><strong>Checks:</strong> a backtest (data cut at 28 July 2020) shows the lapsing groups really bought less by themselves; changing how "on sale" is measured keeps the same three targets; synthetic data shows the groups are patterns of how habits combine, not slices of single columns.</li>
+<li><strong>Left out on purpose:</strong> 34,997 rare shoppers whose last purchase was more than 26 weeks ago. They have not necessarily stopped: in the backtest 18.2% of them came back within 8 weeks without any campaign, against 24.7% of the campaign list. They are left for a later, smaller test (Step 10).</li>
 <li><strong>Honest limit:</strong> the groups are divisions of a smooth spread (silhouette 0.24), and plain rules pick nearly the same customers. Recommendation: <strong>rules build the list, groups choose the message</strong>.</li>
 </ul></div>
 
@@ -96,17 +96,23 @@
 <p>The guide asks for two things before any data: the goal, and the conditions a group must meet before we act on it (knock-out criteria).</p>
 
 <div class="box ex-a"><div class="label">Decision</div>
-<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days from 25 Sep 2019 to 22 Sep 2020. "Customer for more than 12 months" is measured as a first purchase on or before 24 Sep 2019, so every member of the pool also bought in the year before. They must be reachable (newsletter and active account) and have been customers for more than 12 months. This is a grouping task, not a prediction task.</p>
+<p><strong>Goal:</strong> “I want active club members who rarely shop to buy more often.” Active means <code>club_member_status</code> = ACTIVE. "Rarely" means 1 or 2 purchase days from 25 Sep 2019 to 22 Sep 2020. Members must also be reachable (newsletter and active account) and must have bought at least once in the year before (20 Sep 2018 – 24 Sep 2019). The data starts in September 2018, so this is the closest it gets to "a customer for more than a year". This is a grouping task, not a prediction task.</p>
 <p><strong>A good target group</strong> for a "come back sooner" campaign (club points or a reminder with new items, not a discount):</p>
 <ul>
-  <li><strong>still warm:</strong> its typical member bought in the last 26 weeks. Members gone longer than that are no longer warm, and those gone more than about 9 months (36 weeks) are not rare shoppers but members being lost: bringing them back is a different goal with a different message, so they are outside this campaign. This is a business choice that narrows the brief, and a large one: 34,997 of the 79,889 last bought more than 26 weeks ago (Step 10 shows what moves when the line moves);</li>
+  <li><strong>still warm:</strong> its typical member bought in the last 26 weeks. This is where the brief gets narrower, and by a lot: 34,997 of the 79,889 last bought more than 26 weeks ago. They are still active members, just colder ones, and a "come back sooner" reminder fits them less well. Groups whose typical member is past 36 weeks (about 9 months) are called <em>lapsing</em> in this report. Step 10 shows what changes when the 26-week line moves, and how often the colder members came back by themselves;</li>
   <li><strong>buys at the usual price:</strong> people who buy almost only on sale come back when the sale comes. Offering them more discounts would only teach them to wait for one;</li>
   <li><strong>reachable through one channel:</strong> mostly online or mostly in store, so the message and the offer can fit;</li>
   <li><strong>large enough:</strong> at least 5% of the pool (about 4,000 people), enough for a separate message and a control group.</li>
 </ul></div>
 <div class="box note"><div class="label">Why</div>
-<p>Every later choice depends on this list, especially which columns form the groups (Step 4) and how many groups to keep (Step 8). "Customer for more than 12 months" makes "rare" a habit rather than newness. The "still warm" and "usual price" conditions come from the goal: we want more visits that would not have happened anyway, not discounts on visits that would have.</p>
-<p>"Reachable" removes about two thirds of the active rare shoppers (467,286 → 150,489). That is on purpose: the campaign goes out through the club newsletter, so members who do not get it cannot be in this test. They would need another channel (the app or the store) and a separate plan.</p></div>
+<p>Every later choice depends on this list, especially which columns form the groups (Step 4) and how many groups to keep (Step 8). Asking for a purchase in the year before makes "rare" a habit rather than newness. The "still warm" and "usual price" conditions come from the goal: we want more visits that would not have happened anyway, not discounts on visits that would have.</p>
+<p>"Reachable" removes about two thirds of the active rare shoppers (467,286 → 150,489). That is on purpose: the campaign goes out through the club newsletter, so members who do not get it cannot be in this test. They would need another channel (the app or the store) and a separate plan.</p>
+<p>The last rule removes almost half of what is left (150,489 → 80,013). The members it removes look like newcomers rather than missing regulars: fewer of them have 2 purchase days, they bought more recently, more of them buy only online, and they are younger. Almost a third first appeared in the last 13 weeks:</p>
+<table class="small">
+<tr><th>Reachable rare shoppers</th><th class="num">Customers</th><th class="num">2 purchase days</th><th class="num">Median weeks since last</th><th class="num">Only online</th><th class="num">Median age</th><th class="num">First seen in last 13 weeks</th></tr>
+{{TENURE}}
+</table>
+<p>The data cannot tell a true newcomer from an older member who bought nothing in 2018–19, because it starts in September 2018. So some long-standing members are lost by this rule.</p></div>
 <div class="box ex-b"><div class="label">Evidence</div>
 <table>
 <tr><th>Step</th><th class="num">Customers</th></tr>
@@ -114,7 +120,7 @@
 </table>
 <p>None of the columns of the three tables is a group label or an outcome, so there is nothing to predict. The pool is too large for one-by-one treatment and too mixed for one message: half buy only online, a third only in store, and the last purchase was 4 weeks ago for some and 46 weeks ago for others (10th and 90th percentiles).</p></div>
 <div class="box warn"><div class="label">Caution: an unusual year</div>
-<p>The 12 months end in September 2020, so they include the COVID-19 store closures. Some members are "rare" because stores were shut, not by habit. This is one more reason to require a customer history of more than 12 months, and to use a control group in Step 10 instead of comparing with last year.</p></div>
+<p>The 12 months end in September 2020, so they include the COVID-19 store closures. Some members are "rare" because stores were shut, not by habit. This is one more reason to ask for a purchase in the year before, and to use a control group in Step 10 instead of comparing with last year.</p></div>
 
 <div class="box next"><div class="label">Leads to Step 2</div><p>Step 1 gives the pool, <strong>80,013</strong> ACTIVE, reachable club members with 1–2 purchase days in the last 12 months, and the conditions a target group must meet (still warm, usual price, one channel, large enough). Step 2 looks at what the data says about them.</p></div>
 
@@ -176,7 +182,7 @@
 <tr><th>Column</th><th>Role</th><th>Reason</th></tr>
 {{ROLES}}
 </table>
-<p><strong>8 columns form the groups:</strong> how much they buy, price level, sale buying, channel, two taste shares, how long since the last purchase, and how often they came the year before.</p></div>
+<p><strong>8 columns form the groups:</strong> how much they buy, price level, sale buying, channel, two taste shares, how long since the last purchase, and how often they came the year before. The table also lists <code>sport_share</code> and <code>spend</code>. They were never among the 13 candidates: both can be built from the data, but each only repeats other columns.</p></div>
 <div class="box note"><div class="label">Why</div>
 <p><strong>Rule 1:</strong> the goal is "more often", and the campaign must decide <em>what</em> to show (taste, price level), <em>how</em> (channel, sale or full price) and <em>when</em> (how warm they are, how often they used to come). Each forming column answers one of these.</p>
 <p><strong>Purchase days</strong> is the rule that made the pool. If it forms the groups, the pool is split by its own definition. Letting it form groups would simply split the pool into 1-day and 2-day customers. Here it is a filter, already applied in Step 1.</p>
@@ -246,6 +252,8 @@
 <li><strong>COVID-19:</strong> the year includes store closures, so some "rare" store shoppers may come back by themselves once stores are fully open. The control group in Step 10 handles this, because it is affected in the same way.</li>
 <li><strong>No past campaigns in the data:</strong> the actions are reasonable ideas, not proven effects. Only the test can show whether they work.</li>
 <li><strong>Price is scaled</strong> and not in currency, so price levels are shown as "× the pool's median".</li>
+<li><strong>"On sale" is estimated:</strong> the data has no sale flag, so a piece counts as bought on sale when its price is under 0.8 × the article's median price. Articles sold mostly on sale have a low median, and a lasting price cut also counts. With three other definitions the same three targets are always kept, and the lists overlap by 83–88% (Jaccard; <a href="extra_checks.html#a8">Extra checks A8</a>).</li>
+<li><strong>Seasonality of the baseline:</strong> the test's baselines come from August–September 2020. A campaign sent in another season would start from a different rate, which is one more reason to compare with a control group sent at the same time.</li>
 <li><strong>"Active" and newsletter fields are read as "reachable":</strong> the Kaggle data does not define them. If <code>Active</code> means something else, the pool changes size (it removes about two thirds of rare shoppers), though not the method.</li>
 <li><strong>One snapshot of club status:</strong> the customer table is a single snapshot, so the 2019 baseline and the backtest use the 2020 club status and newsletter fields. Their rates may be slightly off for members whose status changed.</li>
 <li><strong>Weak structure:</strong> the groups are divisions of a spread. Re-run the analysis every six months and check the groups still hold.</li>

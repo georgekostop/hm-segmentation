@@ -83,7 +83,6 @@ def test_backtest_numbers():
     lap = [i for i in dec.index if "36 weeks" in dec.reason[i]]
     a, b = g.bought_again_pct[lap].min(), g.bought_again_pct[lap].max()
     has(f"{a:.1f}% and {b:.1f}%")
-    has(f"{a:.1f}–{b:.1f}%")
     L = bo[bo.kind == "list"].set_index("label").bought_again_pct
     has(f"{L['Campaign list (kept groups + filters)']:.1f}% against {L['Knocked-out groups']:.1f}%")
     auc = bo[bo.kind == "auc"].set_index("label").bought_again_pct
@@ -207,6 +206,33 @@ def test_timing_sentence():
     has(f"{t.sale_months_share_pct[3]:.0f}% of its shopping in sale months")
     on = t.bought_in_closure_pct[[1, 2]]
     has(f"({on.min():.0f}–{on.max():.0f}%)")
+
+
+
+def test_beyond_the_line_and_new_checks():
+    L = bo.set_index("label").bought_again_pct
+    beyond, camp = L["Beyond the 26-week line (all groups)"], L["Campaign list (kept groups + filters)"]
+    has(f"in the backtest {beyond:.1f}% of them came back within 8 weeks without any campaign, against {camp:.1f}% of the campaign list")
+    assert beyond < camp                                                   # "they come back less often"
+    sp = pd.read_csv(D / "sale_proxy.csv")
+    o = sp[~sp.definition.str.contains("today")]
+    has(f"lists overlap by {100 * o.same_people_jaccard.min():.0f}–{100 * o.same_people_jaccard.max():.0f}% (Jaccard")
+    assert o.groups_kept.str.startswith("1 2 3").all()                    # "the same three targets are always kept"
+    assert (o.campaign_from_today_lapsing_4_5_pct < 1).all()               # "no lapsing group gets in"
+    assert (o.groups_kept.str.contains("7")).sum() == 2                    # "under two of the three other definitions"
+    t = pd.read_csv(D1 / "tenure_check.csv").set_index("who")
+    rm, kp = t.iloc[0], t.iloc[1]
+    assert "removed" in t.index[0] and "kept" in t.index[1]
+    assert rm.two_days_pct < kp.two_days_pct and rm.median_weeks_since_last < kp.median_weeks_since_last
+    assert rm.online_only_pct > kp.online_only_pct and rm.median_age < kp.median_age
+    assert 28 <= rm.first_seen_in_last_13_weeks_pct <= 34                  # "almost a third"
+    bg = pd.read_csv(D / "backtest_bgnbd.csv").set_index("what").value
+    assert float(bg["AUC BG/NBD expected purchase days"]) > float(bg["AUC weeks since last purchase (today's rule)"])   # "a little better"
+    assert float(bg["AUC BG/NBD probability still active"]) < float(bg["AUC weeks since last purchase (today's rule)"])
+    assert float(bg["AUC overdue against own rhythm (lower = more likely)"]) < float(bg["AUC weeks since last purchase (today's rule)"])
+    assert float(bg["list: same size, highest BG/NBD among usual price: bought again %"]) > float(bg["list: plain rules (warm, usual price): bought again %"])
+    dx = pd.read_csv(D / "detectable_extra.csv")
+    assert dx.detectable_pp.iloc[0] > 2                                    # "a club offer will probably add less than that"
 
 
 if __name__ == "__main__":

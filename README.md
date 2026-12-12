@@ -19,7 +19,8 @@ python run_all.py --quick      # the ten steps, about 40 minutes
 ```
 
 `--quick` runs every step of the ten-step process and builds both pages. It skips only the extra checks
-(other scalings and outliers, other scores, 255 column combinations and dimension reduction, maps, synthetic data)
+(other scalings and outliers, other scores, 255 column combinations and dimension reduction, maps, synthetic data,
+other definitions of "on sale")
 and reuses their results, which are already in `outputs/`. For the full run also install
 `pip install -r requirements-extra.txt` (UMAP and PyTorch, used only by those extra checks).
 
@@ -48,16 +49,16 @@ results as the ones committed in `outputs/`.
 | Step | Script in `src/` | What it does |
 |---|---|---|
 | 0 | `step00_merge.py` | Joins transactions, customers and articles into `data/merged.parquet` |
-| 1 | `step01_decide.py` | Goal and target conditions. Selects ACTIVE club members who are reachable (newsletter), have been customers for more than 12 months, and had 1–2 purchase days in the last year |
+| 1 | `step01_decide.py`, `step01b_tenure_check.py` | Goal and target conditions. Selects ACTIVE club members who are reachable (newsletter), bought at least once in the year before (the data starts in September 2018), and had 1–2 purchase days in the last year. The check shows who that last rule removes |
 | 2 | `step02_understand.py` | Data dictionary: what every column means, its type and missing values |
 | 3 | `step03_clean.py` | Cleaning rules (contradictory newsletter fields, bulk buyers, duplicate rows), with a log of what each rule removed |
 | 4 | `step04a_build_columns.py`, `step04b_describe_columns.py`, `step04c_choose_columns.py` | One row per customer; descriptive statistics, histograms and correlations of the 13 candidates; each column gets a role (form groups / describe / filter / leave out) by the guide's five rules |
 | 5 | `step05_prepare.py` | Logarithms for skewed amounts, then every column on a 0-to-1 scale |
 | 6 | `step06_kmeans.py` | k-means for 2 to 10 groups, 50 random starts each |
 | 7 | `step07_options.py`, `step07b_indices.py` | Silhouette and smallest-group size per option; elbow, Calinski-Harabasz, Davies-Bouldin and a Bayesian Gaussian mixture |
-| 8 | `step08a_stability.py`, `step08b_centres.py`, `step08c_alternatives.py`, `step08d_rule_by_option.py` | The Step 10 group rule applied to every option; Bootstrap stability (Jaccard, 100 samples), centres back in original units to choose the number of groups, and a check: could fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) do better? |
+| 8 | `step08a_stability.py`, `step08b_centres.py`, `step08c_alternatives.py`, `step08d_rule_by_option.py`, `step08e_sale_proxy.py` | The Step 10 group rule applied to every option; other definitions of "bought on sale" with everything after Step 4 rerun; Bootstrap stability (Jaccard, 100 samples), centres back in original units to choose the number of groups, and a check: could fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) do better? |
 | 9 | `step09_describe.py`, `step09b_maps.py`, `step09c_what_they_buy.py` | Group profiles (medians), top products, names; maps of the groups with PCA, UMAP and t-SNE; what each group buys against the pool (the evidence behind the messages) |
-| 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py`, `step10d_backtest.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift (baselines from the backtest; Bonferroni for the two arms of group 1), a comparison with plain rules, a Bayesian reading of the test (simulated), and a backtest (Steps 1-6 rerun at 2020-07-28, with the group decisions remade by a written rule, then who really bought again, and on how many days, in the next 8 weeks; plus the timing of purchases). `step10d` runs before `step10b`, which uses its rates |
+| 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py`, `step10d_backtest.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift (baselines from the backtest; Bonferroni for the two arms of group 1), a comparison with plain rules, a Bayesian reading of the test (simulated), and a backtest (Steps 1-6 rerun at 2020-07-28, with the group decisions remade by a written rule, then who really bought again, and on how many days, in the next 8 weeks; plus the timing of purchases and a buying-rhythm model, BG/NBD, fitted on data up to the cutoff only). The test also gives the power of offer vs no offer and of a later pilot beyond the 26-week line. `step10d` runs before `step10b`, which uses its rates |
 | check | `check_preparation.py`, `check_synthetic.py`, `tests/test_pipeline.py` | Other scalings and multivariate outliers (Isolation Forest, robust Mahalanobis); synthetic data (one field at a time, cross-tabs, CART, TVAE, plus CART and a tuned TVAE on finer bands and synthpop-style sequential CART; a copy check; Gaussian mixture and latent class analysis on the known-answer test); unit tests |
 | report | `report_figures.py`, `build_report.py` | Figures and the two HTML pages (`segmentation_report.html`, `extra_checks.html`), filled from the CSVs in `outputs/` |
 

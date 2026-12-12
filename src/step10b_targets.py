@@ -7,7 +7,8 @@
    group's campaign customers in the backtest (8 weeks after 2020-07-28, written by step10d_backtest.py). In the
    largest group two arms share one control, so each is tested at 2.5% (Bonferroni) to keep the 5% overall.
 5. Was grouping needed? The same conditions as plain rules, compared with the grouping's target list.
-Output: outputs/steps4-10/target_filters.csv, campaign_list.csv, detectable_lift.csv, rules_vs_groups.csv
+   Also, outside that family: offer vs no offer, and a possible later pilot beyond the warm line.
+Output: outputs/steps4-10/target_filters.csv, campaign_list.csv, detectable_lift.csv, detectable_extra.csv, rules_vs_groups.csv
 """
 import sys
 from pathlib import Path
@@ -72,6 +73,21 @@ nc, nt = (camp.arm == "control").sum(), (camp.arm != "control").sum()
 mde.loc[len(mde)] = dict(group="all", arm="any message", n=nt, control=nc, baseline=pall, z_alpha=Z_ONE,
                          detectable_pp=100 * (Z_ONE + Z_POWER) * np.sqrt(pall * (1 - pall) * (1 / nt + 1 / nc)))
 mde.to_csv(D / "detectable_lift.csv", index=False)
+# secondary questions, outside the 5% family above: (a) offer vs no offer in the largest group (two contacted arms of
+# equal size, no control involved); (b) a possible later pilot among members beyond the warm line (3,000 contacted,
+# 750 control), at their backtest baseline. Tested at 5% two-sided, 80% power.
+ex = []
+d = camp[camp.group == biggest].arm.value_counts()
+p = p_base[biggest]
+ex.append(dict(question="offer vs no offer, group " + str(biggest), n=d["message + club offer"], other=d["message, no offer"], baseline=p,
+               detectable_pp=100 * (Z_ONE + Z_POWER) * np.sqrt(p * (1 - p) * (1 / d["message + club offer"] + 1 / d["message, no offer"]))))
+bo = pd.read_csv(D / "backtest_outcome.csv")
+pb = bo.loc[bo.label == f"Beyond the {WARM}-week line (all groups)", "bought_again_pct"].iloc[0] / 100
+ex.append(dict(question=f"later pilot beyond the {WARM}-week line", n=3000, other=750, baseline=pb,
+               detectable_pp=100 * (Z_ONE + Z_POWER) * np.sqrt(pb * (1 - pb) * (1 / 3000 + 1 / 750))))
+ex = pd.DataFrame(ex)
+ex.to_csv(D / "detectable_extra.csv", index=False)
+print(ex.round(3).to_string(index=False))
 print("\nbaseline (backtest, campaign customers of each group):", {k: round(v, 3) for k, v in p_base.items()})
 print(mde.round(3).to_string(index=False))
 

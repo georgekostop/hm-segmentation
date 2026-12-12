@@ -7,7 +7,7 @@ Window: last 12 months = 2019-09-24 (excl.) .. 2020-09-22.  "Before" = the 12 mo
 
 Reads:  outputs/steps1-3/pool_clean.csv, outputs/steps1-3/transactions_clean.parquet, data/merged.parquet, customers.csv
 Output: outputs/steps1-3/candidates.parquet        one row per customer, raw candidate columns
-        outputs/steps1-3/column_roles.csv          every column considered: candidate or not, and why
+        outputs/steps1-3/candidate_columns.csv     every column considered: candidate or not, and why
 """
 import os
 import sys
@@ -50,7 +50,7 @@ ROLES = [
     ("tenure", False, "data starts 2018-09-20 and Step 1 kept only customers from before 2019-09-24: little left to tell apart"),
 ]
 roles = pd.DataFrame(ROLES, columns=["column", "candidate", "why"])
-roles.to_csv(OUT / "column_roles.csv", index=False)
+roles.to_csv(OUT / "candidate_columns.csv", index=False)
 CANDS = roles.loc[roles.candidate, "column"].tolist()
 print("Question 1 - does the column matter for the purpose?")
 for r in roles.itertuples():

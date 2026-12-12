@@ -1,0 +1,17 @@
+what,value
+"fitted parameters r, alpha, a, b","5.214, 111.97, 344946.122, 6123896.834"
+converged,True
+predicted purchase days per customer in the 8 weeks,0.284
+actual purchase days per customer in the 8 weeks,0.298
+AUC weeks since last purchase (today's rule),0.57
+AUC BG/NBD expected purchase days,0.596
+AUC BG/NBD probability still active,0.547
+AUC overdue against own rhythm (lower = more likely),0.53
+"list: plain rules (warm, usual price): customers",33419
+"list: plain rules (warm, usual price): bought again %",24.5
+"list: same size, highest BG/NBD among usual price: customers",33419
+"list: same size, highest BG/NBD among usual price: bought again %",25.7
+BG/NBD list members beyond the 26-week line: customers,7124
+BG/NBD list members beyond the 26-week line: bought again %,22.6
+plain-rule members the BG/NBD list leaves out: customers,7124
+plain-rule members the BG/NBD list leaves out: bought again %,16.9

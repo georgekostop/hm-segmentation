@@ -15,9 +15,11 @@ No campaign ran in those weeks, so this measures what customers did BY THEMSELVE
 of a campaign; only the test in Step 10 can measure that.
 Also: today's model placed on the same customers, compared with the refit (do the same groups come back?), and the
 timing of purchases (season, weekends, spring 2020 closures, gap between the two days).
+And a buying-rhythm model (BG/NBD, Fader, Hardie & Lee 2005) fitted only on purchases up to 2020-07-28: does a
+member's own rhythm say who buys again better than weeks since the last purchase?
 
 Output: outputs/steps4-10/backtest_outcome.csv, backtest_stability.csv, backtest_decisions.csv, backtest_timing.csv,
-        timing_profile.csv
+        timing_profile.csv, backtest_bgnbd.csv
 """
 import os
 import shutil
@@ -155,6 +157,9 @@ rows += [row("Campaign list (kept groups + filters)", df[df.campaign], "list"),
          row("Plain rules (warm and usual price)", df[df.rules], "list"),
          *[row(f"{g}. {names[g]}: campaign customers", x, "campaign_group") for g, x in df[df.campaign].groupby("group")],
          row("Knocked-out groups", df[~df.kept_group], "list"),
+         row(f"Beyond the {WARM}-week line (all groups)", df[df.weeks_since_last > WARM], "beyond"),
+         row(f"Beyond the line: {WARM}-36 weeks", df[(df.weeks_since_last > WARM) & (df.weeks_since_last <= 36)], "beyond"),
+         row("Beyond the line: over 36 weeks", df[df.weeks_since_last > 36], "beyond"),
          row("All backtest customers", df, "list")]
 out = pd.DataFrame(rows)
 rate = df.groupby("group").bought.transform("mean")
@@ -163,6 +168,62 @@ out = pd.concat([out, pd.DataFrame([dict(kind="auc", label=k, bought_again_pct=r
 out.to_csv(D / "backtest_outcome.csv", index=False)
 print("\nBought again within 8 weeks after 2020-07-28:")
 print(out.to_string(index=False))
+
+
+# ---------------------------------------------------------------- 5. buying rhythm: BG/NBD
+# Each member buys at their own rate while "alive" and may drop out after any purchase (Fader, Hardie & Lee 2005).
+# Inputs per member, from the first purchase in the data (2018-09-20) up to 2020-07-28 only, in weeks:
+#   x = purchase days after the first one, t_x = weeks from first to last purchase day, T = weeks from first day to 2020-07-28
+# The four parameters are fitted by maximum likelihood on these customers; the outcome is never used in the fit.
+from scipy.optimize import minimize
+from scipy.special import gammaln, hyp2f1
+
+h = con.execute(f"""SELECT customer_id, count(DISTINCT t_dat) - 1 x, date_diff('day', min(t_dat), max(t_dat)) / 7.0 tx,
+                           date_diff('day', min(t_dat), TIMESTAMP '{REF}') / 7.0 T
+                    FROM '{MERGED}' JOIN ids USING (customer_id) WHERE t_dat <= TIMESTAMP '{REF}' GROUP BY 1""").df()
+h = h.set_index("customer_id").reindex(df.index)
+x, tx, T = h.x.to_numpy(float), h.tx.to_numpy(float), h["T"].to_numpy(float)
+
+
+def nll(lp):
+    r, al, a, b = np.exp(lp)
+    A1 = gammaln(r + x) - gammaln(r) + r * np.log(al)
+    A2 = gammaln(a + b) + gammaln(b + x) - gammaln(b) - gammaln(a + b + x)
+    A3 = -(r + x) * np.log(al + T)
+    A4 = np.where(x > 0, np.log(a) - np.log(np.maximum(b + x - 1, 1e-12)) - (r + x) * np.log(al + tx), -np.inf)
+    return -(A1 + A2 + np.logaddexp(A3, A4)).sum()
+
+
+fit = minimize(nll, np.log([1, 10, 1, 1]), method="Nelder-Mead", options=dict(maxiter=4000, xatol=1e-6, fatol=1e-6))
+r, al, a, b = np.exp(fit.x)
+odds = np.where(x > 0, a / (b + x - 1) * ((al + T) / (al + tx)) ** (r + x), 0)
+p_alive = 1 / (1 + odds)
+w = 8.0                                                    # the hidden 8 weeks
+expected = ((a + b + x - 1) / (a - 1) * (1 - ((al + T) / (al + T + w)) ** (r + x) * hyp2f1(r + x, b + x, a + b + x - 1, w / (al + T + w)))
+            / (1 + odds))
+overdue = df.weeks_since_last.to_numpy() / np.where(x > 0, tx / np.maximum(x, 1), np.nan)   # weeks since last / own usual gap
+bg = [dict(what="fitted parameters r, alpha, a, b", value=f"{r:.3f}, {al:.2f}, {a:.3f}, {b:.3f}"),
+      dict(what="converged", value=bool(fit.success)),
+      dict(what="predicted purchase days per customer in the 8 weeks", value=round(float(expected.mean()), 3)),
+      dict(what="actual purchase days per customer in the 8 weeks", value=round(float(df.days8.mean()), 3)),
+      dict(what="AUC weeks since last purchase (today's rule)", value=round(roc_auc_score(df.bought, -df.weeks_since_last), 3)),
+      dict(what="AUC BG/NBD expected purchase days", value=round(roc_auc_score(df.bought, expected), 3)),
+      dict(what="AUC BG/NBD probability still active", value=round(roc_auc_score(df.bought, p_alive), 3)),
+      dict(what="AUC overdue against own rhythm (lower = more likely)", value=round(roc_auc_score(df.bought, -np.nan_to_num(overdue, nan=np.nanmedian(overdue))), 3))]
+# same-size lists: the plain rules (warm, usual price) against the members BG/NBD ranks highest among the usual-price ones
+usual = (df.markdown_share < SALE).to_numpy()
+n = int(df.rules.sum())
+top = np.zeros(len(df), bool)
+top[np.flatnonzero(usual)[np.argsort(-expected[usual])[:n]]] = True
+beyond = (df.weeks_since_last > WARM).to_numpy()
+for lab, m in [("list: plain rules (warm, usual price)", df.rules.to_numpy()), ("list: same size, highest BG/NBD among usual price", top),
+               ("BG/NBD list members beyond the 26-week line", top & beyond), ("plain-rule members the BG/NBD list leaves out", df.rules.to_numpy() & ~top)]:
+    bg.append(dict(what=f"{lab}: customers", value=int(m.sum())))
+    bg.append(dict(what=f"{lab}: bought again %", value=round(100 * df.bought.to_numpy()[m].mean(), 1)))
+bg = pd.DataFrame(bg)
+bg.to_csv(D / "backtest_bgnbd.csv", index=False)
+print("\nBG/NBD buying rhythm:")
+print(bg.to_string(index=False))
 
 
 # ---------------------------------------------------------------- timing of purchases

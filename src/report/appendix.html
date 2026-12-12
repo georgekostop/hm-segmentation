@@ -147,3 +147,19 @@
 <tr><th>Group</th><th class="num">Last month</th><th class="num">Sale months</th><th class="num">Weekends</th><th class="num">In closures</th><th class="num">Same weeks a year earlier</th><th class="num">Gap (weeks)</th></tr>
 {{TIMING}}
 </table></div>
+
+<h2 id="a8">A8. Step 4: does the result rest on how "on sale" is measured?</h2>
+<p>The data has no sale flag. <code>markdown_share</code> counts a piece as bought on sale when its price is under 0.8 × the article's median price over the two years. That is an estimate with two weak spots: an article sold mostly on sale has a low median, and a lasting price cut also counts as a sale. So the column was rebuilt four ways, and everything after it was rerun unchanged (Step 5, k-means with 9 groups and 50 starts, the Step 10 group rule and filters). The "usual price" version uses the article's 75th-percentile price, which sales pull down less.</p>
+<div style="overflow-x:auto"><table class="small">
+<tr><th>"On sale" means a price under</th><th class="num">Average share on sale</th><th class="num">Same groups (ARI)</th><th>Groups kept</th><th class="num">Campaign</th><th class="num">Same people as today</th><th class="num">From today's targets</th><th class="num">From today's Divided groups</th></tr>
+{{SALE_PROXY}}
+</table></div>
+<p>{{SALE_PROXY_TEXT}}</p>
+
+<h2 id="a9">A9. Step 10: a buying-rhythm model (BG/NBD)</h2>
+<p>The 26-week line treats every member alike. The BG/NBD model (Fader, Hardie &amp; Lee 2005) instead assumes each member buys at their own steady rate while active, and may drop out after any purchase. It uses three numbers per member, taken from purchases between the start of the data (September 2018) and 28 July 2020 only: how many purchase days came after the first one, when the last one was, and how long the member has been known. It never sees the 8 hidden weeks, so the backtest is a fair test.</p>
+<table class="small">
+<tr><th>What</th><th class="num">Value</th></tr>
+{{BGNBD}}
+</table>
+<p>{{BGNBD_TEXT}}</p>

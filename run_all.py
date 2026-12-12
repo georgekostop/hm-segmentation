@@ -4,7 +4,7 @@
     python run_all.py --from 4     # start from a later step (earlier outputs must exist)
     python run_all.py --only 10    # run a single step
     python run_all.py --quick      # the ten steps only (about 40 minutes): skips the appendix checks and reuses
-                                   # their results already in outputs/ (extra checks A1-A6)
+                                   # their results already in outputs/ (extra checks A1-A6, A8)
 
 Needs the three Kaggle files in data/ (see data/README.md). Results go to outputs/, the report to
 segmentation_report.html.
@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 STEPS = [
     (0, "step00_merge.py", "Join transactions, customers and articles"),
     (1, "step01_decide.py", "Decide what you want: the pool of active club members who rarely shop"),
+    (1, "step01b_tenure_check.py", "Check: who the 'bought in the year before' rule removes"),
     (2, "step02_understand.py", "Understand the data"),
     (3, "step03_clean.py", "Clean the data"),
     (4, "step04a_build_columns.py", "Build one row per customer with every candidate column"),
@@ -30,6 +31,7 @@ STEPS = [
     (8, "step08a_stability.py", "Check the groups are real (100 bootstrap samples)"),
     (8, "step08b_centres.py", "Centres back in original units"),
     (8, "step08d_rule_by_option.py", "The Step 10 group rule applied to every option (one criterion for k)"),
+    (8, "step08e_sale_proxy.py", "Check: other definitions of 'bought on sale' (everything after Step 4 rerun)"),
     (8, "step08c_alternatives.py", "Check: fewer columns (255 combinations) or dimension reduction (PCA, UMAP, t-SNE)"),
     (9, "step09_describe.py", "Describe and name the groups"),
     (9, "step09b_maps.py", "Maps of the groups (PCA, UMAP, t-SNE), to look at them"),
@@ -46,7 +48,7 @@ STEPS = [
 
 
 # appendix checks: skipped by --quick (their results are already in outputs/)
-APPENDIX_ONLY = {"step07b_indices.py", "step08c_alternatives.py", "step09b_maps.py", "check_preparation.py", "check_synthetic.py"}
+APPENDIX_ONLY = {"step07b_indices.py", "step08c_alternatives.py", "step09b_maps.py", "check_preparation.py", "check_synthetic.py", "step08e_sale_proxy.py"}
 
 
 def main():

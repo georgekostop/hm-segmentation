@@ -74,7 +74,7 @@ seg = pd.read_csv(OUT / "segments.csv", index_col=0)
 keep = pd.read_csv(OUT / "decisions.csv").query("decision == 'keep'").group.tolist()
 camp = pd.read_csv(OUT / "campaign_list.csv")
 labels = ["All customers", "ACTIVE club members", "1–2 purchase days in the last 12 months", "Reachable (newsletter, active account)",
-          "Customer for more than 12 months", "After cleaning", f"In the {len(keep)} target groups", "After the customer filters",
+          "Bought in the year before", "After cleaning", f"In the {len(keep)} target groups", "After the customer filters",
           "Receive the message (control group left out)"]
 steps = ["Step 1", "Step 1", "Step 1", "Step 1", "Step 1", "Step 3", "Steps 8–10", "Step 10", "Step 10"]
 values = list(f1.customers) + [pool, int(seg.group.isin(keep).sum()), len(camp), int((camp.arm != "control").sum())]

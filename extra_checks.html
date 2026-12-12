@@ -81,6 +81,8 @@
   <a href="#a5">A5. The test, the Bayesian way</a>
   <a href="#a6">A6. Synthetic data and unit tests</a>
   <a href="#a7">A7. When the groups last came</a>
+  <a href="#a8">A8. How "on sale" is measured</a>
+  <a href="#a9">A9. A buying-rhythm model</a>
 </nav>
 
 <main id="top">
@@ -348,6 +350,34 @@
 <tr><td>8. Online sale hunters</td><td class="num">Nov</td><td class="num">27%</td><td class="num">40%</td><td class="num">22%</td><td class="num">25%</td><td class="num">10</td></tr>
 <tr><td>9. Store sale hunters</td><td class="num">Dec</td><td class="num">37%</td><td class="num">28%</td><td class="num">8%</td><td class="num">19%</td><td class="num">9</td></tr>
 </table></div>
+
+<h2 id="a8">A8. Step 4: does the result rest on how "on sale" is measured?</h2>
+<p>The data has no sale flag. <code>markdown_share</code> counts a piece as bought on sale when its price is under 0.8 × the article's median price over the two years. That is an estimate with two weak spots: an article sold mostly on sale has a low median, and a lasting price cut also counts as a sale. So the column was rebuilt four ways, and everything after it was rerun unchanged (Step 5, k-means with 9 groups and 50 starts, the Step 10 group rule and filters). The "usual price" version uses the article's 75th-percentile price, which sales pull down less.</p>
+<div style="overflow-x:auto"><table class="small">
+<tr><th>"On sale" means a price under</th><th class="num">Average share on sale</th><th class="num">Same groups (ARI)</th><th>Groups kept</th><th class="num">Campaign</th><th class="num">Same people as today</th><th class="num">From today's targets</th><th class="num">From today's Divided groups</th></tr>
+<tr><td>0.7 x median</td><td class="num">11%</td><td class="num">0.75</td><td>1, 2, 3, 7</td><td class="num">36,899</td><td class="num">0.83</td><td class="num">87%</td><td class="num">8%</td></tr>
+<tr class="pick"><td>0.8 x median (today)</td><td class="num">19%</td><td class="num">1.00</td><td>1, 2, 3</td><td class="num">31,485</td><td class="num">1.00</td><td class="num">100%</td><td class="num">0%</td></tr>
+<tr><td>0.9 x median</td><td class="num">28%</td><td class="num">0.82</td><td>1, 2, 3</td><td class="num">27,949</td><td class="num">0.88</td><td class="num">99%</td><td class="num">1%</td></tr>
+<tr><td>0.8 x usual price</td><td class="num">27%</td><td class="num">0.62</td><td>1, 2, 3, 7</td><td class="num">30,545</td><td class="num">0.83</td><td class="num">92%</td><td class="num">8%</td></tr>
+</table></div>
+<p>Under every definition the same three targets are kept, with the same profiles, and no lapsing group gets in. The list has 27,949–36,899 customers instead of 31,485, and 83–88% of the two lists' combined members are on both (Jaccard). What does move is the Online Divided group (7): under two of the three other definitions it also passes the rule. That fits the rest of the report, which finds the Divided groups sitting right on the line. The customers in each group change more (ARI 0.62–0.82) because the sale share is one of the eight forming columns. So the conclusion holds, while the exact list depends on the definition, which is one more reason to build the final list with plain rules.</p>
+
+<h2 id="a9">A9. Step 10: a buying-rhythm model (BG/NBD)</h2>
+<p>The 26-week line treats every member alike. The BG/NBD model (Fader, Hardie &amp; Lee 2005) instead assumes each member buys at their own steady rate while active, and may drop out after any purchase. It uses three numbers per member, taken from purchases between the start of the data (September 2018) and 28 July 2020 only: how many purchase days came after the first one, when the last one was, and how long the member has been known. It never sees the 8 hidden weeks, so the backtest is a fair test.</p>
+<table class="small">
+<tr><th>What</th><th class="num">Value</th></tr>
+<tr><td>Predicted purchase days per customer, 8 hidden weeks</td><td class="num">0.284</td></tr>
+<tr><td>Actual purchase days per customer, 8 hidden weeks</td><td class="num">0.298</td></tr>
+<tr><td>AUC: weeks since the last purchase (today&#x27;s rule)</td><td class="num">0.57</td></tr>
+<tr><td>AUC: BG/NBD expected purchase days</td><td class="num">0.596</td></tr>
+<tr><td>AUC: BG/NBD probability the member is still active</td><td class="num">0.547</td></tr>
+<tr><td>AUC: weeks since last ÷ the member&#x27;s own usual gap</td><td class="num">0.53</td></tr>
+<tr><td>Plain rules list (33,419): bought again</td><td class="num">24.5%</td></tr>
+<tr><td>BG/NBD list of the same size: bought again</td><td class="num">25.7%</td></tr>
+<tr><td>Members it adds from beyond 26 weeks (7,124): bought again</td><td class="num">22.6%</td></tr>
+<tr><td>Warm members it drops (7,124): bought again</td><td class="num">16.9%</td></tr>
+</table>
+<p>The model is well calibrated in total (0.284 predicted against 0.298 actual). Its drop-out part hardly matters here: the fitted a and b (344,946 and 6,123,897) give every member the same chance of dropping out after a purchase, about 5%. That is why the 'still active' probability ranks buyers worse than recency, while the expected number of purchases ranks them a little better. Comparing time since the last purchase with each member's own usual gap does not help (AUC 0.53): with only a few purchase days in two years, a member's 'usual gap' is mostly noise. Conclusion: the rhythm model is a modest improvement for ranking colder members, not a reason to replace the 26-week line.</p>
 
 </main>
 </div>
