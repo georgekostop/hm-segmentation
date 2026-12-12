@@ -32,6 +32,7 @@ STEPS = [
     (8, "step08c_alternatives.py", "Check: fewer columns (255 combinations) or dimension reduction (PCA, UMAP, t-SNE)"),
     (9, "step09_describe.py", "Describe and name the groups"),
     (9, "step09b_maps.py", "Maps of the groups (PCA, UMAP, t-SNE), to look at them"),
+    (9, "step09c_what_they_buy.py", "What each group buys: product types against the pool, and the season"),
     (10, "step10a_baseline_2019.py", "Baseline: what rare shoppers did by themselves a year earlier"),
     (10, "step10d_backtest.py", "Backtest: Steps 1-6 at 2020-07-28, then who really bought in the next 8 weeks"),
     (10, "step10b_targets.py", "Choose targets and design the test"),
@@ -39,7 +40,7 @@ STEPS = [
     (11, "check_preparation.py", "Check Step 5: other scalings and multivariate outliers"),
     (11, "check_synthetic.py", "Check with synthetic data"),
     (11, "report_figures.py", "Figures"),
-    (11, "build_report.py", "Build segmentation_report.html (also runs the unit tests)"),
+    (11, "build_report.py", "Build segmentation_report.html and extra_checks.html (also runs the unit tests and the report-number checks)"),
 ]
 
 

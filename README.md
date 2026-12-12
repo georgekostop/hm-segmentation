@@ -36,7 +36,8 @@ about 30, and the synthetic-data check about 25. Useful options:
 ```bash
 python run_all.py --from 4     # start from a later step (earlier outputs must exist)
 python run_all.py --only 10    # one step only
-python tests/test_pipeline.py  # unit tests (need the outputs)
+python tests/test_pipeline.py      # unit tests (need the outputs)
+python tests/test_report_numbers.py # every number written in the report's sentences matches outputs/ (build_report.py runs it)
 ```
 
 The row order is fixed (sorted by `customer_id`) and every random step has a seed, so a run gives the same
@@ -55,7 +56,7 @@ results as the ones committed in `outputs/`.
 | 6 | `step06_kmeans.py` | k-means for 2 to 10 groups, 50 random starts each |
 | 7 | `step07_options.py`, `step07b_indices.py` | Silhouette and smallest-group size per option; elbow, Calinski-Harabasz, Davies-Bouldin and a Bayesian Gaussian mixture |
 | 8 | `step08a_stability.py`, `step08b_centres.py`, `step08c_alternatives.py` | Bootstrap stability (Jaccard, 100 samples), centres back in original units to choose the number of groups, and a check: could fewer columns (all 255 combinations) or dimension reduction (PCA, UMAP, t-SNE) do better? |
-| 9 | `step09_describe.py`, `step09b_maps.py` | Group profiles (medians), top products, names; maps of the groups with PCA, UMAP and t-SNE |
+| 9 | `step09_describe.py`, `step09b_maps.py`, `step09c_what_they_buy.py` | Group profiles (medians), top products, names; maps of the groups with PCA, UMAP and t-SNE; what each group buys against the pool (the evidence behind the messages) |
 | 10 | `step10a_baseline_2019.py`, `step10b_targets.py`, `step10c_test_design.py`, `step10d_backtest.py` | Knock-outs, customer filters, a 20% control group, the 2019 baseline, the smallest detectable lift (baselines from the backtest; Bonferroni for the two arms of group 1), a comparison with plain rules, a Bayesian reading of the test (simulated), and a backtest (Steps 1-6 rerun at 2020-07-28, with the group decisions remade by a written rule, then who really bought again, and on how many days, in the next 8 weeks; plus the timing of purchases). `step10d` runs before `step10b`, which uses its rates |
 | check | `check_preparation.py`, `check_synthetic.py`, `tests/test_pipeline.py` | Other scalings and multivariate outliers (Isolation Forest, robust Mahalanobis); synthetic data (one field at a time, cross-tabs, CART, TVAE, plus CART and a tuned TVAE on finer bands and synthpop-style sequential CART; a copy check; Gaussian mixture and latent class analysis on the known-answer test); unit tests |
 | report | `report_figures.py`, `build_report.py` | Figures and the two HTML pages (`segmentation_report.html`, `extra_checks.html`), filled from the CSVs in `outputs/` |
@@ -68,6 +69,7 @@ segmentation_report.html   Deliverable 1: the ten steps
 extra_checks.html          companion page: the extra checks behind the steps
 src/                       one script per step, plus src/report/ (report template and the guide's CSS)
 tests/test_pipeline.py     unit tests
+tests/test_report_numbers.py  checks the numbers written in the report's sentences against outputs/
 data/                      the three Kaggle files go here (not in git)
 outputs/steps1-3/          the pool of customers: Steps 1-3 and the per-customer columns
 outputs/steps4-10/         everything from Step 4 on: roles, groups, stability, profiles, campaign list

@@ -179,6 +179,14 @@ def test_backtest_decisions_follow_the_rule():
     assert ((d.cutoff_decision == "keep") == keep).all()
 
 
+def test_what_they_buy_shares():
+    w = pd.read_csv(OUT / "what_they_buy.csv")
+    assert (w.share_pct >= 2).all() and (w.x_pool > 0).all()
+    assert np.allclose(w.x_pool, w.share_pct / w.pool_share_pct, rtol=.1)       # shares are rounded to 0.1
+    s = pd.read_csv(OUT / "what_they_buy_season.csv").groupby("group").share_pct.sum()
+    assert ((s - 100).abs() < .5).all()                         # each group's seasons add up to 100%
+
+
 def test_two_arms_sharing_a_control_use_bonferroni():
     m = pd.read_csv(OUT / "detectable_lift.csv")
     m = m[m.group != "all"]

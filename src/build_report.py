@@ -135,6 +135,19 @@ tpl = tpl.replace("{{SYN_PLANT_METHODS}}", "\n".join(
     for x in pm.itertuples()))
 
 
+wb = pd.read_csv(D / "what_they_buy.csv")
+seas = pd.read_csv(D / "what_they_buy_season.csv").query("season == 'summer'").set_index("group").share_pct
+gp = pd.read_csv(D / "group_profiles.csv", index_col=0)
+nm = pd.read_csv(D / "names.csv").set_index("group").name
+kept_g = pd.read_csv(D / "decisions.csv").query("decision == 'keep'").group
+rows = []
+for g in kept_g:
+    top = wb[wb.group == g].nlargest(3, "x_pool")
+    men, kid = float(gp.loc["[describe] Menswear, % items", str(g)]), float(gp.loc["[describe] Kids, % items", str(g)])
+    rows.append(f'<tr><td>{g}. {e(nm[g])}</td><td>' + ", ".join(f"{e(x.product_type)} ×{x.x_pool:.1f} ({x.share_pct:.0f}%)" for x in top.itertuples())
+                + f'</td><td class="num">{seas[g]:.0f}%</td><td class="num">{men:.0f}% / {kid:.0f}%</td></tr>')
+tpl = tpl.replace("{{BUY}}", "\n".join(rows))
+
 ws = pd.read_csv(D / "sensitivity_weeks.csv")
 tpl = tpl.replace("{{WEEKS_SENS}}", "\n".join(
     f'<tr{" class=\"pick\"" if x.weeks == 26 else ""}><td class="num">{x.weeks}</td><td>{x.groups_kept.replace(" ", ", ")}</td>'
@@ -261,3 +274,9 @@ OUT.write_text(main, encoding="utf-8")
 OUT_EXTRA.write_text(extra, encoding="utf-8")
 for o in (OUT, OUT_EXTRA):
     print(f"wrote {o.name}: {o.stat().st_size / 1e6:.2f} MB")
+
+# the numbers written in sentences must still match the results (tests/test_report_numbers.py)
+chk = subprocess.run([sys.executable, str(ROOT / "tests" / "test_report_numbers.py")], capture_output=True, text=True, encoding="utf-8")
+print(chk.stdout.strip().splitlines()[-1])
+if chk.returncode:
+    sys.exit("a number in the report's text no longer matches outputs/:\n" + chk.stdout)

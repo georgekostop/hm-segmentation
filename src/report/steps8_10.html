@@ -78,11 +78,16 @@
 <tr><th>Step</th><th class="num">1 Recent online Ladieswear</th><th class="num">2 Recent online mixed wardrobe</th><th class="num">3 Recent store Ladieswear</th></tr>
 {{FILTERS}}
 </table>
-<p><strong>Campaign target: 31,485 customers</strong>, 39% of the pool. Suggested messages (ideas to be tested, not proven):</p>
+<p><strong>Campaign target: 31,485 customers</strong>, 39% of the pool. What each target group bought in the last 12 months (product types that are at least 2% of the group's pieces, with the three most over-represented against the pool):</p>
+<table>
+<tr><th>Target group</th><th>Bought more than the pool</th><th class="num">Pieces in summer (Jun–Aug)</th><th class="num">Menswear / Kids</th></tr>
+{{BUY}}
+</table>
+<p>Suggested messages, each tied to those differences (ideas to be tested, not proven):</p>
 <ul>
-<li><strong>1, online Ladieswear:</strong> new-season Ladieswear by email/app plus club points for a purchase within 6 weeks. They bought dresses and swimwear in the summer, so show autumn dresses and knitwear.</li>
-<li><strong>2, online mixed wardrobe:</strong> "something for everyone" (women, men, kids) with free delivery on the next order. They already buy for a household.</li>
-<li><strong>3, store Ladieswear:</strong> club points to redeem in their store, or early access to the new collection in store.</li>
+<li><strong>1, online Ladieswear:</strong> new-season Ladieswear by email/app plus club points for a purchase within 6 weeks. They bought swimwear far above the pool (about 2.4 times) and dresses a little above it, mostly in spring and summer, so show the autumn version: dresses and knitwear.</li>
+<li><strong>2, online mixed wardrobe:</strong> "something for everyone" (women, men, kids) with free delivery on the next order. They buy casual basics (shorts, T-shirts, vest tops) and more Menswear and Kids than the other targets: they shop for a household.</li>
+<li><strong>3, store Ladieswear:</strong> club points to redeem in their store, or early access to the new collection in store. They buy basics and underwear in store, most of it in summer.</li>
 </ul></div>
 
 <h3>Test</h3>
@@ -102,7 +107,7 @@
 </table>
 <img class="fig" src="{{img:fig_power}}" alt="Smallest detectable lift against the number of customers in a group">
 <p class="cap">The detectable lift falls quickly up to about 5,000 customers per group and slowly after that. The three target groups sit where a lift of about 3 points can be seen; much smaller groups could only see large lifts.</p>
-<p>Each group alone can detect a lift of 2.9–3.5 percentage points (for example 23% → 26%). All groups together can detect 1.7 points. A second outcome, the <strong>number of purchase days</strong> in the 8 weeks (0.32–0.41 days per customer in the backtest), shows whether contacted customers also come back more than once. A group at Step 7's size limit (5%, about 4,000 customers: 3,200 contacted, 800 control) could detect a lift of about 4.8 points at a 25% baseline; at 1,000 customers it would take about 10 points, more than any campaign is likely to add. That is one reason for the size limit.</p></div>
+<p>Each group alone can detect a lift of 2.9–3.5 percentage points (for example 23% → 26%). All groups together can detect 1.7 points. A second outcome, the <strong>number of purchase days</strong> in the 8 weeks (0.32–0.41 days per campaign customer in the backtest), shows whether contacted customers also come back more than once. A group at Step 7's size limit (5%, about 4,000 customers: 3,200 contacted, 800 control) could detect a lift of about 4.8 points at a 25% baseline; at 1,000 customers it would take about 10 points, more than any campaign is likely to add. That is one reason for the size limit.</p></div>
 
 
 <p class="muted">The same test read the Bayesian way (probability that an arm beats control): <a href="extra_checks.html#a5">Extra checks A5</a>.</p>
@@ -118,7 +123,7 @@
 </table></div>
 <p>{{BT_STAB}}</p></div>
 <div class="box warn"><div class="label">What this means</div><p><strong>Leaving out the lapsing members holds up.</strong> The two lapsing groups really bought less by themselves (16.8% and 19.0%), and the campaign list bought more than the knocked-out groups (24.7% against 19.8%).</p>
-<p><strong>But the targets are not simply the most likely buyers.</strong> The store target bought most (30.1%); the two online targets (22.3–22.8%) bought about as often as the store Divided group (23.2%) and the store sale hunters (22.3%). That is as intended: the targets were chosen for what a campaign can change (still warm, usual price, one channel), not for buying anyway. The groups also explain little about <em>which</em> customer buys (AUC 0.55, about as much as weeks since last purchase alone, 0.57): they are for the message, not for prediction. Plain rules reach 6,900 more customers at the same rate (24.5%), which supports the recommendation below. The test above uses the rates of each target group's <em>campaign customers</em> (after the filters: 22.7%, 24.4% and 29.4%), which are close to these whole-group rates.</p></div>
+<p><strong>But the targets are not simply the most likely buyers.</strong> The store target bought most (30.1%); the two online targets (22.3–22.8%) bought about as often as the store Divided group (23.2%) and the store sale hunters (22.3%). That is as intended: the targets were chosen for what a campaign can change (still warm, usual price, one channel), not for buying anyway. The groups also explain little about <em>which</em> customer buys (AUC 0.55, where 0.5 is a coin toss; about as much as weeks since last purchase alone, 0.57): they are for the message, not for prediction. Plain rules reach 6,900 more customers at the same rate (24.5%), which supports the recommendation below. The test above uses the rates of each target group's <em>campaign customers</em> (after the filters: 22.7%, 24.4% and 29.4%), which are close to these whole-group rates.</p></div>
 
 <h3>How much rests on the 26-week line?</h3>
 <div class="box note"><div class="label">The same rules at 20, 26 and 32 weeks</div>
@@ -132,7 +137,7 @@
 <h3>Was grouping needed here?</h3>
 <div class="box note"><div class="label">Plain rules vs groups</div>
 <p>The guide recommends always comparing with a rule-based list. Applying the same Step 1 conditions as plain rules (last purchase within 26 weeks, less than half on sale) picks <strong>37,467</strong> customers. <strong>All 31,485</strong> on the grouping's list are among them. The rules add 5,982 more. Most are warm members of the two Divided groups, which were knocked out because only half of each is warm (Store Divided and Menswear 2,752, Online Divided 2,527). Of the other 703, most (485) are store Ladieswear shoppers who bought mostly online; the rest are a few warm members of other groups.</p>
-<p>Part of the reason: weeks since the last purchase both forms the groups (Step 4) and is a filter here. The groups find where warm and lapsing members sit on average; the filter removes the individual exceptions. With recency in both places the grouping's list ends up close to the rules' list.</p>
+<p>Part of the reason: weeks since the last purchase both forms the groups (Step 4) and is a filter here. It must still form the groups: of the 255 column combinations (<a href="extra_checks.html#a3">Extra checks A3</a>), the 7 columns without it keep only 2 target groups, with 36.6% sale hunters or lapsing members mixed in (15.8% with it), and fail the checks. The groups find where warm and lapsing members sit on average; the filter removes the individual exceptions. With recency in both places the grouping's list ends up close to the rules' list.</p>
 <p><strong>For deciding who to contact, rules do as well, and they reach more people.</strong> The grouping adds three things the rules do not: <em>what to say</em> (three different messages by taste and channel), the finding that Divided shoppers sit right on the warm/lapsing line, and the size of the sale-hunting and lapsing groups. Recommendation: <strong>use the rules to build the list and the groups to choose the message.</strong> Warm Divided shoppers (about 5,300) can be added as a fourth test arm with a young-fashion message.</p></div>
 
 <p class="muted">A second design that applies the rules first and groups only the customers left: <a href="extra_checks.html#a6">Extra checks A6</a>.</p>

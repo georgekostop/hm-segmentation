@@ -12,6 +12,7 @@
   .box.next { background: #f5f7fa; border-left: 5px solid var(--ink); padding: 10px 18px; }
   .box.next .label { color: var(--ink); }
   .box.next .label::before { content: "\2192  "; }
+  details.box summary { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -49,6 +50,17 @@
 <h2 id="what">What this report is</h2>
 <p>H&amp;M's club has many members who are still signed up and still read the newsletter, but buy only once or twice a year. The goal is to get them to buy <strong>more often</strong>. This report splits them into groups of people who shop alike, names each group, and says which groups to target and how to test whether the campaign works.</p>
 <p>Every step has three boxes. <strong>Decision</strong> says what was done. <strong>Why</strong> gives the reason. <strong>Evidence</strong> shows the numbers from the data that support it.</p>
+
+<details class="box note"><summary><strong>Words used in this report</strong> (click to open)</summary>
+<ul>
+<li><strong>Silhouette</strong> (−1 to 1): how clearly each customer sits in its own group rather than the next one. Below 0.25 means the groups are divisions of a smooth spread, not separate clouds.</li>
+<li><strong>Bootstrap overlap (Jaccard, 0 to 1):</strong> redo the grouping on 100 resamples of the customers; for each group, the share of members it keeps in common with its best match. 1 = the same group every time; the guide's bar is 0.75.</li>
+<li><strong>Adjusted Rand (ARI, 0 to 1):</strong> how far two groupings of the same customers agree, beyond chance. 1 = identical.</li>
+<li><strong>Control group:</strong> customers picked at random who get nothing, so the campaign's effect is the difference between contacted and control.</li>
+<li><strong>Detectable lift:</strong> the smallest rise in "bought again" (in percentage points) that the test will spot 80% of the time, with a 5% chance of a false alarm. <strong>Bonferroni:</strong> when two comparisons share one control, each uses a 2.5% false-alarm rate so the pair stays at 5%.</li>
+<li><strong>AUC</strong> (0.5 to 1): how well a score ranks who will buy above who will not. 0.5 is a coin toss, 1 is perfect.</li>
+<li><strong>Backtest:</strong> rerun the analysis as if "today" were an earlier date, then look at what customers really did next.</li>
+</ul></details>
 
 <h2 id="short">In short</h2>
 <div class="box ex-b"><div class="label">The answer</div>
@@ -243,7 +255,7 @@
 </ul>
 
 <h2 id="checked">How the work was checked</h2>
-<p><strong>Unit tests</strong> (<code>tests/test_pipeline.py</code>, {{UNIT}}) check that each step's code does what this report says: the 0-to-1 scale, nearest-centre assignment, the Jaccard formula on hand-worked cases, every campaign customer passing every filter, the 20% control and the detectable-lift formula. <strong>Synthetic data</strong>: customers made up with methods that keep the links between columns bring back all 9 groups, while a null that breaks those links loses them, so the groups are patterns of how habits combine and not slices of single columns; on data with a known answer, k-means comes closest to the best possible score. <strong>Other checks</strong> (other scalings and outliers, other scores for K, all 255 column combinations and PCA/UMAP/t-SNE, maps, the Bayesian reading of the test, a two-stage design) change no decision. All of them are in <a href="extra_checks.html">extra_checks.html</a>, in the repository next to this report.</p>
+<p><strong>Unit tests</strong> (<code>tests/test_pipeline.py</code>, {{UNIT}}) check that each step's code does what this report says: the 0-to-1 scale, nearest-centre assignment, the Jaccard formula on hand-worked cases, every campaign customer passing every filter, the 20% control and the detectable-lift formula. A second set (<code>tests/test_report_numbers.py</code>) recomputes every key number written in this report's sentences from the results and checks the text matches; the report is not built if one does not. <strong>Synthetic data</strong>: customers made up with methods that keep the links between columns bring back all 9 groups, while a null that breaks those links loses them, so the groups are patterns of how habits combine and not slices of single columns; on data with a known answer, k-means comes closest to the best possible score. <strong>Other checks</strong> (other scalings and outliers, other scores for K, all 255 column combinations and PCA/UMAP/t-SNE, maps, the Bayesian reading of the test, a two-stage design) change no decision. All of them are in <a href="extra_checks.html">extra_checks.html</a>, in the repository next to this report.</p>
 
 
 <h2 id="code">Code and files</h2>
@@ -259,7 +271,7 @@
 <tr><td>6</td><td><code>step06_kmeans.py</code></td><td><code>kmeans_labels.parquet</code>, <code>kmeans_centres.csv</code></td></tr>
 <tr><td>7</td><td><code>step07_options.py</code>, <code>step07b_indices.py</code></td><td><code>options.csv</code>, <code>indices.csv</code>, <code>bayes_mixture.csv</code></td></tr>
 <tr><td>8</td><td><code>step08a_stability.py</code>, <code>step08b_centres.py</code>, <code>step08c_alternatives.py</code></td><td><code>stability_groups.csv</code>, <code>centres_original_units.csv</code>, <code>alternatives_columns.csv</code>, <code>alternatives_dr.csv</code></td></tr>
-<tr><td>9</td><td><code>step09_describe.py</code>, <code>step09b_maps.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code>, <code>fig_maps.png</code></td></tr>
+<tr><td>9</td><td><code>step09_describe.py</code>, <code>step09b_maps.py</code>, <code>step09c_what_they_buy.py</code></td><td><code>group_profiles.csv</code>, <code>segments.csv</code>, <code>fig_maps.png</code>, <code>what_they_buy.csv</code></td></tr>
 <tr><td>10</td><td><code>step10a_baseline_2019.py</code>, <code>step10b_targets.py</code>, <code>step10c_test_design.py</code>, <code>step10d_backtest.py</code></td><td><code>baseline_2019.csv</code>, <code>campaign_list.csv</code>, <code>detectable_lift.csv</code>, <code>bayes_test.csv</code>, <code>backtest_outcome.csv</code>, <code>timing_profile.csv</code></td></tr>
 <tr><td>Check</td><td><code>check_preparation.py</code>, <code>check_synthetic.py</code>, <code>tests/test_pipeline.py</code></td><td><code>synth_fidelity.csv</code>, <code>synth_segmentation.csv</code>, <code>synth_groups.csv</code>, <code>synth_planted.csv</code></td></tr>
 <tr><td>Report</td><td><code>report_figures.py</code>, <code>build_report.py</code></td><td><code>segmentation_report.html</code>, <code>extra_checks.html</code></td></tr>
